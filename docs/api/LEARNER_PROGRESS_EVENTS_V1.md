@@ -3,9 +3,9 @@
 Issue #189 contract/schema slice. Mastery remains server-derived and is never accepted from clients.
 
 ## Event envelope
-The currently implemented endpoint accepts one event per request: client-generated UUID `eventId` stable across retries; `eventType` (LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED); RFC 3339 `occurredAt`; optional published `lessonSlug`; and an optional bounded object `payload`. The server fixes schema version 1 and derives authenticated `userId` and academy membership; clients do not submit these identity/scope fields.
+The currently implemented endpoint accepts one event per request: client-generated UUID `eventId` stable across retries; `eventType` (LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED, CONFIDENCE_RECORDED); RFC 3339 `occurredAt`; optional published `lessonSlug`; and an optional bounded object `payload`. The server fixes schema version 1 and derives authenticated `userId` and academy membership; clients do not submit these identity/scope fields.
 
-## Idempotency and ordering
+### Confidence self-assessment\n`CONFIDENCE_RECORDED` is accepted through the same authenticated append-only ledger. Its payload contains `topicSlug` and integer `confidencePercent` (0–100); the server verifies that the topic belongs to the learner's active academy. It is not a client-supplied mastery score. Identical retries use the same event ID/body and are idempotent.\n\n## Idempotency and ordering
 - Unique key: authenticated user + academy + event ID.
 - Identical duplicate returns DUPLICATE and causes no second side effect.
 - Reuse of an ID with a different event type, timestamp, lesson association or payload is rejected with HTTP 409.
@@ -21,4 +21,4 @@ Both single-event and batch ingestion are implemented. `POST /me/progress-events
 Scope all access by authenticated user and academy. Never accept client mastery, answer keys, credentials, raw device identifiers, or unnecessary personal data. The service rejects payloads above 8 KiB; the database also applies a 16 KiB storage constraint.
 
 ## Delivery boundary
-The ledger and single-event Spring Boot ingestion service are implemented. Batch ingestion and paginated event history are implemented. Remaining work includes durable Android outbox integration with the batch receipt contract, transactional derived projections where required, end-to-end reconciliation/conflict recovery, integration/concurrency coverage and maintained Laravel compatibility. The mobile worker still uses legacy progress/bookmark endpoints; do not claim offline event reconciliation is complete.
+The ledger and single-event Spring Boot ingestion service are implemented. Batch ingestion and paginated event history are implemented. Remaining work includes durable Android outbox integration with the batch receipt contract, transactional derived projections where required, end-to-end reconciliation/conflict recovery, integration/concurrency coverage and maintained Laravel compatibility. The Android worker sends durable snapshots through the batch receipt contract and acknowledges only validated receipts. Full multi-client offline reconciliation, conflict UX and end-to-end concurrency coverage remain separate M2 work.
