@@ -64,7 +64,7 @@ class ProgressEventValidationTest {
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
                 "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":101}")));
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
-                "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\" \,\",\"confidencePercent\":50}")));
+                "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\" \",\"confidencePercent\":50}")));
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
                 "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":\"50\"}")));
     }
