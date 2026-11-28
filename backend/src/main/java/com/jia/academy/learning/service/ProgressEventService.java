@@ -55,12 +55,23 @@ public class ProgressEventService {
         }
         String type = request.eventType().trim().toUpperCase(java.util.Locale.ROOT);
         if (!java.util.Set.of("LESSON_STARTED", "LESSON_COMPLETED", "QUESTION_ANSWERED",
-                "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED").contains(type)) {
+                "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED", "CONFIDENCE_RECORDED").contains(type)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported progress event type");
         }
         UUID academyId = requireAcademyId(user.academyIds());
         UUID lessonId = null;
         int publishedRevision = 0;
+        if ("CONFIDENCE_RECORDED".equals(type)) {
+            validateConfidenceEvent(type, request.payload() == null ? mapper.createObjectNode() : request.payload());
+            String topicSlug = request.payload().path("topicSlug").asText();
+            Integer topicExists = jdbc.query("""
+                    SELECT 1 FROM categories c JOIN technologies t ON t.id=c.technology_id
+                    WHERE c.slug=? AND t.academy_id=?
+                    """, (rs, row) -> rs.getInt(1), topicSlug, academyId).stream().findFirst().orElse(null);
+            if (topicExists == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found in the active academy");
+            }
+        }
         if (request.lessonSlug() != null && !request.lessonSlug().isBlank()) {
             var published = jdbc.query("""
                     SELECT l.id,r.revision_number FROM lessons l
@@ -110,6 +121,10 @@ public class ProgressEventService {
 
     /** Validate event fields before accepting a ledger record that drives a learner projection. */
     static void validateProjectionEvent(String type, String lessonSlug, JsonNode payload) {
+        if ("CONFIDENCE_RECORDED".equals(type)) {
+            validateConfidenceEvent(type, payload);
+            return;
+        }
         if (!java.util.Set.of("LESSON_STARTED", "LESSON_COMPLETED", "BOOKMARK_CHANGED").contains(type)) return;
         if (lessonSlug == null || lessonSlug.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Projected events require a lessonSlug");
@@ -132,6 +147,18 @@ public class ProgressEventService {
         }
         if ("LESSON_COMPLETED".equals(type) && percent.decimalValue().compareTo(java.math.BigDecimal.valueOf(100)) != 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completion events must report 100 percent");
+        }
+    }
+
+    static void validateConfidenceEvent(String type, JsonNode payload) {
+        if (!"CONFIDENCE_RECORDED".equals(type)) return;
+        JsonNode topic = payload == null ? null : payload.get("topicSlug");
+        JsonNode confidence = payload == null ? null : payload.get("confidencePercent");
+        if (topic == null || !topic.isTextual() || topic.asText().isBlank()
+                || topic.asText().length() > 160 || confidence == null || !confidence.isIntegralNumber()
+                || confidence.asInt() < 0 || confidence.asInt() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Confidence events require a topicSlug and integer confidencePercent from 0 to 100");
         }
     }
 
@@ -273,7 +300,7 @@ public class ProgressEventService {
         UUID academyId = requireAcademyId(user.academyIds());
         Cursor after = decodeCursor(cursor);
         String normalizedType = eventType == null || eventType.isBlank() ? null : eventType.trim().toUpperCase(java.util.Locale.ROOT);
-        if (normalizedType != null && !java.util.Set.of("LESSON_STARTED", "LESSON_COMPLETED", "QUESTION_ANSWERED", "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED").contains(normalizedType))
+        if (normalizedType != null && !java.util.Set.of("LESSON_STARTED", "LESSON_COMPLETED", "QUESTION_ANSWERED", "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED", "CONFIDENCE_RECORDED").contains(normalizedType))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported progress event type");
         var rows = jdbc.query("""
                 SELECT e.event_id,e.event_type,e.occurred_at,l.slug FROM learner_progress_events e
