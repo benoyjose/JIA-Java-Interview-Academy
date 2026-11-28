@@ -2246,7 +2246,7 @@ paths:
               required: [eventId, eventType, occurredAt]
               properties:
                 eventId: { type: string, format: uuid, description: Client-generated stable idempotency key }
-                eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED] }
+                eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED, CONFIDENCE_RECORDED] }
                 occurredAt: { type: string, format: date-time }
                 lessonSlug: { type: [string, 'null'], maxLength: 160 }
                 payload: { type: object, maxProperties: 30, description: 'Optional bounded metadata object; server rejects sensitive or authoritative fields and payloads over 8 KiB.' }
