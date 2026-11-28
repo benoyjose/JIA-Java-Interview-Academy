@@ -83,10 +83,23 @@ public class LearnerMasteryController {
                     int available = Math.toIntExact(rs.getLong("available"));
                     var timestamp = rs.getTimestamp("last_demonstrated");
                     Instant lastDemonstrated = timestamp == null ? null : timestamp.toInstant();
-                    // Confidence is intentionally neutral until a first-party confidence signal exists.
+                    // Self-assessment is an append-only first-party event, scoped to this learner and academy.
+                    var confidenceRows = jdbc.query("""
+                            SELECT (payload->>'confidencePercent')::integer confidence_percent,
+                                   occurred_at
+                            FROM learner_progress_events
+                            WHERE user_id=? AND academy_code=? AND event_type='CONFIDENCE_RECORDED'
+                              AND payload->>'topicSlug'=?
+                            ORDER BY occurred_at DESC,event_id DESC LIMIT 1
+                            """, (confidenceRs, confidenceRow) -> new ConfidenceEvidence(
+                                    confidenceRs.getInt("confidence_percent"),
+                                    confidenceRs.getTimestamp("occurred_at").toInstant()),
+                            user.id(), academy.toString(), rs.getString("slug"));
+                    ConfidenceEvidence confidence = confidenceRows.stream().findFirst().orElse(null);
+                    int confidencePercent = confidence == null ? 50 : confidence.percent();
                     var result = mastery.evaluate(new MasteryRuleEngine.Evidence(
                             completed, available, Math.toIntExact(correct), Math.toIntExact(answers),
-                            50, lastDemonstrated), Instant.now());
+                            confidencePercent, lastDemonstrated), Instant.now());
                     Map<String, Object> topic = new LinkedHashMap<>();
                     topic.put("topicSlug", rs.getString("slug"));
                     topic.put("topicName", rs.getString("name"));
@@ -98,10 +111,15 @@ public class LearnerMasteryController {
                     topic.put("masteryBand", result.band().name());
                     topic.put("reviewDue", result.reviewDue());
                     topic.put("lastDemonstratedAt", lastDemonstrated);
+                    topic.put("confidencePercent", confidencePercent);
+                    topic.put("confidenceRecorded", confidence != null);
+                    topic.put("confidenceRecordedAt", confidence == null ? null : confidence.recordedAt());
                     topic.put("masteryModelVersion", result.modelVersion());
                     return topic;
                 }, user.id(), academy, user.id(), academy, user.id(), user.id(), academy, academy);
 
         return Map.of("modelVersion", MasteryRuleEngine.MODEL_VERSION, "topics", topics);
     }
+
+    private record ConfidenceEvidence(int percent, Instant recordedAt) {}
 }
