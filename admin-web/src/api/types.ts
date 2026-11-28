@@ -1,4 +1,4 @@
-export type User = { id: string; name: string; email: string | null; roles: string[] };
+export type PrerequisiteLesson = { id: string; slug: string; title: string };\nexport type User = { id: string; name: string; email: string | null; roles: string[] };
 export type TokenResponse = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresAt: string; user: User };
 export type LessonStatus = "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED";
 export type AdminLesson = {
