@@ -4,6 +4,8 @@ import com.jia.academy.app.catalogue.*
 import com.jia.academy.app.learning.OfflineLearningStore
 import com.jia.academy.app.learning.OfflineCachedLessonInfo
 import com.jia.academy.app.learning.OfflineLibraryScreen
+import com.jia.academy.app.learning.M1MasteryDashboard
+import com.jia.academy.app.learning.M1StudyPlanDashboard
 import com.jia.academy.app.lesson.LessonScreen
 import com.jia.academy.app.navigation.BrowseRoute
 
@@ -160,9 +162,13 @@ fun JiaApp() {
             composable("home") {
                 TechnologyScreen(catalogueViewModel, signedInAccount, Modifier.fillMaxSize(), ::navigate,
                     onSignOut = { signedInAccount = null }, onSearch = { navController.navigate("search") },
-                    onOfflineLibrary = { navController.navigate("offline-library") })
+                    onOfflineLibrary = { navController.navigate("offline-library") },
+                    onMastery = { navController.navigate("mastery") },
+                    onStudyPlan = { navController.navigate("study-plan") })
             }
             composable("search") { PublicSearchScreen(BuildConfig.JIA_API_BASE_URL, Modifier.fillMaxSize()) }
+            composable("mastery") { M1MasteryDashboard(BuildConfig.JIA_API_BASE_URL, Modifier.fillMaxSize()) }
+            composable("study-plan") { M1StudyPlanDashboard(BuildConfig.JIA_API_BASE_URL, Modifier.fillMaxSize()) }
             composable("offline-library") {
                 val offlineStore = remember(context) { OfflineLearningStore(context) }
                 val sessionStore = remember(context) { com.jia.academy.app.auth.SecureSessionStore(context) }
@@ -270,7 +276,9 @@ private fun TechnologyScreen(
     navigate: (BrowseRoute) -> Unit,
     onSignOut: () -> Unit,
     onSearch: () -> Unit,
-    onOfflineLibrary: () -> Unit
+    onOfflineLibrary: () -> Unit,
+    onMastery: () -> Unit,
+    onStudyPlan: () -> Unit
 ) {
     val state by catalogueViewModel.technologies.collectAsStateWithLifecycle()
     val items = state.data.orEmpty()
@@ -313,6 +321,8 @@ private fun TechnologyScreen(
             })
         }
         Button(onClick = { navigate(BrowseRoute.QuizSelection) }) { Text("Choose a quiz difficulty") }
+        OutlinedButton(onClick = onStudyPlan, modifier = Modifier.fillMaxWidth()) { Text("My adaptive study plan") }
+        OutlinedButton(onClick = onMastery, modifier = Modifier.fillMaxWidth()) { Text("Learning progress & mastery") }
         Text("Explore Java topics", style = MaterialTheme.typography.titleLarge)
         when {
             state.loading -> CircularProgressIndicator()
