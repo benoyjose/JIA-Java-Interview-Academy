@@ -52,6 +52,23 @@ class ProgressEventValidationTest {
         assertThrows(ResponseStatusException.class, () ->
                 ProgressEventService.validateProjectionEvent("BOOKMARK_CHANGED", "streams", mapper.readTree("{\"bookmarked\":\"false\"}")));
     }
+
+    @Test void validatesFirstPartyConfidenceEvidenceAndBounds() throws Exception {
+        var valid = mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":80}");
+        assertDoesNotThrow(() -> ProgressEventService.validateConfidenceEvent("CONFIDENCE_RECORDED", valid));
+        assertDoesNotThrow(() -> ProgressEventService.validateProjectionEvent("CONFIDENCE_RECORDED", null, valid));
+        var zero = mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":0}");
+        var hundred = mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":100}");
+        assertDoesNotThrow(() -> ProgressEventService.validateConfidenceEvent("CONFIDENCE_RECORDED", zero));
+        assertDoesNotThrow(() -> ProgressEventService.validateConfidenceEvent("CONFIDENCE_RECORDED", hundred));
+        assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
+                "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":101}")));
+        assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
+                "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\" \,\",\"confidencePercent\":50}")));
+        assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
+                "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":\"50\"}")));
+    }
+
     @Test void batchCannotReuseEventIdForDifferentPayload() throws Exception {
         UUID id = UUID.randomUUID();
         var time = java.time.Instant.now();
