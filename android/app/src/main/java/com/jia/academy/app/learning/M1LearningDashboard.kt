@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -55,7 +56,7 @@ fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         if (loading) Text("Loading your progress…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         TextButton(onClick = { scope.launch { refresh() } }) { Text("Refresh progress") }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(topics, key = { it.slug }) { topic ->
                 val selected = confidence[topic.slug] ?: topic.confidencePercent.toFloat()
                 Card(Modifier.fillMaxWidth()) {
