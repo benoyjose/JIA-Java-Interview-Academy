@@ -57,8 +57,12 @@ public class CurriculumPrerequisiteAdminService {
         jdbc.query("""
             SELECT p.lesson_id,p.prerequisite_lesson_id FROM lesson_prerequisites p
             JOIN lessons l ON l.id=p.lesson_id JOIN categories c ON c.id=l.category_id
-            JOIN technologies t ON t.id=c.technology_id WHERE t.academy_id=?
-            """, rs -> graph.get(rs.getObject(1, UUID.class)).add(rs.getObject(2, UUID.class)), academy);
+            JOIN technologies t ON t.id=c.technology_id
+            JOIN lessons prerequisite ON prerequisite.id=p.prerequisite_lesson_id
+            JOIN categories prerequisite_category ON prerequisite_category.id=prerequisite.category_id
+            JOIN technologies prerequisite_technology ON prerequisite_technology.id=prerequisite_category.technology_id
+            WHERE t.academy_id=? AND prerequisite_technology.academy_id=?
+            """, rs -> graph.get(rs.getObject(1, UUID.class)).add(rs.getObject(2, UUID.class)), academy, academy);
         graph.put(lessonId, new HashSet<>(desired));
         if (hasCycle(graph))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Prerequisite changes would create a curriculum cycle");
