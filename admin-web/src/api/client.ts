@@ -1,5 +1,5 @@
 import type { AcademyAnalyticsSummary } from "./analytics";
-import type { AdminLesson, LessonDetail, LessonDraftRequest, LessonDraftResponse, PageResult, ReviewDetail, ReviewQueueItem, TokenResponse, User, ContentRelease, TechnologyItem, CategoryItem, CategoryRequest, RevisionHistoryItem, UserAdminItem, UserAdminUpdate, QuestionAdminItem, TechnologyRequest } from "./types";
+import type { AdminLesson, LessonDetail, LessonDraftRequest, LessonDraftResponse, PageResult, ReviewDetail, ReviewQueueItem, TokenResponse, User, ContentRelease, TechnologyItem, CategoryItem, CategoryRequest, RevisionHistoryItem, PrerequisiteLesson, UserAdminItem, UserAdminUpdate, QuestionAdminItem, TechnologyRequest } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
 const TOKEN_KEY = "jia.admin.access-token";
@@ -86,6 +86,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  lessonPrerequisites: (id: string, signal?: AbortSignal) => request<PrerequisiteLesson[]>(`/admin/lessons/${encodeURIComponent(id)}/prerequisites`, { signal }),
+  replaceLessonPrerequisites: (id: string, prerequisiteLessonIds: string[]) => request<PrerequisiteLesson[]>(`/admin/lessons/${encodeURIComponent(id)}/prerequisites`, { method: "PUT", body: JSON.stringify({ prerequisiteLessonIds }) }),
   login: (email: string, password: string) => request<TokenResponse>("/auth/login", {
     method: "POST", body: JSON.stringify({ email, password, deviceName: "JIA Admin Web" }),
   }),
