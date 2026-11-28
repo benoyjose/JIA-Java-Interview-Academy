@@ -6,6 +6,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
+import java.time.Instant
 
 class MasteryInsightsRepository(private val context:Context) {
  suspend fun load(baseUrl:String):List<TopicMastery> = withContext(Dispatchers.IO) {
@@ -22,7 +24,10 @@ class MasteryInsightsRepository(private val context:Context) {
    if(status !in 200..299)throw IllegalStateException("Mastery request failed (HTTP $status).")
    val items=JSONObject(text).optJSONArray("topics")
    (0 until (items?.length()?:0)).map{index->val item=items!!.getJSONObject(index)
-    TopicMastery(item.optString("topicSlug"),item.optString("topicName"),item.optInt("answers"),item.optInt("correct"),item.optInt("completedLessons"))}
+    TopicMastery(
+     item.optString("topicSlug"),item.optString("topicName"),item.optInt("answers"),item.optInt("correct"),item.optInt("completedLessons"),
+     item.optInt("masteryScore"),item.optString("masteryBand","NOT_ASSESSED"),
+     item.optInt("confidencePercent",50),item.optBoolean("confidenceRecorded"))}
   } finally {connection.disconnect()}
  }
 }
