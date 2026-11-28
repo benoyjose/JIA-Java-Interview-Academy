@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -62,7 +63,7 @@ public class CurriculumPrerequisiteAdminService {
             JOIN categories prerequisite_category ON prerequisite_category.id=prerequisite.category_id
             JOIN technologies prerequisite_technology ON prerequisite_technology.id=prerequisite_category.technology_id
             WHERE t.academy_id=? AND prerequisite_technology.academy_id=?
-            """, rs -> graph.get(rs.getObject(1, UUID.class)).add(rs.getObject(2, UUID.class)), academy, academy);
+            """, (RowCallbackHandler) rs -> { graph.get(rs.getObject(1, UUID.class)).add(rs.getObject(2, UUID.class)); }, academy, academy);
         graph.put(lessonId, new HashSet<>(desired));
         if (hasCycle(graph))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Prerequisite changes would create a curriculum cycle");
