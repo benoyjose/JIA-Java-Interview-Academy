@@ -344,6 +344,7 @@ class LearningServiceAcademyIsolationPostgresTest {
             assertThat(task.kind()).isEqualTo("SPACED_REVIEW");
             assertThat(task.lessonSlug()).isEqualTo(slug);
             assertThat(task.reason()).contains("review is due");
+            assertThat(task.dueAt()).isNotNull();
         });
     }
 
