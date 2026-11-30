@@ -179,7 +179,10 @@ class LearningServiceAcademyIsolationPostgresTest {
 
     @Test
     void progressEventProjectionIsStableForOutOfOrderDeliveryAndDuplicateSync() throws Exception {
-        String slug = createPublishedLesson("event-order");
+        // Keep this projection fixture isolated from the shared learner used by the
+        // academy-isolation assertions in this test class.
+        CurrentUser eventLearner = createLearner("event-order");
+        String slug = createPublishedLesson("event-order"); 
         ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
         Instant newerAt = Instant.now().minusSeconds(120);
         Instant olderAt = Instant.now().minusSeconds(240);
@@ -192,11 +195,11 @@ class LearningServiceAcademyIsolationPostgresTest {
                 {"contentRevision":1,"progressPercent":30,"lastPosition":{"seconds":30}}
                 """);
 
-        var acceptedNewer = events.append(learner, new ProgressEventService.EventRequest(
+        var acceptedNewer = events.append(eventLearner, new ProgressEventService.EventRequest(
                 newerId, "LESSON_STARTED", newerAt, slug, newerPayload));
-        var acceptedOlder = events.append(learner, new ProgressEventService.EventRequest(
+        var acceptedOlder = events.append(eventLearner, new ProgressEventService.EventRequest(
                 olderId, "LESSON_STARTED", olderAt, slug, olderPayload));
-        var duplicateNewer = events.append(learner, new ProgressEventService.EventRequest(
+        var duplicateNewer = events.append(eventLearner, new ProgressEventService.EventRequest(
                 newerId, "LESSON_STARTED", newerAt, slug, newerPayload));
 
         assertThat(acceptedNewer.status()).isEqualTo("ACCEPTED");
@@ -206,17 +209,17 @@ class LearningServiceAcademyIsolationPostgresTest {
                 SELECT progress_percent FROM learner_lesson_progress p
                 JOIN lessons l ON l.id=p.lesson_id
                 WHERE p.user_id=? AND l.slug=?
-                """, BigDecimal.class, learner.id(), slug)).isEqualByComparingTo("80");
+                """, BigDecimal.class, eventLearner.id(), slug)).isEqualByComparingTo("80");
         assertThat(jdbc.queryForObject("""
                 SELECT last_position_json->>'seconds' FROM learner_lesson_progress p
                 JOIN lessons l ON l.id=p.lesson_id
                 WHERE p.user_id=? AND l.slug=?
-                """, String.class, learner.id(), slug)).isEqualTo("80");
+                """, String.class, eventLearner.id(), slug)).isEqualTo("80");
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM learner_progress_events e
                 JOIN lessons l ON l.id=e.lesson_id
                 WHERE e.user_id=? AND l.slug=?
-                """, Integer.class, learner.id(), slug)).isEqualTo(2);
+                """, Integer.class, eventLearner.id(), slug)).isEqualTo(2);
     }
 
     @Test
