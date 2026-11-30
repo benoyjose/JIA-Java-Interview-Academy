@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-data class TopicMastery(val slug:String,val name:String,val answered:Int,val correct:Int,val completedLessons:Int) {
+data class TopicMastery(val slug:String,val name:String,val answered:Int,val correct:Int,val completedLessons:Int, val masteryScore:Int=0, val masteryBand:String="NOT_ASSESSED", val confidencePercent:Int=50, val confidenceRecorded:Boolean=false) {
  val accuracy:Int get()=if(answered<=0) 0 else (100.0*correct/answered).toInt()
  val band:String get()=when { answered==0->"Not assessed";accuracy>=85->"Mastered";accuracy>=60->"Practicing";else->"Developing" }
 }

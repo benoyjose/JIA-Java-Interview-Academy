@@ -196,7 +196,10 @@ paths:
                 type: object
                 required: [dailyMinutes, planVersion, curriculumPrerequisitesEnabled, tasks]
                 properties:
+                  academyId: { type: string, format: uuid }
                   dailyMinutes: { type: integer, minimum: 10, maximum: 180 }
+                  planVersion: { type: integer, minimum: 1 }
+                  curriculumPrerequisitesEnabled: { type: boolean }
                   generatedAt: { type: [string, 'null'], format: date-time }
                   tasks:
                     type: array
@@ -204,7 +207,7 @@ paths:
                       type: object
                       required: [kind, title, minutes, reason]
                       properties:
-                        kind: { type: string, enum: [CONTINUE_LESSON, PRACTICE_TOPIC] }
+                        kind: { type: string, enum: [START_LESSON, CONTINUE_LESSON, PRACTICE_TOPIC, SPACED_REVIEW] }
                         title: { type: string }
                         lessonSlug: { type: [string, 'null'] }
                         topicSlug: { type: [string, 'null'] }
@@ -2246,7 +2249,7 @@ paths:
               required: [eventId, eventType, occurredAt]
               properties:
                 eventId: { type: string, format: uuid, description: Client-generated stable idempotency key }
-                eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED] }
+                eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED, CONFIDENCE_RECORDED] }
                 occurredAt: { type: string, format: date-time }
                 lessonSlug: { type: [string, 'null'], maxLength: 160 }
                 payload: { type: object, maxProperties: 30, description: 'Optional bounded metadata object; server rejects sensitive or authoritative fields and payloads over 8 KiB.' }
@@ -2321,7 +2324,7 @@ paths:
       parameters:
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
         - { name: cursor, in: query, schema: { type: string, maxLength: 256 } }
-        - { name: eventType, in: query, schema: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED] } }
+        - { name: eventType, in: query, schema: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED, CONFIDENCE_RECORDED] } }
       responses:
         '200':
           description: Learner-scoped page with server-derived event totals
@@ -2473,10 +2476,10 @@ components:
       required: [eventId, eventType, occurredAt]
       properties:
         eventId: { type: string, format: uuid }
-        eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED] }
+        eventType: { type: string, enum: [LESSON_STARTED, LESSON_COMPLETED, QUESTION_ANSWERED, QUIZ_SUBMITTED, BOOKMARK_CHANGED, REVIEW_COMPLETED, CONFIDENCE_RECORDED] }
         occurredAt: { type: string, format: date-time }
         lessonSlug: { type: [string, 'null'], maxLength: 160 }
-        payload: { type: object, maxProperties: 30, description: Optional non-sensitive metadata; server validates content and 8 KiB limit }
+        payload: { type: object, maxProperties: 30, description: 'For CONFIDENCE_RECORDED, require topicSlug and integer confidencePercent from 0 to 100; server validates academy ownership. Never send mastery or quiz correctness.' }
     LearnerProgressEventReceipt:
       type: object
       required: [eventId, status, occurredAt]
