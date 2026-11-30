@@ -86,7 +86,7 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [topicSlug, topicName, answers, correct, completedLessons, availableLessons, masteryScore, masteryBand, reviewDue, masteryModelVersion]
+                      required: [topicSlug, topicName, answers, correct, completedLessons, availableLessons, masteryScore, masteryBand, reviewDue, confidencePercent, confidenceRecorded, confidenceRecordedAt, masteryModelVersion]
                       properties:
                         topicSlug: { type: string }
                         topicName: { type: string }
@@ -97,6 +97,9 @@ paths:
                         masteryScore: { type: integer, minimum: 0, maximum: 100 }
                         masteryBand: { type: string, enum: [NOT_ASSESSED, DEVELOPING, PRACTICING, MASTERED, REVIEW_DUE] }
                         reviewDue: { type: boolean }
+                        confidencePercent: { type: integer, minimum: 0, maximum: 100 }
+                        confidenceRecorded: { type: boolean }
+                        confidenceRecordedAt: { type: [string, 'null'], format: date-time }
                         lastDemonstratedAt: { type: [string, 'null'], format: date-time }
                         masteryModelVersion: { type: integer, const: 1 }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -194,13 +197,13 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [dailyMinutes, planVersion, curriculumPrerequisitesEnabled, tasks]
+                required: [academyId, generatedAt, dailyMinutes, planVersion, curriculumPrerequisitesEnabled, tasks]
                 properties:
                   academyId: { type: string, format: uuid }
                   dailyMinutes: { type: integer, minimum: 10, maximum: 180 }
                   planVersion: { type: integer, minimum: 1 }
                   curriculumPrerequisitesEnabled: { type: boolean }
-                  generatedAt: { type: [string, 'null'], format: date-time }
+                  generatedAt: { type: string, format: date-time }
                   tasks:
                     type: array
                     items:
