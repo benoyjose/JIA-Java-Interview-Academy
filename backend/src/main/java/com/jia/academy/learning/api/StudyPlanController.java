@@ -60,7 +60,7 @@ public class StudyPlanController {
             ORDER BY s.due_at ASC,l.slug ASC LIMIT 50
             """, (RowCallbackHandler) rs -> candidates.add(new Task("SPACED_REVIEW", "Review " + rs.getString("title"),
                 rs.getString("slug"), rs.getString("topic_slug"), 10,
-                "Scheduled review is due", 100)), user.id(), academy);
+                "Scheduled review is due", 110)), user.id(), academy);
 
         jdbc.query("""
             SELECT l.slug,l.title,p.progress_percent
@@ -128,7 +128,7 @@ public class StudyPlanController {
         String curriculumFingerprint = jdbc.queryForObject("""
                 SELECT md5(
                     COALESCE((
-                        SELECT string_agg(l.slug || ':' || COALESCE(r.revision_number, l.content_revision, 1)::text,
+                        SELECT string_agg(t.slug || ':' || t.sort_order || ':' || t.name || '/' ||\n                                          c.slug || ':' || c.sort_order || ':' || c.name || '/' ||\n                                          l.slug || ':' || COALESCE(r.revision_number, l.content_revision, 1)::text,
                                           '|' ORDER BY l.slug)
                         FROM lessons l
                         JOIN categories c ON c.id=l.category_id
