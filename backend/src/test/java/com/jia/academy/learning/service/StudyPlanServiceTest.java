@@ -2,6 +2,7 @@ package com.jia.academy.learning.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class StudyPlanServiceTest {
@@ -36,4 +37,14 @@ class StudyPlanServiceTest {
         assertThat(plan).hasSize(1);
         assertThat(plan.getFirst().minutes()).isEqualTo(1);
     }
+    @Test void dueReviewsRankAheadOfWeakTopicPractice() {
+        var weak = new StudyPlanService.Task("PRACTICE_TOPIC", "Weak topic", null, "weak", 10, "accuracy is 0%", 100);
+        Instant dueAt = Instant.parse("2026-11-30T12:00:00Z");
+        var due = new StudyPlanService.Task("SPACED_REVIEW", "Review lesson", "lesson", null, 10, "review is due", 110, dueAt);
+        assertThat(service.allocate(List.of(weak, due), 30))
+                .extracting(StudyPlanService.Task::kind)
+                 .containsExactly("SPACED_REVIEW", "PRACTICE_TOPIC");
+        assertThat(service.allocate(List.of(due), 10).getFirst().dueAt()).isEqualTo(dueAt);
+    }
+
 }
