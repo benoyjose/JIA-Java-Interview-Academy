@@ -136,4 +136,73 @@ class AcademyAnalyticsPostgresIntegrationTest {
             jdbc.update("DELETE FROM quiz_attempts WHERE id=?", attemptId);
         }
     }
+
+    @Test
+    void summarySeparatesLessonViewsCompletionsReviewsQuizCorrectnessAndMastery() {
+        UUID learnerId = jdbc.queryForObject(
+                "SELECT id FROM users WHERE email='analytics-learner@example.test'", UUID.class);
+        UUID technologyId = jdbc.queryForObject(
+                "SELECT id FROM technologies WHERE slug='analytics-java' AND academy_id=?", UUID.class, academyId);
+        UUID categoryId = jdbc.queryForObject(
+                "SELECT id FROM categories WHERE slug='analytics-basics' AND technology_id=?", UUID.class, technologyId);
+        UUID lessonId = jdbc.queryForObject(
+                "SELECT id FROM lessons WHERE slug='analytics-lesson' AND category_id=?", UUID.class, categoryId);
+        UUID attemptId = UUID.randomUUID();
+        UUID questionId = UUID.randomUUID();
+        UUID revisionId = UUID.randomUUID();
+        UUID startEvent = UUID.randomUUID();
+        UUID completionEvent = UUID.randomUUID();
+        UUID reviewEvent = UUID.randomUUID();
+
+        jdbc.update("""
+                INSERT INTO learner_progress_events(event_id,user_id,academy_code,event_type,schema_version,
+                    occurred_at,lesson_id,payload)
+                VALUES (?, ?, ?,'LESSON_STARTED',1,now(),?,'{}'::jsonb),
+                       (?, ?, ?,'LESSON_COMPLETED',1,now(),?,'{}'::jsonb),
+                       (?, ?, ?,'REVIEW_COMPLETED',1,now(),?,'{}'::jsonb)
+                """, startEvent, learnerId, academyId.toString(), lessonId,
+                completionEvent, learnerId, academyId.toString(), lessonId,
+                reviewEvent, learnerId, academyId.toString(), lessonId);
+        jdbc.update("""
+                INSERT INTO quiz_attempts(id,user_id,academy_id,technology_id,category_id,difficulty,mode,status,
+                    question_count,correct_count,score_percent,started_at,submitted_at)
+                VALUES (?, ?, ?, ?, ?,'BEGINNER','PRACTICE','SUBMITTED',1,1,100,now(),now())
+                """, attemptId, learnerId, academyId, technologyId, categoryId);
+        jdbc.update("""
+                INSERT INTO questions(id,academy_id,technology_id,category_id,question_type,difficulty,status)
+                VALUES (?, ?, ?, ?,'SINGLE_SELECT','BEGINNER','PUBLISHED')
+                """, questionId, academyId, technologyId, categoryId);
+        jdbc.update("""
+                INSERT INTO question_revisions(id,question_id,revision_number,prompt_json,answer_json,
+                    explanation,source_type)
+                VALUES (?, ?,1,'{"prompt":"M1 analytics evidence"}'::jsonb,'{"correct":"A"}'::jsonb,
+                    'Test evidence','ADMIN_AUTHORED')
+                """, revisionId, questionId);
+        jdbc.update("""
+                INSERT INTO quiz_attempt_questions(attempt_id,question_id,question_revision_id,position)
+                VALUES (?, ?, ?,1)
+                """, attemptId, questionId, revisionId);
+        jdbc.update("""
+                INSERT INTO quiz_attempt_answers(attempt_id,position,response_json,is_correct,marks_awarded,answered_at)
+                VALUES (?,1,'{"answer":"A"}'::jsonb,TRUE,1,now())
+                """, attemptId);
+
+        try {
+            var result = analytics.summary(academyAdmin, 30);
+            assertThat(result.lessonViews()).isEqualTo(1);
+            assertThat(result.lessonCompletionEvents()).isEqualTo(1);
+            assertThat(result.reviewCompletions()).isEqualTo(1);
+            assertThat(result.questionsAnswered()).isEqualTo(1);
+            assertThat(result.correctAnswers()).isEqualTo(1);
+            assertThat(result.masteryAssessedTopics()).isEqualTo(1);
+            assertThat(result.masteredTopics()).isEqualTo(1);
+            assertThat(result.masteryModelVersion()).isEqualTo(1);
+        } finally {
+            jdbc.update("DELETE FROM learner_progress_events WHERE event_id IN (?,?,?)",
+                    startEvent, completionEvent, reviewEvent);
+            jdbc.update("DELETE FROM quiz_attempts WHERE id=?", attemptId);
+            jdbc.update("DELETE FROM questions WHERE id=?", questionId);
+        }
+    }
+
 }

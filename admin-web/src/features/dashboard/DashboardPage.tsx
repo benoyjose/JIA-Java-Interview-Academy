@@ -40,8 +40,12 @@ export function DashboardPage() {
   const metrics = summary ? [
     { label: "Total learners", value: formatCount(summary.totalLearners), note: "Active academy membership" },
     { label: "Active learners", value: formatCount(summary.activeLearners), note: "Activity in selected period" },
+    { label: "Lesson views", value: formatCount(summary.lessonViews), note: "Opened lessons in selected period" },
     { label: "Lessons completed", value: formatCount(summary.lessonsCompleted), note: "All-time completion records" },
+    { label: "Completion events", value: formatCount(summary.lessonCompletionEvents), note: "In selected period" },
+    { label: "Reviews completed", value: formatCount(summary.reviewCompletions), note: "In selected period" },
     { label: "Quiz attempts", value: formatCount(summary.quizAttempts), note: "Submitted in selected period" },
+    { label: "Questions answered", value: formatCount(summary.questionsAnswered), note: `${formatCount(summary.correctAnswers)} correct answers` },
   ] : [];
 
   return <section className="analytics-dashboard">
@@ -73,7 +77,7 @@ export function DashboardPage() {
             {summary.topTopics.map(topic => <tr key={topic.topicSlug}><td><strong>{topic.topicName}</strong><small>{topic.topicSlug}</small></td><td>{formatCount(topic.attempts)}</td><td>{formatScore(topic.averageScorePercent)}</td></tr>)}
           </tbody></table></div>}
       </div>
-      <p className="analytics-footnote">Active learners, quiz attempts and topic scores use the selected period. Lesson completions and total learners are lifetime/current academy counts respectively.</p>
+      <p className="analytics-footnote">Engagement, completion and review events, quiz activity and answer counts use the selected period. Lesson completion records and total learners are lifetime/current academy counts. Mastery metrics use the current versioned server-side model.</p>
     </>}
   </section>;
 }

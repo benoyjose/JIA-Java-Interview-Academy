@@ -3,12 +3,18 @@ package com.jia.academy.learning.service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.time.Instant;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StudyPlanService {
     public record Task(String kind, String title, String lessonSlug, String topicSlug,
-                      int minutes, String reason, int priority) {}
+                      int minutes, String reason, int priority, Instant dueAt) {
+        public Task(String kind, String title, String lessonSlug, String topicSlug,
+                    int minutes, String reason, int priority) {
+            this(kind, title, lessonSlug, topicSlug, minutes, reason, priority, null);
+        }
+    }
 
     private static final Comparator<Task> PLAN_ORDER =
             Comparator.comparingInt(Task::priority).reversed()
@@ -27,7 +33,7 @@ public class StudyPlanService {
             if (budget <= 0) break;
             int allotted = Math.min(Math.max(1, task.minutes()), budget);
             plan.add(new Task(task.kind(), task.title(), task.lessonSlug(), task.topicSlug(),
-                    allotted, task.reason(), task.priority()));
+                    allotted, task.reason(), task.priority(), task.dueAt()));
             budget -= allotted;
         }
         return List.copyOf(plan);
