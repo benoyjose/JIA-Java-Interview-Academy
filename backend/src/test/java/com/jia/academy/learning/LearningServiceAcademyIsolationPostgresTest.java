@@ -225,9 +225,27 @@ class LearningServiceAcademyIsolationPostgresTest {
     @Test
     void freshLearnerReceivesAValidPrerequisiteAwareStartingPlan() {
         CurrentUser freshLearner = createLearner("fresh-plan");
-        String slug = createPublishedLesson("fresh-plan");
-        var response = new StudyPlanController(jdbc, new StudyPlanService())
-                .show(freshLearner, null, 30);
+        String prerequisiteSlug = createPublishedLesson("fresh-plan-prerequisite");
+        String dependentSlug = createPublishedLesson("fresh-plan-dependent");
+        UUID prerequisiteId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, prerequisiteSlug);
+        UUID dependentId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, dependentSlug);
+        jdbc.update("""
+                UPDATE technologies SET sort_order=0
+                WHERE id IN (
+                    SELECT c.technology_id FROM categories c
+                    JOIN lessons l ON l.category_id=c.id WHERE l.id IN (?,?)
+                )
+                """, prerequisiteId, dependentId);
+        jdbc.update("""
+                UPDATE categories SET sort_order=0 WHERE id IN (
+                    SELECT category_id FROM lessons WHERE id IN (?,?)
+                )
+                """, prerequisiteId, dependentId);
+        jdbc.update("INSERT INTO lesson_prerequisites(lesson_id,prerequisite_lesson_id) VALUES (?,?)",
+                dependentId, prerequisiteId);
+
+        var controller = new StudyPlanController(jdbc, new StudyPlanService());
+        var response = controller.show(freshLearner, null, 30);
         @SuppressWarnings("unchecked")
         var tasks = (List<StudyPlanService.Task>) response.get("tasks");
 
@@ -237,19 +255,29 @@ class LearningServiceAcademyIsolationPostgresTest {
         assertThat(response.get("masteryModelVersion")).isEqualTo(1);
         String initialFingerprint = (String) response.get("curriculumFingerprint");
         assertThat(initialFingerprint).matches("[a-f0-9]{32}");
-        var repeatedResponse = new StudyPlanController(jdbc, new StudyPlanService())
-                .show(freshLearner, null, 30);
+        assertThat(tasks).anySatisfy(task -> assertThat(task.lessonSlug()).isEqualTo(prerequisiteSlug));
+        assertThat(tasks).noneSatisfy(task -> assertThat(task.lessonSlug()).isEqualTo(dependentSlug));
+
+        var repeatedResponse = controller.show(freshLearner, null, 30);
         assertThat(repeatedResponse.get("curriculumFingerprint")).isEqualTo(initialFingerprint);
-        createPublishedLesson("fresh-plan-curriculum-change");
-        var changedResponse = new StudyPlanController(jdbc, new StudyPlanService())
-                .show(freshLearner, null, 30);
-        assertThat(changedResponse.get("curriculumFingerprint")).isNotEqualTo(initialFingerprint);
-        assertThat(tasks).isNotEmpty();
-        assertThat(tasks).anySatisfy(task -> {
+
+        jdbc.update("""
+                INSERT INTO learner_lesson_progress(user_id,lesson_id,content_revision,status,
+                    progress_percent,started_at,completed_at,updated_at)
+                VALUES (?,?,1,'COMPLETED',100,now(),now(),now())
+                """, freshLearner.id(), prerequisiteId);
+        var unlockedResponse = controller.show(freshLearner, null, 30);
+        @SuppressWarnings("unchecked")
+        var unlockedTasks = (List<StudyPlanService.Task>) unlockedResponse.get("tasks");
+        assertThat(unlockedTasks).anySatisfy(task -> {
             assertThat(task.kind()).isEqualTo("START_LESSON");
-            assertThat(task.lessonSlug()).isEqualTo(slug);
-            assertThat(task.reason()).contains("new learner");
+            assertThat(task.lessonSlug()).isEqualTo(dependentSlug);
         });
+        assertThat(unlockedTasks).noneSatisfy(task -> assertThat(task.lessonSlug()).isEqualTo(prerequisiteSlug));
+
+        createPublishedLesson("fresh-plan-curriculum-change");
+        var changedResponse = controller.show(freshLearner, null, 30);
+        assertThat(changedResponse.get("curriculumFingerprint")).isNotEqualTo(initialFingerprint);
     }
 
     @Test
