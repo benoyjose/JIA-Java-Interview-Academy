@@ -1,6 +1,7 @@
 package com.jia.academy.learning.api;
 
 import com.jia.academy.learning.service.StudyPlanService;
+import com.jia.academy.learning.service.MasteryRuleEngine;
 import com.jia.academy.learning.service.StudyPlanService.Task;
 import com.jia.academy.security.CurrentUser;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,7 +60,7 @@ public class StudyPlanController {
             ORDER BY s.due_at ASC,l.slug ASC LIMIT 50
             """, (RowCallbackHandler) rs -> candidates.add(new Task("SPACED_REVIEW", "Review " + rs.getString("title"),
                 rs.getString("slug"), rs.getString("topic_slug"), 10,
-                "Scheduled review is due", 100)), user.id(), academy);
+                "Scheduled review is due", 110, rs.getTimestamp("due_at").toInstant())), user.id(), academy);
 
         jdbc.query("""
             SELECT l.slug,l.title,p.progress_percent
@@ -121,8 +122,38 @@ public class StudyPlanController {
                     "Recommended starting point for a new learner", 50)), academy, user.id());
         }
 
+        // Fingerprint the published curriculum inputs that can change plan eligibility:
+        // published lesson revisions and prerequisite edges. Historical plan responses can
+        // therefore be interpreted against the exact curriculum snapshot used to generate them.
+        String curriculumFingerprint = jdbc.queryForObject("""
+                SELECT md5(
+                    COALESCE((
+                        SELECT string_agg(t.slug || ':' || t.sort_order || ':' || t.name || '/' ||
+                                          c.slug || ':' || c.sort_order || ':' || c.name || '/' ||
+                                          l.slug || ':' || COALESCE(r.revision_number, l.content_revision, 1)::text,
+                                          '|' ORDER BY l.slug)
+                        FROM lessons l
+                        JOIN categories c ON c.id=l.category_id
+                        JOIN technologies t ON t.id=c.technology_id
+                        LEFT JOIN lesson_revisions r ON r.id=l.published_revision_id
+                        WHERE t.academy_id=? AND l.status='PUBLISHED'
+                    ), '') || '#' || COALESCE((
+                        SELECT string_agg(child.slug || '>' || parent.slug, '|'
+                                          ORDER BY child.slug,parent.slug)
+                        FROM lesson_prerequisites lp
+                        JOIN lessons child ON child.id=lp.lesson_id
+                        JOIN categories cc ON cc.id=child.category_id
+                        JOIN technologies tc ON tc.id=cc.technology_id
+                        JOIN lessons parent ON parent.id=lp.prerequisite_lesson_id
+                        WHERE tc.academy_id=? AND child.status='PUBLISHED' AND parent.status='PUBLISHED'
+                    ), '')
+                )
+                """, String.class, academy, academy);
+
         return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", dailyMinutes,
-            "planVersion", 2, "curriculumPrerequisitesEnabled", true,
+            "planVersion", 3, "masteryModelVersion", MasteryRuleEngine.MODEL_VERSION,
+            "curriculumFingerprint", curriculumFingerprint,
+            "curriculumPrerequisitesEnabled", true,
             "tasks", planner.allocate(candidates, dailyMinutes));
     }
 }
