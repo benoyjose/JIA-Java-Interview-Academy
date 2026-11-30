@@ -60,7 +60,7 @@ public class StudyPlanController {
             ORDER BY s.due_at ASC,l.slug ASC LIMIT 50
             """, (RowCallbackHandler) rs -> candidates.add(new Task("SPACED_REVIEW", "Review " + rs.getString("title"),
                 rs.getString("slug"), rs.getString("topic_slug"), 10,
-                "Scheduled review is due", 110)), user.id(), academy);
+                "Scheduled review is due", 110, rs.getTimestamp("due_at").toInstant())), user.id(), academy);
 
         jdbc.query("""
             SELECT l.slug,l.title,p.progress_percent
