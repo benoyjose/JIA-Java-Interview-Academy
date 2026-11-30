@@ -116,10 +116,14 @@ public class StudyPlanController {
                               AND done.status='COMPLETED'
                         )
                   )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM learner_lesson_progress completed
+                      WHERE completed.user_id=? AND completed.lesson_id=l.id AND completed.status='COMPLETED'
+                  )
                 ORDER BY t.sort_order ASC,c.sort_order ASC,l.slug ASC LIMIT 5
                 """, (RowCallbackHandler) rs -> candidates.add(new Task("START_LESSON", "Start " + rs.getString("title"),
                     rs.getString("slug"), rs.getString("topic_slug"), 15,
-                    "Recommended starting point for a new learner", 50)), academy, user.id());
+                    "Recommended starting point for a new learner", 50)), academy, user.id(), user.id());
         }
 
         // Fingerprint the published curriculum inputs that can change plan eligibility:
