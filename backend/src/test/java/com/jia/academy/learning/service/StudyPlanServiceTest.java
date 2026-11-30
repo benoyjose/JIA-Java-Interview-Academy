@@ -36,4 +36,12 @@ class StudyPlanServiceTest {
         assertThat(plan).hasSize(1);
         assertThat(plan.getFirst().minutes()).isEqualTo(1);
     }
+    @Test void dueReviewsRankAheadOfWeakTopicPractice() {
+        var weak = new StudyPlanService.Task("PRACTICE_TOPIC", "Weak topic", null, "weak", 10, "accuracy is 0%", 100);
+        var due = new StudyPlanService.Task("SPACED_REVIEW", "Review lesson", "lesson", null, 10, "review is due", 110);
+        assertThat(service.allocate(List.of(weak, due), 30))
+                .extracting(StudyPlanService.Task::kind)
+                .containsExactly("SPACED_REVIEW", "PRACTICE_TOPIC");
+    }
+
 }
