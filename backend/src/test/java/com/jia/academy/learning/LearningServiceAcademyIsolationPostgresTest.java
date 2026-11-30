@@ -235,7 +235,15 @@ class LearningServiceAcademyIsolationPostgresTest {
                 "masteryModelVersion", "curriculumFingerprint");
         assertThat(response.get("planVersion")).isEqualTo(3);
         assertThat(response.get("masteryModelVersion")).isEqualTo(1);
-        assertThat((String) response.get("curriculumFingerprint")).matches("[a-f0-9]{32}");
+        String initialFingerprint = (String) response.get("curriculumFingerprint");
+        assertThat(initialFingerprint).matches("[a-f0-9]{32}");
+        var repeatedResponse = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(freshLearner, null, 30);
+        assertThat(repeatedResponse.get("curriculumFingerprint")).isEqualTo(initialFingerprint);
+        createPublishedLesson("fresh-plan-curriculum-change");
+        var changedResponse = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(freshLearner, null, 30);
+        assertThat(changedResponse.get("curriculumFingerprint")).isNotEqualTo(initialFingerprint);
         assertThat(tasks).isNotEmpty();
         assertThat(tasks).anySatisfy(task -> {
             assertThat(task.kind()).isEqualTo("START_LESSON");
