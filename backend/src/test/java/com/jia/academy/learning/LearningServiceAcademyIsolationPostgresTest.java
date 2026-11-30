@@ -18,6 +18,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -418,7 +420,10 @@ class LearningServiceAcademyIsolationPostgresTest {
         var invalid = new ProgressEventService.EventRequest(
                 UUID.randomUUID(), null, Instant.now().minusSeconds(10), slug, validPayload);
 
-        assertThatThrownBy(() -> events.appendBatch(batchLearner, List.of(valid, invalid)))
+        TransactionTemplate transaction = new TransactionTemplate(
+                new DataSourceTransactionManager(jdbc.getDataSource()));
+        assertThatThrownBy(() -> transaction.execute(status ->
+                events.appendBatch(batchLearner, List.of(valid, invalid))))
                 .isInstanceOf(ResponseStatusException.class);
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM learner_progress_events WHERE user_id=?
