@@ -55,6 +55,9 @@ public class AcademyAnalyticsService {
                         UNION
                         SELECT rs.user_id FROM learner_revision_schedules rs
                         WHERE rs.academy_id=a.id AND rs.updated_at>=?
+                        UNION
+                        SELECT e.user_id FROM learner_progress_events e
+                        WHERE e.academy_code=a.id::text AND e.occurred_at>=?
                     ) activity
                     JOIN academy_memberships am ON am.user_id=activity.user_id AND am.academy_id=a.id AND am.status='ACTIVE'
                     JOIN users u ON u.id=activity.user_id AND u.status='ACTIVE'
@@ -113,7 +116,7 @@ public class AcademyAnalyticsService {
                     rs.getLong("quiz_attempts"), rs.getBigDecimal("average_score"),
                     rs.getLong("scored_attempts"), rs.getLong("questions_answered"),
                     rs.getLong("correct_answers")),
-                Timestamp.from(cutoff), Timestamp.from(cutoff), Timestamp.from(cutoff),
+                Timestamp.from(cutoff), Timestamp.from(cutoff), Timestamp.from(cutoff), Timestamp.from(cutoff),
                 Timestamp.from(cutoff), Timestamp.from(cutoff), Timestamp.from(cutoff),
                 Timestamp.from(cutoff), Timestamp.from(cutoff), Timestamp.from(cutoff),
                 Timestamp.from(cutoff), Timestamp.from(cutoff), academyId)
@@ -179,7 +182,7 @@ public class AcademyAnalyticsService {
                 JOIN users u ON u.id=am.user_id AND u.status='ACTIVE'
                 JOIN user_roles ur ON ur.user_id=u.id
                 JOIN roles r ON r.id=ur.role_id AND r.code='LEARNER'
-                WHERE a.id=a.id AND a.id=?
+                WHERE a.status='ACTIVE' AND a.id=?
                 """, (rs, n) -> new MasteryEvidence(
                     rs.getString("slug"), rs.getInt("answers"), rs.getInt("correct"),
                     rs.getInt("completed"), rs.getInt("available"),
