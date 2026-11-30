@@ -125,8 +125,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          cores: 4
-          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096"
+          cores: 2
+          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048"
           emulator-boot-timeout: 900
           disable-animations: false
           script: gradle -p android :app:connectedDebugAndroidTest --no-daemon --info

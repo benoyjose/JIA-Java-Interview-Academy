@@ -4,6 +4,7 @@ import com.jia.academy.learning.service.StudyPlanService;
 import com.jia.academy.learning.service.StudyPlanService.Task;
 import com.jia.academy.security.CurrentUser;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +121,7 @@ public class StudyPlanController {
                     "Recommended starting point for a new learner", 50)), academy, user.id());
         }
 
-        return Map.of("academyId", academy.toString(), "dailyMinutes", dailyMinutes,
+        return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", dailyMinutes,
             "planVersion", 2, "curriculumPrerequisitesEnabled", true,
             "tasks", planner.allocate(candidates, dailyMinutes));
     }

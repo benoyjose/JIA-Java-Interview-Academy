@@ -154,6 +154,24 @@ class LearningServiceAcademyIsolationPostgresTest {
                 Integer.class, learner.id(), lessonId)).isEqualTo(1);
     }
 
+
+    @Test
+    void confidenceEvidenceEventIsAcceptedByTheMigratedAppendOnlyLedger() {
+        UUID eventId = UUID.randomUUID();
+        int inserted = jdbc.update("""
+                INSERT INTO learner_progress_events(event_id,user_id,academy_code,event_type,
+                    schema_version,occurred_at,lesson_id,payload)
+                VALUES (?,?,?,'CONFIDENCE_RECORDED',1,now(),NULL,
+                    jsonb_build_object('topicSlug','java-basics','confidencePercent',75))
+                """, eventId, learner.id(), JIA_ID.toString());
+        assertThat(inserted).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_progress_events
+                WHERE user_id=? AND academy_code=? AND event_id=?
+                  AND event_type='CONFIDENCE_RECORDED'
+                """, Integer.class, learner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+    }
+
     private static void assertNotFound(Runnable action) {
         assertThatThrownBy(action::run)
                 .isInstanceOf(ResponseStatusException.class)
