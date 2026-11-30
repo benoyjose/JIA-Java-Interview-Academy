@@ -1,12 +1,6 @@
 package com.jia.academy.app.assessment
-data class JiaStudyPlanTask(val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?, val minutes: Int, val reason: String)
-data class JiaStudyPlan(
- val dailyMinutes: Int,
- val tasks: List<JiaStudyPlanTask>,
- val planVersion: Int = 0,
- val masteryModelVersion: Int = 0,
- val curriculumFingerprint: String? = null
-)
+data class JiaStudyPlanTask(val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?, val minutes: Int, val reason: String, val dueAt: String? = null)
+data class JiaStudyPlan(val dailyMinutes: Int, val tasks: List<JiaStudyPlanTask>)
 object StudyPlanBudget {
  fun clamp(minutes: Int): Int = minutes.coerceIn(10, 180)
  fun allocate(tasks: List<JiaStudyPlanTask>, requestedMinutes: Int): List<JiaStudyPlanTask> {
