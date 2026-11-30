@@ -1285,7 +1285,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [academyId, academyCode, windowDays, totalLearners, activeLearners, lessonsCompleted, quizAttempts, scoredAttempts, topTopics]
+                required: [academyId, academyCode, windowDays, totalLearners, activeLearners, lessonsCompleted, lessonViews, lessonCompletionEvents, reviewCompletions, quizAttempts, scoredAttempts, questionsAnswered, correctAnswers, masteryAssessedTopics, masteredTopics, reviewDueTopics, masteryModelVersion, topTopics]
                 properties:
                   academyId: { type: string, format: uuid }
                   academyCode: { type: string }
@@ -1293,9 +1293,18 @@ paths:
                   totalLearners: { type: integer, minimum: 0 }
                   activeLearners: { type: integer, minimum: 0, description: 'Learners with progress, assessment or review activity in the requested window' }
                   lessonsCompleted: { type: integer, minimum: 0, description: Lifetime completed lesson records in this academy }
+                  lessonViews: { type: integer, minimum: 0, description: LESSON_STARTED engagement events in the requested window }
+                  lessonCompletionEvents: { type: integer, minimum: 0, description: LESSON_COMPLETED evidence events in the requested window }
+                  reviewCompletions: { type: integer, minimum: 0, description: REVIEW_COMPLETED evidence events in the requested window }
                   quizAttempts: { type: integer, minimum: 0, description: Submitted attempts within the requested window }
                   averageScorePercent: { type: [number, 'null'], minimum: 0, maximum: 100 }
                   scoredAttempts: { type: integer, minimum: 0 }
+                  questionsAnswered: { type: integer, minimum: 0 }
+                  correctAnswers: { type: integer, minimum: 0 }
+                  masteryAssessedTopics: { type: integer, minimum: 0, description: Learner-topic pairs with objective assessment evidence }
+                  masteredTopics: { type: integer, minimum: 0, description: Learner-topic pairs currently in MASTERED band }
+                  reviewDueTopics: { type: integer, minimum: 0, description: Learner-topic pairs whose mastery evidence is due for review }
+                  masteryModelVersion: { type: integer, minimum: 1 }
                   topTopics:
                     type: array
                     maxItems: 5
