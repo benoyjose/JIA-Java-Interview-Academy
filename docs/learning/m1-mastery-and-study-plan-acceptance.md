@@ -3,7 +3,7 @@
 ## Product behavior
 - A new learner receives a deterministic, prerequisite-valid starter plan; no activity history is required.
 - Plans combine curriculum prerequisites, learner-selected goals, available study time, due reviews, and verified progress.
-- Lesson opened/viewed is engagement only; it must not award mastery.
+- Lesson opened/viewed is engagement only; it must not award mastery. Analytics maps `LESSON_STARTED` to views, `LESSON_COMPLETED` to completion evidence, `REVIEW_COMPLETED` to review activity, and submitted answer rows to correctness counts.
 - Lesson completion and assessment evidence are distinct. Mastery is derived server-side from versioned evidence and thresholds.
 - Recommendations explain the reason and action (prerequisite, weak objective, due review, or goal alignment); never expose opaque scores as the only explanation.
 - Preserve a learner's ability to browse and choose content outside the recommended plan.
@@ -34,7 +34,7 @@ Return plan version, generated timestamp, algorithm/curriculum versions, goal ta
 ## Delivery checklist
 - Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans and presents loading/empty/stale/error states; unknown additive version fields remain safely ignorable.
+- Android consumes reason-coded plans, displays review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states.
 - Laravel mirrors shared API behavior only; no second production writer.
 - Content completeness and mastery semantics coordinate with curriculum epic #159.
 - Do not close #186 until end-to-end API/client and regression criteria pass.
