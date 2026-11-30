@@ -32,9 +32,9 @@ Return plan version, generated timestamp, algorithm/curriculum versions, goal ta
 - Plan generation remains deterministic under retries and concurrent projection refresh.
 
 ## Delivery checklist
-- Domain model and OpenAPI documented.
+- Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans and presents loading/empty/stale/error states.
+- Android consumes reason-coded plans and presents loading/empty/stale/error states; unknown additive version fields remain safely ignorable.
 - Laravel mirrors shared API behavior only; no second production writer.
 - Content completeness and mastery semantics coordinate with curriculum epic #159.
 - Do not close #186 until end-to-end API/client and regression criteria pass.
