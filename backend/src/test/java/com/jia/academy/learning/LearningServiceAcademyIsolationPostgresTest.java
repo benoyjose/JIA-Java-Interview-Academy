@@ -376,6 +376,60 @@ class LearningServiceAcademyIsolationPostgresTest {
         });
     }
 
+    @Test
+    void batchProgressIngestionReturnsExactReceiptsAndIsIdempotent() throws Exception {
+        CurrentUser batchLearner = createLearner("batch-progress");
+        String slug = createPublishedLesson("batch-progress");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        UUID eventId = UUID.randomUUID();
+        Instant occurredAt = Instant.now().minusSeconds(30);
+        var payload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":55,"lastPosition":{"seconds":55}}
+                """);
+        var event = new ProgressEventService.EventRequest(
+                eventId, "LESSON_STARTED", occurredAt, slug, payload);
+
+        var first = events.appendBatch(batchLearner, List.of(event, event));
+        var retry = events.appendBatch(batchLearner, List.of(event));
+
+        assertThat(first.acceptedCount()).isEqualTo(1);
+        assertThat(first.duplicateCount()).isEqualTo(1);
+        assertThat(first.events()).extracting(ProgressEventService.EventReceipt::status)
+                .containsExactly("ACCEPTED", "DUPLICATE");
+        assertThat(retry.acceptedCount()).isZero();
+        assertThat(retry.duplicateCount()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_progress_events
+                WHERE user_id=? AND academy_code=? AND event_id=?
+                """, Integer.class, batchLearner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+    }
+
+    @Test
+    void invalidEventRollsBackEveryEarlierInsertInTheSameBatch() throws Exception {
+        CurrentUser batchLearner = createLearner("batch-rollback");
+        String slug = createPublishedLesson("batch-rollback");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        UUID firstId = UUID.randomUUID();
+        var validPayload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":25}
+                """);
+        var valid = new ProgressEventService.EventRequest(
+                firstId, "LESSON_STARTED", Instant.now().minusSeconds(20), slug, validPayload);
+        var invalid = new ProgressEventService.EventRequest(
+                UUID.randomUUID(), null, Instant.now().minusSeconds(10), slug, validPayload);
+
+        assertThatThrownBy(() -> events.appendBatch(batchLearner, List.of(valid, invalid)))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_progress_events WHERE user_id=?
+                """, Integer.class, batchLearner.id())).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_lesson_progress p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, Integer.class, batchLearner.id(), slug)).isZero();
+    }
+
     private CurrentUser createLearner(String prefix) {
         UUID userId = UUID.randomUUID();
         String email = prefix + "-" + userId + "@example.test";
