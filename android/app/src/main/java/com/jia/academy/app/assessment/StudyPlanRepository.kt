@@ -29,7 +29,13 @@ class StudyPlanRepository(private val context: Context) {
      item.optInt("minutes", 10), item.optString("reason"),
      item.optString("dueAt").takeIf { it.isNotBlank() && it != "null" })
    }
-   JiaStudyPlan(StudyPlanBudget.clamp(json.optInt("dailyMinutes", dailyMinutes)), StudyPlanBudget.allocate(parsed, dailyMinutes))
+   JiaStudyPlan(
+    StudyPlanBudget.clamp(json.optInt("dailyMinutes", dailyMinutes)),
+    StudyPlanBudget.allocate(parsed, dailyMinutes),
+    json.optInt("planVersion", 0),
+    json.optInt("masteryModelVersion", 0),
+    json.optString("curriculumFingerprint").takeIf { it.matches(Regex("[a-f0-9]{32}")) }
+   )
   } finally { connection.disconnect() }
  }
 }
