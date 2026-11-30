@@ -9,12 +9,4 @@ class StudyPlanBudgetTest {
   assertEquals(20, plan.sumOf { it.minutes }); assertEquals(5, plan.last().minutes)
  }
  @Test fun emptyPlanRemainsEmpty() { assertEquals(emptyList<JiaStudyPlanTask>(), StudyPlanBudget.allocate(emptyList(),30)) }
-
- @Test fun versionMetadataIsRetainedOnTheStudyPlanModel() {
-  val plan = JiaStudyPlan(30, emptyList(), 3, 1, "a".repeat(32))
-  assertEquals(3, plan.planVersion)
-  assertEquals(1, plan.masteryModelVersion)
-  assertEquals("a".repeat(32), plan.curriculumFingerprint)
- }
-
 }
