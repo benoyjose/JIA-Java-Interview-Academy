@@ -5,8 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.learning.service.LearningService;
+import com.jia.academy.learning.service.ProgressEventService;
+import com.jia.academy.learning.service.StudyPlanService;
+import com.jia.academy.learning.api.StudyPlanController;
 import com.jia.academy.security.CurrentUser;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
@@ -170,6 +174,211 @@ class LearningServiceAcademyIsolationPostgresTest {
                 WHERE user_id=? AND academy_code=? AND event_id=?
                   AND event_type='CONFIDENCE_RECORDED'
                 """, Integer.class, learner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+    }
+
+
+    @Test
+    void progressEventProjectionIsStableForOutOfOrderDeliveryAndDuplicateSync() throws Exception {
+        // Keep this projection fixture isolated from the shared learner used by the
+        // academy-isolation assertions in this test class.
+        CurrentUser eventLearner = createLearner("event-order");
+        String slug = createPublishedLesson("event-order"); 
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        Instant newerAt = Instant.now().minusSeconds(120);
+        Instant olderAt = Instant.now().minusSeconds(240);
+        UUID newerId = UUID.randomUUID();
+        UUID olderId = UUID.randomUUID();
+        var newerPayload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":80,"lastPosition":{"seconds":80}}
+                """);
+        var olderPayload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":30,"lastPosition":{"seconds":30}}
+                """);
+
+        var acceptedNewer = events.append(eventLearner, new ProgressEventService.EventRequest(
+                newerId, "LESSON_STARTED", newerAt, slug, newerPayload));
+        var acceptedOlder = events.append(eventLearner, new ProgressEventService.EventRequest(
+                olderId, "LESSON_STARTED", olderAt, slug, olderPayload));
+        var duplicateNewer = events.append(eventLearner, new ProgressEventService.EventRequest(
+                newerId, "LESSON_STARTED", newerAt, slug, newerPayload));
+
+        assertThat(acceptedNewer.status()).isEqualTo("ACCEPTED");
+        assertThat(acceptedOlder.status()).isEqualTo("ACCEPTED");
+        assertThat(duplicateNewer.status()).isEqualTo("DUPLICATE");
+        assertThat(jdbc.queryForObject("""
+                SELECT progress_percent FROM learner_lesson_progress p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, BigDecimal.class, eventLearner.id(), slug)).isEqualByComparingTo("80");
+        assertThat(jdbc.queryForObject("""
+                SELECT last_position_json->>'seconds' FROM learner_lesson_progress p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, String.class, eventLearner.id(), slug)).isEqualTo("80");
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_progress_events e
+                JOIN lessons l ON l.id=e.lesson_id
+                WHERE e.user_id=? AND l.slug=?
+                """, Integer.class, eventLearner.id(), slug)).isEqualTo(2);
+    }
+
+    @Test
+    void freshLearnerReceivesAValidPrerequisiteAwareStartingPlan() {
+        CurrentUser freshLearner = createLearner("fresh-plan");
+        String slug = createPublishedLesson("fresh-plan");
+        var response = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(freshLearner, null, 30);
+        @SuppressWarnings("unchecked")
+        var tasks = (List<StudyPlanService.Task>) response.get("tasks");
+
+        assertThat(response).containsKeys("academyId", "generatedAt", "planVersion",
+                "masteryModelVersion", "curriculumFingerprint");
+        assertThat(response.get("planVersion")).isEqualTo(3);
+        assertThat(response.get("masteryModelVersion")).isEqualTo(1);
+        assertThat((String) response.get("curriculumFingerprint")).matches("[a-f0-9]{32}");
+        assertThat(tasks).isNotEmpty();
+        assertThat(tasks).anySatisfy(task -> {
+            assertThat(task.kind()).isEqualTo("START_LESSON");
+            assertThat(task.lessonSlug()).isEqualTo(slug);
+            assertThat(task.reason()).contains("new learner");
+        });
+    }
+
+    @Test
+    void learnerWithPartialHistoryReceivesAnExplainableContinuationTask() {
+        CurrentUser returningLearner = createLearner("partial-plan");
+        String slug = createPublishedLesson("partial-plan");
+        UUID lessonId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, slug);
+        jdbc.update("""
+                INSERT INTO learner_lesson_progress(user_id,lesson_id,content_revision,status,
+                    progress_percent,started_at,updated_at)
+                VALUES (?,?,1,'IN_PROGRESS',35,now(),now())
+                """, returningLearner.id(), lessonId);
+
+        var response = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(returningLearner, null, 30);
+        @SuppressWarnings("unchecked")
+        var tasks = (List<StudyPlanService.Task>) response.get("tasks");
+
+        assertThat(tasks).anySatisfy(task -> {
+            assertThat(task.kind()).isEqualTo("CONTINUE_LESSON");
+            assertThat(task.lessonSlug()).isEqualTo(slug);
+            assertThat(task.reason()).contains("35% complete");
+        });
+    }
+
+    @Test
+    void learnerWithWeakQuizEvidenceReceivesAnExplainableTopicPracticeTask() {
+        CurrentUser quizLearner = createLearner("weak-topic");
+        String slug = createPublishedLesson("weak-topic");
+        UUID lessonId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, slug);
+        UUID categoryId = jdbc.queryForObject("""
+                SELECT c.id FROM categories c JOIN lessons l ON l.category_id=c.id WHERE l.id=?
+                """, UUID.class, lessonId);
+        UUID technologyId = jdbc.queryForObject("""
+                SELECT t.id FROM technologies t JOIN categories c ON c.technology_id=t.id WHERE c.id=?
+                """, UUID.class, categoryId);
+        UUID questionId = UUID.randomUUID();
+        UUID revisionId = UUID.randomUUID();
+        UUID attemptId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO questions(id,academy_id,technology_id,category_id,question_type,difficulty,status)
+                VALUES (?, ?, ?, ?,'SINGLE_SELECT','BEGINNER','PUBLISHED')
+                """, questionId, JIA_ID, technologyId, categoryId);
+        jdbc.update("""
+                INSERT INTO question_revisions(id,question_id,revision_number,prompt_json,answer_json,
+                    explanation,source_type)
+                VALUES (?, ?,1,'{"prompt":"Weak topic fixture"}'::jsonb,'{"correct":"A"}'::jsonb,
+                    'Fixture','ADMIN_AUTHORED')
+                """, revisionId, questionId);
+        jdbc.update("""
+                INSERT INTO quiz_attempts(id,user_id,academy_id,technology_id,category_id,difficulty,mode,status,
+                    question_count,correct_count,score_percent,started_at,submitted_at)
+                VALUES (?, ?, ?, ?, ?,'BEGINNER','PRACTICE','SUBMITTED',1,0,0,now(),now())
+                """, attemptId, quizLearner.id(), JIA_ID, technologyId, categoryId);
+        jdbc.update("""
+                INSERT INTO quiz_attempt_questions(attempt_id,question_id,question_revision_id,position)
+                VALUES (?, ?, ?,1)
+                """, attemptId, questionId, revisionId);
+        jdbc.update("""
+                INSERT INTO quiz_attempt_answers(attempt_id,position,response_json,is_correct,marks_awarded,answered_at)
+                VALUES (?,1,'{"answer":"B"}'::jsonb,FALSE,0,now())
+                """, attemptId);
+
+        var response = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(quizLearner, null, 30);
+        @SuppressWarnings("unchecked")
+        var tasks = (List<StudyPlanService.Task>) response.get("tasks");
+
+        assertThat(tasks).anySatisfy(task -> {
+            assertThat(task.kind()).isEqualTo("PRACTICE_TOPIC");
+            assertThat(task.topicSlug()).isNotNull();
+            assertThat(task.reason()).contains("accuracy is 0%");
+        });
+    }
+
+    @Test
+    void learnerWithOverdueReviewReceivesAReviewTaskBeforeNewContent() {
+        CurrentUser reviewLearner = createLearner("due-review");
+        String slug = createPublishedLesson("due-review");
+        UUID lessonId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, slug);
+        jdbc.update("""
+                INSERT INTO learner_revision_schedules(user_id,academy_id,lesson_id,stage,due_at)
+                VALUES (?, ?, ?,1,now()-interval '2 days')
+                """, reviewLearner.id(), JIA_ID, lessonId);
+
+        var response = new StudyPlanController(jdbc, new StudyPlanService())
+                .show(reviewLearner, null, 30);
+        @SuppressWarnings("unchecked")
+        var tasks = (List<StudyPlanService.Task>) response.get("tasks");
+
+        assertThat(tasks).anySatisfy(task -> {
+            assertThat(task.kind()).isEqualTo("SPACED_REVIEW");
+            assertThat(task.lessonSlug()).isEqualTo(slug);
+            assertThat(task.reason()).contains("review is due");
+        });
+    }
+
+    private CurrentUser createLearner(String prefix) {
+        UUID userId = UUID.randomUUID();
+        String email = prefix + "-" + userId + "@example.test";
+        jdbc.update("""
+                INSERT INTO users(id,name,email,password_hash,status)
+                VALUES (?,? ,?,'test-hash','ACTIVE')
+                """, userId, prefix, email);
+        return new CurrentUser(userId, prefix, email, List.of("LEARNER"), List.of(), List.of(JIA_ID));
+    }
+
+    private String createPublishedLesson(String prefix) {
+        UUID technologyId = UUID.randomUUID();
+        UUID categoryId = UUID.randomUUID();
+        UUID lessonId = UUID.randomUUID();
+        UUID revisionId = UUID.randomUUID();
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String technologySlug = prefix + "-tech-" + suffix;
+        String categorySlug = prefix + "-topic-" + suffix;
+        String slug = prefix + "-lesson-" + suffix;
+        jdbc.update("""
+                INSERT INTO technologies(id,academy_id,slug,name,sort_order,status)
+                VALUES (?,?,?,? ,20,'PUBLISHED')
+                """, technologyId, JIA_ID, technologySlug, prefix + " technology");
+        jdbc.update("""
+                INSERT INTO categories(id,technology_id,slug,name,sort_order,status)
+                VALUES (?,?,?,? ,20,'PUBLISHED')
+                """, categoryId, technologyId, categorySlug, prefix + " topic");
+        jdbc.update("""
+                INSERT INTO lessons(id,category_id,slug,title,summary,difficulty,content_json,
+                    content_revision,source_type,status)
+                VALUES (?,?,?,? ,NULL,'BEGINNER','{}'::jsonb,1,'ADMIN_AUTHORED','DRAFT')
+                """, lessonId, categoryId, slug, prefix + " lesson");
+        jdbc.update("""
+                INSERT INTO lesson_revisions(id,lesson_id,revision_number,title,summary,difficulty,
+                    content_json,source_type,changed_by,change_note)
+                VALUES (?,?,1,? ,NULL,'BEGINNER','{}'::jsonb,'ADMIN_AUTHORED',?,'M1 integration test')
+                """, revisionId, lessonId, prefix + " lesson", learner.id());
+        jdbc.update("UPDATE lessons SET status='PUBLISHED',published_revision_id=? WHERE id=?",
+                revisionId, lessonId);
+        return slug;
     }
 
     private static void assertNotFound(Runnable action) {
