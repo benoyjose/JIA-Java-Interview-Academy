@@ -19,6 +19,7 @@ fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
    plan.tasks.forEachIndexed { index, task ->
     Text((index + 1).toString() + ". " + task.title + " · " + task.minutes + " min", style = MaterialTheme.typography.bodyMedium)
     Text(task.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    task.dueAt?.take(10)?.let { dueDate -> Text("Due: " + dueDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
    }
   }
  }
