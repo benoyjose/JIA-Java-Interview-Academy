@@ -1,0 +1,765 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-inheritance-method-overriding",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "When a subclass overrides an instance method, which implementation is selected for a call made through a superclass reference?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The implementation selected from the runtime class of the object"
+        },
+        {
+          "value": "B",
+          "label": "The implementation selected from the declared reference type"
+        },
+        {
+          "value": "C",
+          "label": "Both implementations execute automatically"
+        },
+        {
+          "value": "D",
+          "label": "The superclass implementation always executes"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Instance method overriding uses dynamic dispatch: the runtime class determines the overridden implementation, even when the reference is declared as a superclass type.",
+      "hint": "Distinguish the reference's compile-time type from the object's runtime type.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-overloading-vs-overriding",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which statement correctly distinguishes method overloading from method overriding?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Overloading changes the parameter list; overriding supplies a subclass implementation with a compatible signature."
+        },
+        {
+          "value": "B",
+          "label": "Overloading requires inheritance; overriding does not."
+        },
+        {
+          "value": "C",
+          "label": "Overriding is resolved only at compile time; overloading only at runtime."
+        },
+        {
+          "value": "D",
+          "label": "Both require changing only the return type."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Overloading provides multiple methods with the same name but different parameter lists. Overriding replaces inherited instance-method behavior in a subtype, subject to Java's signature and return-type rules.",
+      "hint": "Ask whether the parameter list changes or inherited behavior is replaced.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-super-constructor-call",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A constructor's explicit call to super(...) must appear before other statements in that constructor body."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "A constructor invocation using super(...) or this(...) must be the first statement in the constructor body under traditional Java syntax.",
+      "hint": "Remember the constructor-chaining rule.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-final-method-overriding",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A method declared final in a superclass can be overridden by a subclass."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "A final method cannot be overridden. A final class also cannot be subclassed, while a final variable cannot be reassigned after initialization.",
+      "hint": "What restriction does final place on a method?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-abstract-class-instantiation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which statement about an abstract Java class is correct?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It cannot be instantiated directly, but it can contain constructors and concrete methods."
+        },
+        {
+          "value": "B",
+          "label": "It cannot declare fields."
+        },
+        {
+          "value": "C",
+          "label": "Every method in it must be abstract."
+        },
+        {
+          "value": "D",
+          "label": "It cannot implement an interface."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "An abstract class cannot be instantiated directly, but it may define state, constructors, concrete methods, and abstract methods. A concrete subclass must implement inherited abstract methods unless it too is abstract.",
+      "hint": "Abstract does not mean that every member is abstract.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-interface-default-method-conflict",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A class implements two unrelated interfaces that provide the same default method signature. What must the class do to resolve the conflict?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Override the method and provide an explicit implementation."
+        },
+        {
+          "value": "B",
+          "label": "The JVM chooses one interface at random."
+        },
+        {
+          "value": "C",
+          "label": "The class becomes abstract automatically in every case."
+        },
+        {
+          "value": "D",
+          "label": "Rename one interface at runtime."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "When unrelated interfaces contribute conflicting defaults, the implementing class must resolve the conflict by overriding the method; it can explicitly invoke a chosen interface default with InterfaceName.super.method().",
+      "hint": "Think about the compiler's need for an unambiguous implementation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-object-oriented-programming",
+      "slug": "java-composition-over-inheritance",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is a principal design benefit of composition over inheritance?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It allows behavior to be assembled through collaborators with less coupling to a class hierarchy."
+        },
+        {
+          "value": "B",
+          "label": "It guarantees zero runtime overhead."
+        },
+        {
+          "value": "C",
+          "label": "It makes every field globally accessible."
+        },
+        {
+          "value": "D",
+          "label": "It removes the need for interfaces."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Composition delegates work to contained collaborators and can reduce rigid inheritance coupling, improving replaceability and testability when relationships are not true subtype relationships.",
+      "hint": "Consider how easily an implementation can be replaced.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-generics-type-safety",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Java generics primarily provide compile-time type safety and reduce the need for explicit casts when retrieving typed values."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "Generic type parameters let the compiler check type usage and preserve type information at compile time, while Java implements generics using type erasure.",
+      "hint": "What checks can the compiler perform before execution?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-generics-bounded-type-parameter",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In <T extends Number>, what does the bound require?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "T must be Number or a subtype of Number."
+        },
+        {
+          "value": "B",
+          "label": "T must be a supertype of Number."
+        },
+        {
+          "value": "C",
+          "label": "T must be an interface unrelated to Number."
+        },
+        {
+          "value": "D",
+          "label": "T can be any type, including primitive int."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The extends bound restricts T to Number and its subclasses. It also allows code using T to access members guaranteed by Number.",
+      "hint": "Read extends as an upper bound on acceptable type arguments.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-wildcard-extends-producer",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "For a List<? extends Number> parameter, which operation is generally type-safe for reading elements?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Read an element as Number."
+        },
+        {
+          "value": "B",
+          "label": "Add an Integer element."
+        },
+        {
+          "value": "C",
+          "label": "Add a Double element."
+        },
+        {
+          "value": "D",
+          "label": "Add any Number subtype."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A ? extends Number list is a producer of Number values: elements can be read as Number, but adding a specific Number subtype is unsafe because the actual list could be a List<Integer>, List<Double>, or another subtype list.",
+      "hint": "The unknown subtype makes writes unsafe.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-wildcard-super-consumer",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "For a List<? super Integer> parameter, which operation is type-safe?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Add an Integer value."
+        },
+        {
+          "value": "B",
+          "label": "Read an element directly as Integer without a cast."
+        },
+        {
+          "value": "C",
+          "label": "Add a Double value."
+        },
+        {
+          "value": "D",
+          "label": "Add any arbitrary Object value."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A ? super Integer list can safely consume Integer values. Reading yields Object because the exact supertype is unknown.",
+      "hint": "PECS: super is useful for consumers.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-pecs-wildcard-guideline",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does the PECS guideline mean when choosing generic wildcards?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Producer Extends, Consumer Super."
+        },
+        {
+          "value": "B",
+          "label": "Producer Super, Consumer Extends."
+        },
+        {
+          "value": "C",
+          "label": "Private Extends, Public Super."
+        },
+        {
+          "value": "D",
+          "label": "Primitive Extends, Class Super."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "PECS is a practical rule: use ? extends T when a structure produces T values for reading, and ? super T when it consumes T values for writing.",
+      "hint": "Which direction is data flowing?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-hashmap-key-contract",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "If two keys are equal according to equals(), they must have the same hashCode() for correct HashMap behavior."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "Hash-based collections first use hash codes to locate a bucket and then use equality checks. Equal keys must have equal hash codes; otherwise lookups can fail unexpectedly.",
+      "hint": "Recall the equals/hashCode contract.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-hashset-duplicate-elements",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "How does a HashSet determine whether an added element is already present?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It uses hashCode() to locate candidates and equals() to test equality."
+        },
+        {
+          "value": "B",
+          "label": "It compares only object identity with == in all cases."
+        },
+        {
+          "value": "C",
+          "label": "It sorts every element and compares adjacent values."
+        },
+        {
+          "value": "D",
+          "label": "It compares only toString() output."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "HashSet is backed by hash-based storage. Hash codes identify candidate buckets, and equals() distinguishes equal elements within those buckets.",
+      "hint": "Hash collisions mean hashCode alone is insufficient.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-arraylist-linkedlist-tradeoff",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which statement is generally true about ArrayList versus LinkedList?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "ArrayList provides efficient indexed access; LinkedList has no constant-time indexed access."
+        },
+        {
+          "value": "B",
+          "label": "LinkedList always uses less memory."
+        },
+        {
+          "value": "C",
+          "label": "ArrayList insertion at every position is always constant time."
+        },
+        {
+          "value": "D",
+          "label": "LinkedList provides faster random access than ArrayList."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "ArrayList supports constant-time indexed reads in the usual case, while LinkedList must traverse nodes for indexed access. Insertions/removals in the middle of ArrayList may require shifting elements.",
+      "hint": "Think about contiguous indexing versus node traversal.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-generics-and-collections",
+      "slug": "java-fail-fast-iterator",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the usual behavior of a fail-fast iterator when its collection is structurally modified outside the iterator during iteration?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It may throw ConcurrentModificationException."
+        },
+        {
+          "value": "B",
+          "label": "It automatically synchronizes all access."
+        },
+        {
+          "value": "C",
+          "label": "It silently restarts iteration from the beginning."
+        },
+        {
+          "value": "D",
+          "label": "It guarantees a snapshot of the collection."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Many standard collection iterators are fail-fast on a best-effort basis and may throw ConcurrentModificationException after an unsupported structural modification. This is not a synchronization guarantee.",
+      "hint": "Fail-fast is a bug-detection aid, not thread safety.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-streams-api",
+      "slug": "java-stream-lazy-intermediate-operations",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Java Stream intermediate operations such as filter() are generally lazy and do not process elements until a terminal operation is invoked."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "Intermediate operations build a pipeline. A terminal operation such as collect(), count(), or forEach() triggers traversal and evaluation.",
+      "hint": "What operation actually consumes the stream?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-streams-api",
+      "slug": "java-stream-intermediate-vs-terminal",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which of the following is a terminal Stream operation?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "collect()"
+        },
+        {
+          "value": "B",
+          "label": "map()"
+        },
+        {
+          "value": "C",
+          "label": "filter()"
+        },
+        {
+          "value": "D",
+          "label": "sorted()"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "collect() is terminal and consumes the stream to produce a result. map(), filter(), and sorted() are intermediate operations that return another stream.",
+      "hint": "A terminal operation produces or performs the final result.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-streams-api",
+      "slug": "java-stream-map-filter-semantics",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In a stream pipeline, what is the primary purpose of filter() compared with map()?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "filter() retains or removes elements based on a predicate; map() transforms each element."
+        },
+        {
+          "value": "B",
+          "label": "filter() transforms each element; map() sorts elements."
+        },
+        {
+          "value": "C",
+          "label": "Both always reduce the number of elements."
+        },
+        {
+          "value": "D",
+          "label": "map() is terminal and filter() is terminal."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "filter() applies a predicate and keeps matching elements. map() applies a function to transform each element into a corresponding result.",
+      "hint": "Predicate versus Function.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-streams-api",
+      "slug": "java-optional-orelse-orelseget",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the key evaluation difference between Optional.orElse(value) and Optional.orElseGet(supplier)?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "orElse evaluates its argument before the call; orElseGet invokes the supplier only when the Optional is empty."
+        },
+        {
+          "value": "B",
+          "label": "orElseGet always evaluates its supplier; orElse is lazy."
+        },
+        {
+          "value": "C",
+          "label": "Both are guaranteed to be lazy."
+        },
+        {
+          "value": "D",
+          "label": "orElseGet is available only for primitive Optional types."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Java evaluates method arguments before invoking the method, so an expression passed to orElse is evaluated even when the Optional is present. orElseGet defers supplier execution until a value is absent.",
+      "hint": "Consider Java's eager argument evaluation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original intermediate Java question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 intermediate Java question pack; requires technical and editorial review before publication."
+    }
+  ]
+}
