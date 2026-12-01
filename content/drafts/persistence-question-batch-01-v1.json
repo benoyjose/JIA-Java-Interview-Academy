@@ -405,7 +405,7 @@
       "categorySlug": "persistence",
       "slug": "persistence-keyset-pagination",
       "questionType": "SINGLE_SELECT",
-      "difficulty": "NOVICE",
+      "difficulty": "EXPERT",
       "prompt": {
         "text": "Which workload is particularly suitable for keyset pagination?"
       },
