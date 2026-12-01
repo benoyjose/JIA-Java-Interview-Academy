@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "interpretation": "Coverage roadmap; does not assert authored, reviewed, imported, or published inventory.",
+  "interpretation": "Question targets are planning targets, not authored, reviewed, imported, or published inventory. Each difficulty band targets 500 questions.",
   "domains": [
     {
       "slug": "java-language",
       "name": "Java language, collections, streams and generics",
       "targetLessons": 35,
-      "targetQuestions": 105,
+      "targetQuestions": 370,
       "difficulty": [
         "BEGINNER",
         "NOVICE",
@@ -17,13 +17,19 @@
         "advanced-java/02-collections-generics-and-streams.md"
       ],
       "prerequisites": [],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 200,
+        "NOVICE": 75,
+        "PROFESSIONAL": 55,
+        "EXPERT": 40
+      }
     },
     {
       "slug": "jvm-concurrency",
       "name": "JVM, memory model, concurrency and performance",
       "targetLessons": 25,
-      "targetQuestions": 75,
+      "targetQuestions": 170,
       "difficulty": [
         "NOVICE",
         "PROFESSIONAL",
@@ -36,13 +42,19 @@
       "prerequisites": [
         "java-language"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 55,
+        "PROFESSIONAL": 55,
+        "EXPERT": 60
+      }
     },
     {
       "slug": "spring",
       "name": "Spring Framework, Boot, transactions and security",
       "targetLessons": 30,
-      "targetQuestions": 90,
+      "targetQuestions": 315,
       "difficulty": [
         "BEGINNER",
         "NOVICE",
@@ -55,13 +67,19 @@
       "prerequisites": [
         "java-language"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 150,
+        "NOVICE": 65,
+        "PROFESSIONAL": 60,
+        "EXPERT": 40
+      }
     },
     {
       "slug": "persistence",
       "name": "SQL, persistence, JPA and data engineering",
       "targetLessons": 25,
-      "targetQuestions": 75,
+      "targetQuestions": 290,
       "difficulty": [
         "BEGINNER",
         "NOVICE",
@@ -74,13 +92,19 @@
       "prerequisites": [
         "java-language"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 150,
+        "NOVICE": 55,
+        "PROFESSIONAL": 45,
+        "EXPERT": 40
+      }
     },
     {
       "slug": "distributed-systems",
       "name": "Microservices, resilience, consistency and sagas",
       "targetLessons": 25,
-      "targetQuestions": 75,
+      "targetQuestions": 195,
       "difficulty": [
         "NOVICE",
         "PROFESSIONAL",
@@ -93,13 +117,19 @@
         "spring",
         "persistence"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 65,
+        "PROFESSIONAL": 65,
+        "EXPERT": 65
+      }
     },
     {
       "slug": "messaging",
       "name": "Kafka, RabbitMQ and event-driven architecture",
       "targetLessons": 20,
-      "targetQuestions": 60,
+      "targetQuestions": 155,
       "difficulty": [
         "NOVICE",
         "PROFESSIONAL",
@@ -111,13 +141,19 @@
       "prerequisites": [
         "distributed-systems"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 55,
+        "PROFESSIONAL": 50,
+        "EXPERT": 50
+      }
     },
     {
       "slug": "system-design",
       "name": "System design, capacity, reliability and multi-region",
       "targetLessons": 25,
-      "targetQuestions": 75,
+      "targetQuestions": 145,
       "difficulty": [
         "PROFESSIONAL",
         "EXPERT"
@@ -129,13 +165,19 @@
         "distributed-systems",
         "persistence"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 0,
+        "PROFESSIONAL": 65,
+        "EXPERT": 80
+      }
     },
     {
       "slug": "platform",
       "name": "Docker, Kubernetes, cloud, CI/CD and GitOps",
       "targetLessons": 20,
-      "targetQuestions": 60,
+      "targetQuestions": 180,
       "difficulty": [
         "NOVICE",
         "PROFESSIONAL",
@@ -147,13 +189,19 @@
       "prerequisites": [
         "spring"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 80,
+        "PROFESSIONAL": 55,
+        "EXPERT": 45
+      }
     },
     {
       "slug": "operations",
       "name": "Observability, security, incident response and leadership",
       "targetLessons": 20,
-      "targetQuestions": 60,
+      "targetQuestions": 180,
       "difficulty": [
         "PROFESSIONAL",
         "EXPERT"
@@ -165,7 +213,20 @@
         "spring",
         "distributed-systems"
       ],
-      "status": "DRAFT"
+      "status": "DRAFT",
+      "targetQuestionsByDifficulty": {
+        "BEGINNER": 0,
+        "NOVICE": 50,
+        "PROFESSIONAL": 50,
+        "EXPERT": 80
+      }
     }
-  ]
+  ],
+  "questionTargetsByDifficulty": {
+    "BEGINNER": 500,
+    "NOVICE": 500,
+    "PROFESSIONAL": 500,
+    "EXPERT": 500
+  },
+  "targetQuestionCount": 2000
 }
