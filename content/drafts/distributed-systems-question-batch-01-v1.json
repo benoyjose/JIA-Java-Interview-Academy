@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-timeout-ambiguous-outcome",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A client times out while calling a remote service. What can the client safely conclude?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The outcome is unknown; the remote operation may still have completed"
+        },
+        {
+          "value": "B",
+          "label": "The remote operation definitely never started"
+        },
+        {
+          "value": "C",
+          "label": "The remote service rolled back all work"
+        },
+        {
+          "value": "D",
+          "label": "The request was executed exactly once"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A timeout only describes the caller's wait; the server may have completed the operation and lost the response.",
+      "hint": "A timeout is not proof of non-execution.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-retry-idempotency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "When is retrying a failed remote command safest?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "When the operation is idempotent or protected by a durable idempotency key"
+        },
+        {
+          "value": "B",
+          "label": "Whenever the exception is checked"
+        },
+        {
+          "value": "C",
+          "label": "Only when the request body is large"
+        },
+        {
+          "value": "D",
+          "label": "When no timeout is configured"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Retries can duplicate side effects; idempotency makes repeated logical commands safe.",
+      "hint": "Ask what happens if the server completed the first attempt.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-circuit-breaker-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the primary purpose of a circuit breaker?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Stop repeatedly calling a failing dependency for a period and allow recovery"
+        },
+        {
+          "value": "B",
+          "label": "Guarantee that every request succeeds"
+        },
+        {
+          "value": "C",
+          "label": "Replace authentication between services"
+        },
+        {
+          "value": "D",
+          "label": "Persist every HTTP request to a database"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A circuit breaker fails fast or limits calls after configured failure conditions, protecting resources while a dependency recovers.",
+      "hint": "It protects callers from repeated dependency failure.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-bulkhead-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does the bulkhead pattern aim to achieve?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Isolate resource pools or concurrency so one failing dependency cannot consume all capacity"
+        },
+        {
+          "value": "B",
+          "label": "Make all services share one global thread pool"
+        },
+        {
+          "value": "C",
+          "label": "Guarantee message ordering across regions"
+        },
+        {
+          "value": "D",
+          "label": "Replace the need for timeouts"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Bulkheads isolate capacity and limit blast radius from slow or failing components.",
+      "hint": "Think compartmentalized capacity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-saga-compensation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In a saga, what is a compensating action?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A new business action that semantically counteracts an earlier committed step"
+        },
+        {
+          "value": "B",
+          "label": "A database rollback that erases every prior service transaction"
+        },
+        {
+          "value": "C",
+          "label": "A retry of the same HTTP request with no state change"
+        },
+        {
+          "value": "D",
+          "label": "A global lock held across all participating services"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Saga compensation is a new local action, not a rollback of already committed distributed history.",
+      "hint": "Compensation changes business state; it does not rewind time.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-outbox-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What failure window does the transactional outbox pattern address?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The database commit and event publication can succeed or fail independently"
+        },
+        {
+          "value": "B",
+          "label": "The database cannot enforce unique constraints"
+        },
+        {
+          "value": "C",
+          "label": "The broker cannot retain messages"
+        },
+        {
+          "value": "D",
+          "label": "The HTTP gateway cannot validate JWTs"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The business update and outbox record are committed together locally, then a relay publishes the event asynchronously.",
+      "hint": "Keep the business change and intent-to-publish in one local transaction.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-service-data-ownership",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In a well-bounded microservice architecture, who should own authoritative writes to a service's data?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The service responsible for that business capability"
+        },
+        {
+          "value": "B",
+          "label": "Every downstream consumer that needs the data"
+        },
+        {
+          "value": "C",
+          "label": "The API gateway"
+        },
+        {
+          "value": "D",
+          "label": "A shared utility service with no domain ownership"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Each service should own its authoritative data and expose APIs or events rather than allowing other services to write its tables.",
+      "hint": "Ownership prevents cross-service write coupling.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-retry-amplification",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Several service layers each retry a downstream call three times. What is a major risk?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Retry amplification can multiply load during an outage"
+        },
+        {
+          "value": "B",
+          "label": "Retries automatically reduce end-to-end latency"
+        },
+        {
+          "value": "C",
+          "label": "The circuit breaker will always open before the first retry"
+        },
+        {
+          "value": "D",
+          "label": "The database transaction becomes serializable"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Retries at multiple layers multiply attempts and can worsen overload; define a single retry owner and an overall budget.",
+      "hint": "Count the combined attempts across the call chain.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-deadline-propagation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why should a service propagate the remaining request deadline to downstream calls?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "So downstream work stops within the caller's remaining latency budget"
+        },
+        {
+          "value": "B",
+          "label": "So every downstream service uses an identical fixed timeout regardless of remaining time"
+        },
+        {
+          "value": "C",
+          "label": "So the request can never be cancelled"
+        },
+        {
+          "value": "D",
+          "label": "So retries continue after the caller has returned"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A propagated deadline prevents downstream calls from consuming time after the upstream request budget has expired.",
+      "hint": "A downstream timeout must fit inside the remaining end-to-end budget.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-saga-orchestration",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "When can saga orchestration be preferable to choreography?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "When a complex workflow benefits from centralized state visibility and explicit coordination"
+        },
+        {
+          "value": "B",
+          "label": "When no workflow state should be observable"
+        },
+        {
+          "value": "C",
+          "label": "When all services share one database transaction"
+        },
+        {
+          "value": "D",
+          "label": "When events must never be published"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "An orchestrator can make workflow state and transitions explicit, which helps complex, audited processes at the cost of a coordinator component.",
+      "hint": "Choose based on workflow complexity and operational visibility.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-inbox-dedup",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "How can a database-backed consumer prevent the same event from applying its business effect twice?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Insert the event ID into an inbox table with a uniqueness constraint in the same transaction as the business update"
+        },
+        {
+          "value": "B",
+          "label": "Commit the broker offset before processing"
+        },
+        {
+          "value": "C",
+          "label": "Generate a new random event ID each time it is received"
+        },
+        {
+          "value": "D",
+          "label": "Disable all retries at the broker"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The inbox record and business update commit atomically; duplicate event IDs are detected by the unique constraint.",
+      "hint": "Deduplication and business mutation must share a transaction.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-cqrs-tradeoff",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is a principal cost of introducing CQRS with separate read models?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Additional synchronization, rebuild, schema-evolution and operational complexity"
+        },
+        {
+          "value": "B",
+          "label": "It eliminates all data consistency concerns"
+        },
+        {
+          "value": "C",
+          "label": "It guarantees lower latency for every query"
+        },
+        {
+          "value": "D",
+          "label": "It removes the need for domain modeling"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Separate models can optimize distinct workloads but introduce projection lag, rebuild and operational responsibilities.",
+      "hint": "CQRS is a trade-off, not a free performance switch.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-fencing-token",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why might a distributed lock based on an expiring lease need a fencing token?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A paused former lock holder may continue after lease expiry, and a monotonically increasing token lets the resource reject stale holders"
+        },
+        {
+          "value": "B",
+          "label": "The token encrypts the lock key"
+        },
+        {
+          "value": "C",
+          "label": "It guarantees network packets arrive in order"
+        },
+        {
+          "value": "D",
+          "label": "It prevents every process crash"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A client can pause beyond lease expiry and resume while a new owner holds the lock; fencing lets the protected resource reject stale operations.",
+      "hint": "A lease expiring does not stop the old process from running.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-eventual-consistency-contract",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A read model is updated asynchronously from domain events. What should the API consider exposing?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A version or last-updated indicator so clients can reason about projection freshness"
+        },
+        {
+          "value": "B",
+          "label": "A claim that every read is linearizable"
+        },
+        {
+          "value": "C",
+          "label": "The database password used by the projector"
+        },
+        {
+          "value": "D",
+          "label": "The internal broker partition leader"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Asynchronous projections can lag; freshness metadata and explicit pending semantics help clients understand consistency.",
+      "hint": "Make projection lag visible when it affects user decisions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-outbox-ordering",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A service publishes outbox events for multiple aggregates. What is a sound way to preserve required per-aggregate order?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Use an aggregate key/sequence and ensure relay/partitioning respects that ordering boundary"
+        },
+        {
+          "value": "B",
+          "label": "Sort all events by random UUID"
+        },
+        {
+          "value": "C",
+          "label": "Publish all events concurrently without keys"
+        },
+        {
+          "value": "D",
+          "label": "Use one global database lock for the lifetime of the service"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Per-aggregate sequence numbers and a stable partition key can preserve the ordering required for each aggregate without claiming global order.",
+      "hint": "Define the ordering scope explicitly.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-saga-compensation-failure",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A saga compensation fails after a payment was authorized and inventory reserved. What should a production design include?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Durable workflow state, bounded retries, alerting and a manual reconciliation/repair path"
+        },
+        {
+          "value": "B",
+          "label": "Silently mark the saga completed"
+        },
+        {
+          "value": "C",
+          "label": "Delete the saga record to avoid retries"
+        },
+        {
+          "value": "D",
+          "label": "Assume the original transactions are automatically rolled back"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Compensations are independent business actions and can fail; durable state, observability and repair operations are required.",
+      "hint": "A saga needs recovery for failed recovery steps.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-region-failover-rpo",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In a multi-region design, what does RPO describe?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The maximum tolerable amount of data loss measured in time"
+        },
+        {
+          "value": "B",
+          "label": "The maximum time to restore service"
+        },
+        {
+          "value": "C",
+          "label": "The number of replicas in a consumer group"
+        },
+        {
+          "value": "D",
+          "label": "The percentage of requests served from cache"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Recovery Point Objective defines the point in time to which data must be recoverable, often expressed as tolerable data-loss duration.",
+      "hint": "Contrast data-loss tolerance with restoration time.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-split-brain-writes",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In active-active multi-region writes, what must be explicitly designed to avoid conflicting authoritative updates?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A write-ownership, conflict-resolution or consensus strategy appropriate to the data invariant"
+        },
+        {
+          "value": "B",
+          "label": "A larger HTTP connection pool"
+        },
+        {
+          "value": "C",
+          "label": "A single global cache TTL"
+        },
+        {
+          "value": "D",
+          "label": "An assumption that replication is instantaneous"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Concurrent writes across regions need a defined authority and conflict model; replication alone does not resolve business conflicts.",
+      "hint": "Define who may authoritatively write and how conflicts are reconciled.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-backpressure-queue-growth",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A downstream service processes fewer requests per second than upstream arrival rate. Which strategy best prevents unbounded memory growth?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Bound queues and apply backpressure, load shedding or admission control"
+        },
+        {
+          "value": "B",
+          "label": "Increase the queue to an unlimited size"
+        },
+        {
+          "value": "C",
+          "label": "Retry every request immediately"
+        },
+        {
+          "value": "D",
+          "label": "Disable request deadlines"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "When arrival rate exceeds service rate, unbounded queues accumulate latency and memory; bounded admission controls protect the system.",
+      "hint": "Queues cannot fix a sustained capacity deficit.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "distributed-systems",
+      "slug": "distributed-fallback-domain-safety",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Why is returning a default value from a failed downstream dependency not always a safe fallback?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The default may violate a business invariant, such as showing an incorrect price or reporting a failed payment as successful"
+        },
+        {
+          "value": "B",
+          "label": "Default values always improve consistency"
+        },
+        {
+          "value": "C",
+          "label": "Fallbacks bypass all authorization checks"
+        },
+        {
+          "value": "D",
+          "label": "A fallback automatically starts a compensating saga"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Fallback behavior must be valid for the domain; stale inventory or false payment success can be worse than an explicit failure.",
+      "hint": "Evaluate fallback against business correctness, not availability alone.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    }
+  ]
+}

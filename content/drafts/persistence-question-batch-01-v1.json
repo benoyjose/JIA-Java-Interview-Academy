@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-jpa-provider",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which statement correctly describes JPA and Hibernate?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "JPA is a persistence specification; Hibernate is an implementation/provider"
+        },
+        {
+          "value": "B",
+          "label": "Hibernate is the SQL standard and JPA is a database"
+        },
+        {
+          "value": "C",
+          "label": "JPA is a connection pool and Hibernate is a servlet"
+        },
+        {
+          "value": "D",
+          "label": "They are unrelated logging frameworks"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Jakarta Persistence defines APIs and semantics; Hibernate ORM is a provider implementing that specification.",
+      "hint": "Separate the specification from a concrete implementation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-managed-entity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does it mean for an entity to be managed by a persistence context?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Changes to it can be tracked and synchronized during flush"
+        },
+        {
+          "value": "B",
+          "label": "It is guaranteed to be stored in Redis"
+        },
+        {
+          "value": "C",
+          "label": "It is detached from every EntityManager"
+        },
+        {
+          "value": "D",
+          "label": "It is automatically serialized as JSON"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Managed entities participate in the persistence context's identity map and unit-of-work tracking.",
+      "hint": "Think lifecycle state and dirty checking.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-flush-commit",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which statement best describes flush versus commit?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Flush synchronizes pending changes to the database; commit completes the transaction"
+        },
+        {
+          "value": "B",
+          "label": "Flush always commits the transaction"
+        },
+        {
+          "value": "C",
+          "label": "Commit only updates the first-level cache"
+        },
+        {
+          "value": "D",
+          "label": "They are interchangeable names for SELECT"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Flush sends pending persistence-context changes to the database within the current transaction; commit finalizes the transaction.",
+      "hint": "A flush can happen before a transaction commits.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-optimistic-version",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which JPA annotation is commonly used for optimistic locking?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "@Version"
+        },
+        {
+          "value": "B",
+          "label": "@Transient"
+        },
+        {
+          "value": "C",
+          "label": "@Embedded"
+        },
+        {
+          "value": "D",
+          "label": "@OrderBy"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A version attribute lets the provider detect stale updates and report an optimistic locking conflict.",
+      "hint": "Look for a version counter used during update.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-n-plus-one",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the N+1 query problem in ORM-backed applications?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "One query loads parent rows, then additional queries are issued for each parent's related data"
+        },
+        {
+          "value": "B",
+          "label": "A query always returns exactly N plus one rows"
+        },
+        {
+          "value": "C",
+          "label": "The database has one primary key and N foreign keys"
+        },
+        {
+          "value": "D",
+          "label": "A transaction executes N updates and one commit"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "N+1 often appears when traversing lazy associations for a list of N parent entities, triggering repeated selects.",
+      "hint": "Think one collection query plus one query per item.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-mappedby-ownership",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In a bidirectional OneToMany/ManyToOne mapping, what does mappedBy on the OneToMany side indicate?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "That side is inverse and the named attribute owns the relationship mapping"
+        },
+        {
+          "value": "B",
+          "label": "The collection owns the foreign-key column unconditionally"
+        },
+        {
+          "value": "C",
+          "label": "The association is always eager"
+        },
+        {
+          "value": "D",
+          "label": "The relationship is stored only in memory"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "mappedBy identifies the owning relationship attribute on the other side; the owning side controls relationship updates.",
+      "hint": "Identify which side maps the foreign key.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-orphan-removal",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does orphanRemoval = true generally express for a privately owned child entity?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Removing the child from the relationship can cause the child row to be deleted"
+        },
+        {
+          "value": "B",
+          "label": "Removing the child always deletes the parent row"
+        },
+        {
+          "value": "C",
+          "label": "The child is moved to a separate database"
+        },
+        {
+          "value": "D",
+          "label": "The relationship becomes many-to-many"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Orphan removal models dependent child lifecycle where disassociation means the child should be removed.",
+      "hint": "Use it for privately owned dependent children, not shared reference data.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-entitygraph-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the purpose of a JPA EntityGraph?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Specify an entity fetch plan for a particular operation"
+        },
+        {
+          "value": "B",
+          "label": "Define a database execution plan for the optimizer"
+        },
+        {
+          "value": "C",
+          "label": "Replace all indexes on the table"
+        },
+        {
+          "value": "D",
+          "label": "Configure JSON serialization order"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Entity graphs express which attributes should be fetched for a query or operation, subject to provider behavior.",
+      "hint": "Think fetch plan rather than SQL plan.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-bulk-jpql-state",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "After a JPQL bulk UPDATE, what should an application consider about entities already managed in the persistence context?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "They may now be stale because bulk DML bypasses normal per-entity state synchronization"
+        },
+        {
+          "value": "B",
+          "label": "They are always refreshed automatically"
+        },
+        {
+          "value": "C",
+          "label": "They are converted to detached objects by the database"
+        },
+        {
+          "value": "D",
+          "label": "They are deleted from the second-level cache in every provider"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Bulk JPQL DML operates directly against the database and does not update each managed entity instance; clear or refresh as appropriate.",
+      "hint": "The persistence context may no longer reflect database state.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-stable-offset-pagination",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Why should a paginated query use a deterministic ORDER BY with a unique tie-breaker?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "To make row ordering stable when primary sort values are equal"
+        },
+        {
+          "value": "B",
+          "label": "To force the database to ignore indexes"
+        },
+        {
+          "value": "C",
+          "label": "To guarantee no inserts occur during pagination"
+        },
+        {
+          "value": "D",
+          "label": "To make every page contain the same rows forever"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Without deterministic ordering, records can move unpredictably between pages; a unique tie-breaker resolves ties.",
+      "hint": "Pagination needs a total, deterministic order.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-keyset-pagination",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Which workload is particularly suitable for keyset pagination?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Sequentially fetching the next records in a stable ordered feed"
+        },
+        {
+          "value": "B",
+          "label": "Jumping directly to arbitrary page 900 by page number"
+        },
+        {
+          "value": "C",
+          "label": "Randomly selecting rows without a sort key"
+        },
+        {
+          "value": "D",
+          "label": "Counting all rows in a table"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Keyset pagination uses the last observed sort key to seek forward efficiently and is well suited to sequential feeds or exports.",
+      "hint": "Keyset is seek-based, not arbitrary page-number navigation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-fetchjoin-pagination",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why can collection fetch joins combined with pagination be problematic?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A join can multiply parent rows and make limiting/paging results inaccurate or inefficient"
+        },
+        {
+          "value": "B",
+          "label": "A fetch join disables all foreign keys"
+        },
+        {
+          "value": "C",
+          "label": "Pagination always becomes keyset pagination"
+        },
+        {
+          "value": "D",
+          "label": "The ORM converts every query into a stored procedure"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "To-many joins can multiply result rows; provider handling of pagination may require in-memory limiting or other costly behavior.",
+      "hint": "Consider the number of SQL rows versus distinct parent entities.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-explain-analyze",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is an important operational caution when using PostgreSQL EXPLAIN ANALYZE?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It executes the statement being analyzed, so write statements can have side effects"
+        },
+        {
+          "value": "B",
+          "label": "It only reads stored query plans and never executes SQL"
+        },
+        {
+          "value": "C",
+          "label": "It automatically rolls back every DML statement"
+        },
+        {
+          "value": "D",
+          "label": "It disables database locks"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "EXPLAIN ANALYZE runs the statement to collect actual execution data; use a safe environment or transaction/rollback strategy when analyzing writes.",
+      "hint": "Unlike plain EXPLAIN, ANALYZE executes the query.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-optimistic-lock-conflict",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Two transactions read the same versioned entity and both attempt to update it. What is the expected optimistic-locking behavior?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "One update can fail because its version is stale after the other commits"
+        },
+        {
+          "value": "B",
+          "label": "Both updates are serialized automatically without conflict"
+        },
+        {
+          "value": "C",
+          "label": "The later transaction overwrites the version silently in all cases"
+        },
+        {
+          "value": "D",
+          "label": "The entity is automatically duplicated"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The version predicate detects stale state; the losing update receives an optimistic locking conflict and must be handled by domain policy.",
+      "hint": "The version column detects lost updates.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-connection-pool-exhaustion",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service has rising connection acquisition latency and pending borrowers. Which response is most appropriate before increasing pool size?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Investigate long transactions, slow SQL, leaks and database capacity"
+        },
+        {
+          "value": "B",
+          "label": "Increase the pool to an unlimited size"
+        },
+        {
+          "value": "C",
+          "label": "Disable transaction boundaries"
+        },
+        {
+          "value": "D",
+          "label": "Move every query to a new thread"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Pool exhaustion may be a symptom of slow queries, leaked connections, long transactions or excessive concurrency; blindly increasing the pool can overload the database.",
+      "hint": "Measure the pool and database together.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-expand-contract-migration",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is the purpose of an expand-and-contract schema migration?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Keep old and new application versions compatible while schema changes are rolled out in stages"
+        },
+        {
+          "value": "B",
+          "label": "Replace database backups with application logs"
+        },
+        {
+          "value": "C",
+          "label": "Run destructive column removal before deploying compatible code"
+        },
+        {
+          "value": "D",
+          "label": "Require all application instances to stop simultaneously"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The expand phase adds backward-compatible structures, code is rolled out and backfilled, and the contract phase removes obsolete structures after old code is gone.",
+      "hint": "Think rolling deployments with mixed application versions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-keyset-composite-cursor",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A feed is ordered by (created_at, id), and multiple rows can share created_at. What should a keyset cursor contain?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Both created_at and the unique id tie-breaker"
+        },
+        {
+          "value": "B",
+          "label": "Only the page number"
+        },
+        {
+          "value": "C",
+          "label": "Only the database connection ID"
+        },
+        {
+          "value": "D",
+          "label": "The current server hostname"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The cursor must preserve the full deterministic ordering tuple so the next predicate can seek strictly after the last row.",
+      "hint": "A cursor must encode every sort component.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-write-skew",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Under snapshot-style isolation, two transactions each read a shared invariant and update different rows, jointly violating the invariant. What anomaly may this illustrate?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Write skew"
+        },
+        {
+          "value": "B",
+          "label": "Dirty read"
+        },
+        {
+          "value": "C",
+          "label": "Lost connection"
+        },
+        {
+          "value": "D",
+          "label": "Phantom index"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Write skew occurs when concurrent transactions make individually valid decisions from snapshots but jointly violate a cross-row invariant.",
+      "hint": "The writes may target different rows while relying on the same predicate.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-batch-context-growth",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A batch job processes millions of JPA entities and heap usage grows continuously. Which technique commonly controls persistence-context growth?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Process bounded batches and periodically flush and clear the persistence context"
+        },
+        {
+          "value": "B",
+          "label": "Keep every entity managed until the entire job ends"
+        },
+        {
+          "value": "C",
+          "label": "Disable all database indexes during each request"
+        },
+        {
+          "value": "D",
+          "label": "Use EAGER fetching for every association"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Periodic flush/clear bounds the number of managed entities retained, while batch size and transaction boundaries must be measured.",
+      "hint": "The persistence context itself can retain the processed graph.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "persistence",
+      "slug": "persistence-composite-index-order",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A composite B-tree index is defined on (tenant_id, created_at). Which query shape is most likely to benefit from its leading-column structure?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Filtering by tenant_id and then ordering or range-filtering by created_at"
+        },
+        {
+          "value": "B",
+          "label": "Filtering only by an unrelated description column"
+        },
+        {
+          "value": "C",
+          "label": "Filtering by a random function of the row"
+        },
+        {
+          "value": "D",
+          "label": "Selecting rows without a predicate or ordering"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Composite index column order should match common predicates and ordering; the leading tenant key narrows the range before created_at is used.",
+      "hint": "Think leftmost/leading index columns and the real query predicate.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    }
+  ]
+}
