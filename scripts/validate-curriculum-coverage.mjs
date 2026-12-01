@@ -9,6 +9,7 @@ if (matrix.schemaVersion !== 1 || !Array.isArray(matrix.domains) || matrix.domai
 const slugs = new Set();
 let lessonTargets = 0;
 let questionTargets = 0;
+const difficultyTargets = { BEGINNER: 0, NOVICE: 0, PROFESSIONAL: 0, EXPERT: 0 };
 for (const domain of matrix.domains) {
   if (!domain.slug || slugs.has(domain.slug)) throw new Error("Missing or duplicate domain slug: " + domain.slug);
   slugs.add(domain.slug);
@@ -25,7 +26,32 @@ for (const domain of matrix.domains) {
     if (!fs.existsSync(resolved)) throw new Error("Missing mapped curriculum draft: " + resolved);
   }
   lessonTargets += domain.targetLessons;
+  if (!domain.targetQuestionsByDifficulty || typeof domain.targetQuestionsByDifficulty !== "object") {
+    throw new Error("Missing targetQuestionsByDifficulty in " + domain.slug);
+  }
+  for (const level of Object.keys(difficultyTargets)) {
+    const target = domain.targetQuestionsByDifficulty[level];
+    if (!Number.isInteger(target) || target < 0) {
+      throw new Error("Invalid " + level + " question target in " + domain.slug);
+    }
+    if (target > 0 && !domain.difficulty.includes(level)) {
+      throw new Error("Unsupported difficulty target " + level + " in " + domain.slug);
+    }
+    difficultyTargets[level] += target;
+  }
+  const domainQuestionTarget = Object.values(domain.targetQuestionsByDifficulty).reduce((sum, value) => sum + value, 0);
+  if (domainQuestionTarget !== domain.targetQuestions) {
+    throw new Error("Difficulty targets do not sum to targetQuestions in " + domain.slug);
+  }
   questionTargets += domain.targetQuestions;
+}
+for (const level of Object.keys(difficultyTargets)) {
+  if (difficultyTargets[level] !== 500) {
+    throw new Error("Expected exactly 500 questions for " + level + "; found " + difficultyTargets[level]);
+  }
+}
+if (matrix.targetQuestionCount !== 2000 || questionTargets !== matrix.targetQuestionCount) {
+  throw new Error("Expected total target of 2000 questions; found " + questionTargets);
 }
 for (const domain of matrix.domains) {
   for (const prerequisite of domain.prerequisites) {
@@ -44,4 +70,4 @@ function visit(slug) {
 }
 for (const domain of matrix.domains) visit(domain.slug);
 console.log("Validated " + matrix.domains.length + " curriculum domains; target " + lessonTargets
-  + " lessons / " + questionTargets + " questions. Draft status only; not publication inventory.");
+  + " lessons / " + questionTargets + " questions (" + Object.entries(difficultyTargets).map(([level, count]) => level + "=" + count).join(", ") + "). Draft status only; not publication inventory.");
