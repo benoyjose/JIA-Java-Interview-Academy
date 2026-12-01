@@ -1,0 +1,405 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "operations",
+      "slug": "sql-injection-parameterized-query",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which change most directly prevents SQL injection in a Java data-access layer?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Build SQL by concatenating validated strings"
+        },
+        {
+          "value": "b",
+          "label": "Use prepared statements with bound parameters"
+        },
+        {
+          "value": "c",
+          "label": "Escape single quotes in every input manually"
+        },
+        {
+          "value": "d",
+          "label": "Hide database error messages"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Bound parameters keep data separate from SQL syntax; validation and least privilege remain important defense-in-depth controls.",
+      "hint": "Separate query structure from user-supplied values.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "password-storage-adaptive-hashing",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "How should an application store user passwords?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Encrypt them with a reversible application key"
+        },
+        {
+          "value": "b",
+          "label": "Store a fast SHA-256 digest"
+        },
+        {
+          "value": "c",
+          "label": "Use a salted adaptive password hash such as Argon2id or bcrypt"
+        },
+        {
+          "value": "d",
+          "label": "Store the password only in an HTTP session"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "c"
+        ]
+      },
+      "explanation": "Adaptive password hashing raises the cost of offline guessing and uses a unique salt; passwords should never be stored in reversible form.",
+      "hint": "Choose a password-specific hashing scheme.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "object-level-authorization",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A user changes `/orders/123` to `/orders/124` and receives another customer's order. Which control is missing?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Object-level authorization against the authenticated principal"
+        },
+        {
+          "value": "b",
+          "label": "A stronger TLS cipher"
+        },
+        {
+          "value": "c",
+          "label": "A client-side route guard"
+        },
+        {
+          "value": "d",
+          "label": "A random-looking order identifier"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The server must verify that the authenticated user is authorized for the specific object on every request; unguessable IDs are not authorization.",
+      "hint": "Authorization must be checked for each object.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "jwt-algorithm-confusion",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the safest JWT verification behavior for a service?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Accept the algorithm declared by any token"
+        },
+        {
+          "value": "b",
+          "label": "Allow `none` for internal callers"
+        },
+        {
+          "value": "c",
+          "label": "Pin an allowed algorithm and validate issuer, audience, expiry and signature"
+        },
+        {
+          "value": "d",
+          "label": "Decode the payload and trust its role claim"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "c"
+        ]
+      },
+      "explanation": "JWT verification must enforce an explicit algorithm allow-list and validate cryptographic and contextual claims; decoding alone provides no authenticity.",
+      "hint": "Do not let an untrusted token choose verification policy.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "ssrf-egress-controls",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service fetches user-supplied webhook preview URLs. Which defense best reduces SSRF risk?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Block only localhost by string comparison"
+        },
+        {
+          "value": "b",
+          "label": "Resolve and validate destination IPs, restrict schemes/ports, re-check redirects and enforce egress policy"
+        },
+        {
+          "value": "c",
+          "label": "Allow all HTTPS URLs because TLS authenticates the destination"
+        },
+        {
+          "value": "d",
+          "label": "Rely on a browser CORS policy"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "SSRF defenses require network-aware destination validation, redirect controls, DNS rebinding considerations and egress restrictions; URL string checks alone are insufficient.",
+      "hint": "Consider DNS resolution, redirects and private address ranges.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "refresh-token-rotation-reuse",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A rotated refresh token is presented again after its successor was issued. What should a reuse-detecting system do?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Issue another access token"
+        },
+        {
+          "value": "b",
+          "label": "Treat it as possible theft and revoke the affected token family/session"
+        },
+        {
+          "value": "c",
+          "label": "Ignore it because refresh tokens are long-lived"
+        },
+        {
+          "value": "d",
+          "label": "Extend the original token expiry"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Reuse of a one-time rotated token indicates replay or theft; revoking the token family limits continued use and should trigger reauthentication.",
+      "hint": "A rotated token should not be accepted twice.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "csrf-cookie-authentication",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A browser application authenticates with cookies. Which measure addresses CSRF for state-changing requests?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Use POST instead of GET only"
+        },
+        {
+          "value": "b",
+          "label": "Require an unpredictable anti-CSRF token and validate Origin/SameSite protections"
+        },
+        {
+          "value": "c",
+          "label": "Move the endpoint to a different subdomain"
+        },
+        {
+          "value": "d",
+          "label": "Base64-encode the request body"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Cookie credentials are sent automatically by browsers; anti-CSRF tokens and strict origin/cookie controls help ensure the request was intentionally initiated by the application.",
+      "hint": "The browser automatically attaches cookies.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "least-privilege-service-identity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A compromised report-generation service can modify payment records because it shares a database role with the payment API. Which architectural change is strongest?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Rotate the shared password more often"
+        },
+        {
+          "value": "b",
+          "label": "Give each service a distinct database identity with narrowly scoped grants and enforce access through owned APIs"
+        },
+        {
+          "value": "c",
+          "label": "Obfuscate table names"
+        },
+        {
+          "value": "d",
+          "label": "Add a client-side confirmation dialog"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Distinct service identities and least-privilege grants reduce blast radius and enforce ownership boundaries even if one workload is compromised.",
+      "hint": "Limit the authority of each workload identity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "secrets-in-logs",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "An incident log contains an Authorization header. What is the correct remediation?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Increase log retention for audit"
+        },
+        {
+          "value": "b",
+          "label": "Redact secrets at collection boundaries, restrict access, assess exposure and rotate affected credentials"
+        },
+        {
+          "value": "c",
+          "label": "Delete all logs without investigation"
+        },
+        {
+          "value": "d",
+          "label": "Hash the entire log file and keep the header"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Treat the credential as exposed: contain access, rotate/revoke it, and prevent recurrence through structured allow-listed logging and redaction.",
+      "hint": "Assume logged credentials may have been exposed.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "tenant-id-trust-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A multi-tenant API accepts `tenantId` in JSON and uses it directly in repository queries. What is the key correction?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Encrypt the tenantId field in the browser"
+        },
+        {
+          "value": "b",
+          "label": "Derive tenant scope from authenticated, server-validated membership and reject conflicting client scope"
+        },
+        {
+          "value": "c",
+          "label": "Use a UUID tenant identifier"
+        },
+        {
+          "value": "d",
+          "label": "Hide tenantId from the UI"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Tenant context is an authorization boundary and must be derived from trusted identity/membership, not accepted as an authoritative client claim.",
+      "hint": "Client-supplied scope is untrusted.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original application security question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    }
+  ]
+}
