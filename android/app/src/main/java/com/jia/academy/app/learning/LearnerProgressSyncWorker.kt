@@ -2,6 +2,7 @@ package com.jia.academy.app.learning
 
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
 
 class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
@@ -41,7 +43,7 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         try {
             val token = ensureAccessToken(baseUrl, sessionStore)
             downloadReleaseLessons(baseUrl, token, store)
-            val (progressCount, bookmarkCount) = syncPendingEvents(baseUrl, token, store)
+            val (progressCount, bookmarkCount) = syncPendingEvents(baseUrl, token, store, sessionStore)
             store.recordSyncSuccess(progressCount, bookmarkCount)
             Result.success()
         } catch (cancelled: CancellationException) {
@@ -93,7 +95,9 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
      * UUIDs are derived from each persisted snapshot so a retry/restart sends the identical body.
      * No queue row is removed until the entire response has passed exact receipt validation.
      */
-    private fun syncPendingEvents(baseUrl: String, token: String, store: OfflineLearningStore): Pair<Int, Int> {
+    private suspend fun syncPendingEvents(baseUrl: String, token: String, store: OfflineLearningStore,
+                                         sessionStore: SecureSessionStore): Pair<Int, Int> {
+        var activeToken = token;
         val pending = buildList {
             store.pendingProgress().forEach { add(ProgressBatchEventFactory.progress(it)) }
             store.pendingBookmarks().forEach { add(ProgressBatchEventFactory.bookmark(it)) }
@@ -101,10 +105,19 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         var syncedProgress = 0
         var syncedBookmarks = 0
         for (batch in pending.chunked(ProgressBatchReceiptParser.MAX_BATCH_SIZE)) {
-            val (status, responseBody) = request(
-                baseUrl, "/me/progress-events/batch", token, "POST",
-                ProgressBatchEventFactory.batchBody(batch)
+            val body = ProgressBatchEventFactory.batchBody(batch)
+            var (status, responseBody) = request(
+                baseUrl, "/me/progress-events/batch", activeToken, "POST", body
             )
+            // A token can expire after the initial session check (for example during a long
+            // content download). Refresh once and retry the identical batch body before
+            // classifying the response; the durable queue remains untouched until receipts pass.
+            if (ProgressSyncUnauthorizedPolicy.shouldRefresh(status)) {
+                activeToken = ensureAccessToken(baseUrl, sessionStore)
+                val retryResponse = request(baseUrl, "/me/progress-events/batch", activeToken, "POST", body)
+                status = retryResponse.first
+                responseBody = retryResponse.second
+            }
             when (ProgressBatchSyncResponsePolicy.classify(status)) {
                 BatchSyncResponseAction.RETRY -> throw IOException("Progress event batch should be retried (HTTP $status)")
                 BatchSyncResponseAction.REJECT -> throw IllegalStateException("Progress event batch rejected with HTTP $status")
@@ -205,6 +218,7 @@ object LearnerSyncScheduler {
         val request = OneTimeWorkRequestBuilder<LearnerProgressSyncWorker>()
             .setInputData(Data.Builder().putString(LearnerProgressSyncWorker.KEY_BASE_URL, baseUrl).build())
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30_000L, TimeUnit.MILLISECONDS)
             .build()
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
             LearnerProgressSyncWorker.UNIQUE_WORK_NAME,

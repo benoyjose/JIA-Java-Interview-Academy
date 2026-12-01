@@ -39,6 +39,11 @@ internal class UrlConnectionProgressSyncTransport : ProgressSyncHttpTransport {
     }
 }
 
+internal object ProgressSyncUnauthorizedPolicy {
+    /** Only an authentication response warrants refreshing the session and replaying the same request. */
+    fun shouldRefresh(status: Int): Boolean = status == 401
+}
+
 internal enum class SyncResponseAction { ACKNOWLEDGE, REBASE, RETRY, REJECT }
 
 internal object ProgressSyncResponsePolicy {
