@@ -9,6 +9,34 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class LearnerProgressSnapshotServiceTest {
+    @Test void rejectsAnAcademyOutsideTheLearnersMembershipBeforeQuerying() {
+        JdbcTemplate jdbc=mock(JdbcTemplate.class);
+        CurrentUser user=mock(CurrentUser.class);
+        UUID member=UUID.randomUUID();
+        UUID other=UUID.randomUUID();
+        when(user.academyIds()).thenReturn(List.of(member));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> new LearnerProgressSnapshotService(jdbc).load(user, other, 50, null));
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test void supportsExplicitAcademySelectionForMultiAcademyLearners() {
+        JdbcTemplate jdbc=mock(JdbcTemplate.class);
+        CurrentUser user=mock(CurrentUser.class);
+        UUID first=UUID.randomUUID();
+        UUID selected=UUID.randomUUID();
+        when(user.academyIds()).thenReturn(List.of(first, selected));
+        when(user.id()).thenReturn(UUID.randomUUID());
+        when(jdbc.query(anyString(),any(org.springframework.jdbc.core.RowMapper.class),any(),any(),any(),any(),any()))
+            .thenReturn(List.of());
+        when(jdbc.query(anyString(),any(org.springframework.jdbc.core.RowMapper.class),any(),any()))
+            .thenReturn(List.of(new LearnerProgressSnapshotService.Aggregate(0,0,
+                java.math.BigDecimal.ZERO)));
+        new LearnerProgressSnapshotService(jdbc).load(user, selected, 50, null);
+        verify(jdbc).query(contains("WHERE p.user_id=? AND t.academy_id=?"),
+            any(org.springframework.jdbc.core.RowMapper.class), eq(user.id()), eq(selected), any(), any(), eq(51));
+    }
+
     @Test void clampsRequestedPageSizeAndReturnsServerDerivedAggregate() {
         JdbcTemplate jdbc=mock(JdbcTemplate.class);
         CurrentUser user=mock(CurrentUser.class);
