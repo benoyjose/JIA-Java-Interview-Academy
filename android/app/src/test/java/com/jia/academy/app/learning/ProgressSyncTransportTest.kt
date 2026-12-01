@@ -18,6 +18,14 @@ class ProgressSyncTransportTest {
     }
 
     @Test
+    fun onlyUnauthorizedResponsesTriggerOneSessionRefreshAttempt() {
+        assertEquals(true, ProgressSyncUnauthorizedPolicy.shouldRefresh(401))
+        assertEquals(false, ProgressSyncUnauthorizedPolicy.shouldRefresh(403))
+        assertEquals(false, ProgressSyncUnauthorizedPolicy.shouldRefresh(409))
+        assertEquals(false, ProgressSyncUnauthorizedPolicy.shouldRefresh(503))
+    }
+
+    @Test
     fun responsePolicyDistinguishesAckConflictRetryAndPermanentFailure() {
         assertEquals(SyncResponseAction.ACKNOWLEDGE, ProgressSyncResponsePolicy.classify(204))
         assertEquals(SyncResponseAction.REBASE, ProgressSyncResponsePolicy.classify(409))
