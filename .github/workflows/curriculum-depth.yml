@@ -4,13 +4,21 @@ on:
   pull_request:
     paths:
       - "docs/curriculum/**"
+      - "content/drafts/**"
+      - "docs/QUESTION_IMPORT.md"
       - "scripts/validate-curriculum-depth.mjs"
+      - "scripts/validate-curriculum-coverage.mjs"
+      - "scripts/validate-question-drafts.mjs"
       - ".github/workflows/curriculum-depth.yml"
   push:
     branches: [main]
     paths:
       - "docs/curriculum/**"
+      - "content/drafts/**"
+      - "docs/QUESTION_IMPORT.md"
       - "scripts/validate-curriculum-depth.mjs"
+      - "scripts/validate-curriculum-coverage.mjs"
+      - "scripts/validate-question-drafts.mjs"
       - ".github/workflows/curriculum-depth.yml"
 
 permissions:
@@ -30,3 +38,5 @@ jobs:
         run: node scripts/validate-curriculum-depth.mjs
       - name: Validate curriculum coverage and prerequisite graph
         run: node scripts/validate-curriculum-coverage.mjs
+      - name: Validate question draft import batches
+        run: node scripts/validate-question-drafts.mjs
