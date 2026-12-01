@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "operations",
+      "slug": "trace-context-propagation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A request crosses an API gateway and three services. What is required to correlate its distributed trace?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Propagate trace context across service boundaries"
+        },
+        {
+          "value": "b",
+          "label": "Use the same log file on every host"
+        },
+        {
+          "value": "c",
+          "label": "Assign a new unrelated trace ID at each hop"
+        },
+        {
+          "value": "d",
+          "label": "Record only the final HTTP status"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Trace context propagation connects spans across process boundaries so operators can reconstruct the request path.",
+      "hint": "A distributed trace is a connected set of related spans.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "high-cardinality-metric-labels",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why is using raw user_id as a Prometheus metric label dangerous?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "It can create unbounded time-series cardinality and overload the metrics system"
+        },
+        {
+          "value": "b",
+          "label": "It prevents metrics from being scraped"
+        },
+        {
+          "value": "c",
+          "label": "It automatically anonymizes the user"
+        },
+        {
+          "value": "d",
+          "label": "It makes every metric a histogram"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Every distinct label set creates a time series; unbounded identifiers cause memory, storage and query costs. Put high-cardinality details in logs or traces where appropriate.",
+      "hint": "Metric labels should have bounded value sets.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "structured-logging-context",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which logging practice most improves cross-service incident investigation?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Emit structured events with stable fields such as trace_id, service, operation and outcome"
+        },
+        {
+          "value": "b",
+          "label": "Write unstructured stack traces without timestamps"
+        },
+        {
+          "value": "c",
+          "label": "Log all request secrets for reproducibility"
+        },
+        {
+          "value": "d",
+          "label": "Use a different timestamp format in every service"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Consistent structured fields enable filtering and correlation; sensitive data must be excluded or redacted.",
+      "hint": "Machine-readable context supports reliable search.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "sli-slo-distinction",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which statement correctly distinguishes an SLI from an SLO?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "An SLI is a measured indicator; an SLO is a target for that indicator"
+        },
+        {
+          "value": "b",
+          "label": "An SLI is a deployment tool; an SLO is a database index"
+        },
+        {
+          "value": "c",
+          "label": "An SLI is always a percentage; an SLO is always a duration"
+        },
+        {
+          "value": "d",
+          "label": "They are interchangeable terms"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "An SLI quantifies a service characteristic such as successful-request ratio; an SLO sets the desired target over a defined window.",
+      "hint": "Measurement versus target.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "alert-on-symptoms",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why should paging alerts generally focus on user-impacting symptoms rather than every low-level resource threshold?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Symptoms better indicate actionable service degradation and reduce noisy pages"
+        },
+        {
+          "value": "b",
+          "label": "Infrastructure metrics are never useful"
+        },
+        {
+          "value": "c",
+          "label": "CPU and memory metrics cannot be monitored"
+        },
+        {
+          "value": "d",
+          "label": "Symptom alerts guarantee root-cause identification"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Paging on user-visible impact improves signal quality; resource metrics remain valuable for diagnosis and capacity alerts.",
+      "hint": "Alert on actionable impact, use metrics to investigate.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "incident-commander-role",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "During a major incident, what is the primary purpose of assigning an incident commander?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Coordinate response, priorities and communication while delegating technical investigation"
+        },
+        {
+          "value": "b",
+          "label": "Personally implement every code fix"
+        },
+        {
+          "value": "c",
+          "label": "Approve all future product features"
+        },
+        {
+          "value": "d",
+          "label": "Replace the service owner permanently"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The incident commander maintains shared situational awareness, coordinates roles and decisions, and protects responders from fragmented communication.",
+      "hint": "Coordination is distinct from hands-on diagnosis.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "blameless-postmortem",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is the defining objective of a blameless post-incident review?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Understand contributing system conditions and create verifiable corrective actions"
+        },
+        {
+          "value": "b",
+          "label": "Avoid discussing individual decisions"
+        },
+        {
+          "value": "c",
+          "label": "Prove that no one made an error"
+        },
+        {
+          "value": "d",
+          "label": "Produce a report without owners or due dates"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Blameless reviews examine system design, process and context to prevent recurrence; accountability is expressed through owned improvements, not scapegoating.",
+      "hint": "Focus on learning and systemic prevention.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "secret-in-logs-response",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "An API key is discovered in centralized production logs. What should responders do first?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Revoke or rotate the exposed credential and restrict access to affected log data"
+        },
+        {
+          "value": "b",
+          "label": "Delete the application repository only"
+        },
+        {
+          "value": "c",
+          "label": "Wait for the next scheduled release"
+        },
+        {
+          "value": "d",
+          "label": "Assume logs are private and take no action"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Treat logged credentials as compromised: revoke/rotate them, scope exposure, restrict and preserve evidence appropriately, then fix redaction and retention paths.",
+      "hint": "Contain credential exposure before relying on cleanup.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "ssrf-egress-control",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service fetches user-supplied URLs and can reach cloud metadata endpoints. Which mitigation is strongest?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Validate destinations and enforce network egress controls that block sensitive internal ranges and metadata endpoints"
+        },
+        {
+          "value": "b",
+          "label": "Escape HTML in the URL"
+        },
+        {
+          "value": "c",
+          "label": "Require HTTPS but allow all destinations"
+        },
+        {
+          "value": "d",
+          "label": "Disable TLS certificate validation"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "SSRF defenses combine strict destination allowlists or robust IP validation with egress restrictions and safe redirect handling.",
+      "hint": "The risk is server-side network reachability.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "dependency-vulnerability-triage",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A scanner reports a critical vulnerability in a transitive library. What is the most useful first triage step?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Confirm affected versions, exploitability and reachability in the deployed dependency graph, then prioritize remediation"
+        },
+        {
+          "value": "b",
+          "label": "Ignore it because the dependency is transitive"
+        },
+        {
+          "value": "c",
+          "label": "Upgrade every dependency without compatibility testing"
+        },
+        {
+          "value": "d",
+          "label": "Disable the scanner"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Triage combines version and advisory verification with runtime reachability, exposure and available fixes; critical findings still require timely risk treatment.",
+      "hint": "Validate impact and exposure, not just package name.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "incident-error-budget-policy",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A service repeatedly exhausts its error budget early in the month. What policy response is most consistent with SRE practice?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Prioritize reliability work and constrain risky releases until service health recovers"
+        },
+        {
+          "value": "b",
+          "label": "Increase the SLO target retrospectively"
+        },
+        {
+          "value": "c",
+          "label": "Stop measuring failed requests"
+        },
+        {
+          "value": "d",
+          "label": "Deploy more frequently without safeguards"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "An exhausted budget signals that reliability is below the agreed objective; release risk can be reduced while corrective work addresses causes.",
+      "hint": "Use the budget to inform release decisions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "otel-cardinality-attributes",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A tracing team wants to attach a full SQL statement containing customer identifiers to every span. What is the best review concern?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Sensitive-data exposure and high-cardinality/volume costs; use safe query attributes and redaction"
+        },
+        {
+          "value": "b",
+          "label": "Trace spans cannot contain attributes"
+        },
+        {
+          "value": "c",
+          "label": "SQL statements are always low-cardinality"
+        },
+        {
+          "value": "d",
+          "label": "Customer identifiers improve privacy"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Telemetry can leak sensitive data and create costly high-cardinality payloads; capture bounded, redacted metadata aligned to semantic conventions.",
+      "hint": "Observability data is still production data.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "correlation-vs-causation-dashboard",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A dashboard shows CPU and latency rising together. What conclusion is justified?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The metrics are correlated; additional tracing/profiling and controlled investigation are needed to establish causality"
+        },
+        {
+          "value": "b",
+          "label": "CPU is conclusively the root cause"
+        },
+        {
+          "value": "c",
+          "label": "Latency caused CPU in every request"
+        },
+        {
+          "value": "d",
+          "label": "The service requires a larger instance immediately"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Correlation is a diagnostic clue, not proof of causation; examine workload mix, queueing, downstream latency and profiles.",
+      "hint": "Avoid turning temporal correlation into a root-cause claim.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "rto-rpo-validation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A disaster recovery runbook claims a 15-minute RTO, but the last full restore exercise took 70 minutes. What is the correct status?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The recovery capability has not demonstrated the stated RTO and requires remediation or objective revision"
+        },
+        {
+          "value": "b",
+          "label": "The RTO is met because backups exist"
+        },
+        {
+          "value": "c",
+          "label": "RPO and RTO are equivalent"
+        },
+        {
+          "value": "d",
+          "label": "The test is irrelevant if the primary region is healthy"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Recovery objectives must be validated through realistic exercises; an untested or slower restore path does not meet the target.",
+      "hint": "A documented target is not evidence of capability.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "threat-model-trust-boundaries",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In a threat model for a public API, why identify trust boundaries?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "They show where data or control crosses between components with different trust assumptions"
+        },
+        {
+          "value": "b",
+          "label": "They identify only physical office locations"
+        },
+        {
+          "value": "c",
+          "label": "They replace authentication and authorization tests"
+        },
+        {
+          "value": "d",
+          "label": "They guarantee all inputs are valid"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Trust boundaries help identify where validation, authentication, authorization and monitoring controls are needed as data crosses privilege domains.",
+      "hint": "Map transitions in trust, not just network topology.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "oauth-token-audience",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A resource server receives a correctly signed JWT issued for a different API audience. What should it do?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Reject the token because its audience claim does not identify this resource server"
+        },
+        {
+          "value": "b",
+          "label": "Accept it because the signature is valid"
+        },
+        {
+          "value": "c",
+          "label": "Ignore the issuer and expiry claims"
+        },
+        {
+          "value": "d",
+          "label": "Exchange it for an administrator token"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Signature verification proves issuer integrity, not intended recipient; the resource server must validate issuer, audience, expiry and relevant claims.",
+      "hint": "A valid token can still be meant for another service.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "postmortem-action-quality",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Which postmortem action is most likely to prevent recurrence of a retry storm?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Add bounded retries with jitter, deadlines, concurrency limits and a tested overload policy"
+        },
+        {
+          "value": "b",
+          "label": "Remind developers to be more careful"
+        },
+        {
+          "value": "c",
+          "label": "Increase log verbosity only"
+        },
+        {
+          "value": "d",
+          "label": "Add a dashboard without an owner"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The action changes system behavior under failure and can be tested; documentation-only reminders rarely address systemic retry amplification.",
+      "hint": "Prefer engineered guardrails with measurable verification.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "change-failure-rate",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A team wants to use change failure rate as a delivery metric. What should count as a failed change?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A production change that causes degraded service and requires remediation such as rollback or hotfix, under a consistent definition"
+        },
+        {
+          "value": "b",
+          "label": "Every deployment regardless of outcome"
+        },
+        {
+          "value": "c",
+          "label": "Only changes that contain a compiler error"
+        },
+        {
+          "value": "d",
+          "label": "Any code review comment"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Change failure rate needs a stable operational definition tied to production impact and corrective intervention; consistency matters more than vanity precision.",
+      "hint": "Define the numerator before comparing teams.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "zero-trust-service-auth",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Two internal microservices communicate over a private network. Which zero-trust principle still applies?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Authenticate and authorize each service interaction rather than trusting network location alone"
+        },
+        {
+          "value": "b",
+          "label": "Private IP addresses are sufficient identity"
+        },
+        {
+          "value": "c",
+          "label": "Disable authorization for east-west traffic"
+        },
+        {
+          "value": "d",
+          "label": "Use one shared static credential for every service"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Zero trust treats network location as insufficient proof; use workload identity, mutual authentication and least-privilege authorization.",
+      "hint": "Internal traffic is not inherently trusted.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "leadership-technical-debt",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A team must choose between a feature deadline and a known reliability refactor. What is the strongest tech-lead decision process?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Quantify customer/business risk, options and reversibility; agree on explicit scope and risk ownership"
+        },
+        {
+          "value": "b",
+          "label": "Always choose the refactor regardless of impact"
+        },
+        {
+          "value": "c",
+          "label": "Always ship the feature and defer discussion"
+        },
+        {
+          "value": "d",
+          "label": "Let the loudest stakeholder decide"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Senior engineering decisions make trade-offs explicit, connect technical risk to business impact, and establish owners, guardrails and revisit criteria.",
+      "hint": "A defensible decision exposes assumptions and consequences.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original operations questions informed by OpenTelemetry semantic conventions (https://opentelemetry.io/docs/concepts/semantic-conventions/) and AWS reliability guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    }
+  ]
+}
