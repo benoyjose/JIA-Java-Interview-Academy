@@ -10,12 +10,28 @@
         "text": "How does Java pass method arguments to a method?"
       },
       "options": [
-        {"value": "A", "label": "Always by value"},
-        {"value": "B", "label": "Primitive values by value, objects by reference"},
-        {"value": "C", "label": "Always by reference"},
-        {"value": "D", "label": "The caller chooses the passing mechanism"}
+        {
+          "value": "A",
+          "label": "Always by value"
+        },
+        {
+          "value": "B",
+          "label": "Primitive values by value, objects by reference"
+        },
+        {
+          "value": "C",
+          "label": "Always by reference"
+        },
+        {
+          "value": "D",
+          "label": "The caller chooses the passing mechanism"
+        }
       ],
-      "answer": {"correctValues": ["A"]},
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
       "explanation": "Java is always pass-by-value. For an object argument, the value copied is the object reference. A method can use that copied reference to mutate the object, but reassigning the parameter does not reassign the caller's variable.",
       "hint": "Ask what value is copied when the argument is an object.",
       "provenance": {
@@ -34,12 +50,28 @@
         "text": "Which expression compares the character content of two Java String objects?"
       },
       "options": [
-        {"value": "A", "label": "first == second"},
-        {"value": "B", "label": "first.equals(second)"},
-        {"value": "C", "label": "first.compareReference(second)"},
-        {"value": "D", "label": "first = second"}
+        {
+          "value": "A",
+          "label": "first == second"
+        },
+        {
+          "value": "B",
+          "label": "first.equals(second)"
+        },
+        {
+          "value": "C",
+          "label": "first.compareReference(second)"
+        },
+        {
+          "value": "D",
+          "label": "first = second"
+        }
       ],
-      "answer": {"correctValues": ["B"]},
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
       "explanation": "String overrides equals(Object) to compare character sequences. The == operator compares whether two reference variables refer to the same object.",
       "hint": "Distinguish object identity from logical equality.",
       "provenance": {
@@ -58,10 +90,20 @@
         "text": "If a Java variable is declared final and refers to a mutable object, the object's state can still be changed through that reference."
       },
       "options": [
-        {"value": "true", "label": "True"},
-        {"value": "false", "label": "False"}
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
       ],
-      "answer": {"correctValues": ["true"]},
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
       "explanation": "final prevents the variable from being reassigned to a different reference. It does not make the referenced object immutable; mutability is determined by the object's API and implementation.",
       "hint": "final applies to the variable binding, not automatically to the referenced object.",
       "provenance": {
@@ -80,10 +122,20 @@
         "text": "Calling a String method such as concat() changes the original String object's character content."
       },
       "options": [
-        {"value": "true", "label": "True"},
-        {"value": "false", "label": "False"}
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
       ],
-      "answer": {"correctValues": ["false"]},
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
       "explanation": "String is immutable. Methods that appear to transform a String return a result rather than modifying the original object's character content.",
       "hint": "Check whether the transformation returns a new String.",
       "provenance": {
@@ -102,12 +154,28 @@
         "text": "For two int variables, what does the == operator compare?"
       },
       "options": [
-        {"value": "A", "label": "Their numeric values"},
-        {"value": "B", "label": "Their memory addresses"},
-        {"value": "C", "label": "Their variable names"},
-        {"value": "D", "label": "Their declared types only"}
+        {
+          "value": "A",
+          "label": "Their numeric values"
+        },
+        {
+          "value": "B",
+          "label": "Their memory addresses"
+        },
+        {
+          "value": "C",
+          "label": "Their variable names"
+        },
+        {
+          "value": "D",
+          "label": "Their declared types only"
+        }
       ],
-      "answer": {"correctValues": ["A"]},
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
       "explanation": "For primitive operands such as int, == tests whether the primitive values are equal. Reference equality has different semantics when both operands are references.",
       "hint": "These operands are primitives, not object references.",
       "provenance": {
@@ -116,6 +184,582 @@
         "attribution": null
       },
       "changeNote": "Initial draft; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-local-variable-initialization",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which statement about a local variable declared inside a Java method is correct?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It receives a default value automatically."
+        },
+        {
+          "value": "B",
+          "label": "It must be definitely assigned before it is read."
+        },
+        {
+          "value": "C",
+          "label": "It is always initialized to null."
+        },
+        {
+          "value": "D",
+          "label": "It is initialized by the JVM to zero in every case."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Local variables do not receive the default initialization that instance and static fields receive. Java's definite-assignment rules require a local variable to be assigned on every path before it is read.",
+      "hint": "Compare local variables with instance fields.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-instance-field-default-values",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the default value of an int instance field when no explicit initializer is provided?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "null"
+        },
+        {
+          "value": "B",
+          "label": "undefined"
+        },
+        {
+          "value": "C",
+          "label": "0"
+        },
+        {
+          "value": "D",
+          "label": "The code does not compile."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "C"
+        ]
+      },
+      "explanation": "Numeric integral fields such as int default to zero. Reference fields default to null, boolean fields to false, and char fields to the zero character.",
+      "hint": "Think about JVM initialization of object fields.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-constructor-return-type",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "A Java constructor declares a return type of void, just like a method that returns no value."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "A constructor has the class name and no declared return type—not even void. A declaration with a return type is a method, not a constructor.",
+      "hint": "Look at the declaration syntax immediately before the constructor body.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-method-overloading-signature",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which change can create a valid overloaded method in the same Java class?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Change only the return type."
+        },
+        {
+          "value": "B",
+          "label": "Change only the parameter list, such as parameter count or types."
+        },
+        {
+          "value": "C",
+          "label": "Change only the method body."
+        },
+        {
+          "value": "D",
+          "label": "Change only the access modifier."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Overloads are distinguished by method name and parameter list. Return type alone, access modifier, or implementation body cannot distinguish overloads.",
+      "hint": "What is part of a method signature for overload resolution?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-static-member-access",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which is the conventional way to access a public static method named parse on class NumberParser?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "new NumberParser().parse() only"
+        },
+        {
+          "value": "B",
+          "label": "NumberParser.parse()"
+        },
+        {
+          "value": "C",
+          "label": "this.NumberParser.parse()"
+        },
+        {
+          "value": "D",
+          "label": "super.parse() from any class"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "A static method belongs to the class and is conventionally accessed using the class name. Java may permit access through an instance in some cases, but that style obscures the static nature.",
+      "hint": "Static members are associated with the class.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-array-length-property",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "How do you obtain the number of elements in an int array named scores?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "scores.size()"
+        },
+        {
+          "value": "B",
+          "label": "scores.length"
+        },
+        {
+          "value": "C",
+          "label": "scores.length()"
+        },
+        {
+          "value": "D",
+          "label": "length(scores)"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Java arrays expose a length field. Collections such as List use the size() method, so the two APIs should not be confused.",
+      "hint": "Arrays and collections use different APIs.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-array-index-first-element",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the index of the first element in a Java array?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "-1"
+        },
+        {
+          "value": "B",
+          "label": "0"
+        },
+        {
+          "value": "C",
+          "label": "1"
+        },
+        {
+          "value": "D",
+          "label": "It depends on the array type."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Java arrays are zero-indexed. For an array of length n, valid indexes range from 0 through n - 1.",
+      "hint": "For an array of length one, which index is valid?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-wrapper-autoboxing",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does autoboxing mean in Java?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Converting a wrapper object to a primitive automatically."
+        },
+        {
+          "value": "B",
+          "label": "Automatically converting a primitive value to its corresponding wrapper type."
+        },
+        {
+          "value": "C",
+          "label": "Serializing an object into bytes."
+        },
+        {
+          "value": "D",
+          "label": "Allocating every primitive on the heap explicitly."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Autoboxing is the compiler-supported conversion from a primitive value to its corresponding wrapper type, such as int to Integer. The reverse conversion is unboxing.",
+      "hint": "Remember the direction from int to Integer.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-stringbuilder-mutable",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "StringBuilder is mutable, so append() can modify the same builder instance."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "StringBuilder maintains a mutable character sequence. Its append method updates the builder and returns the same builder, unlike String operations that produce new String values.",
+      "hint": "Compare StringBuilder with immutable String.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-equals-hashcode-contract",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "If two objects are equal according to equals(), they must return the same hashCode() value."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "The equals/hashCode contract requires equal objects to have equal hash codes. Unequal objects may still share a hash code, so the reverse implication is not guaranteed.",
+      "hint": "Hash-based collections rely on this contract.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-interface-implementation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which keyword declares that a class implements an interface named Printable?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "extends"
+        },
+        {
+          "value": "B",
+          "label": "implements"
+        },
+        {
+          "value": "C",
+          "label": "inherits"
+        },
+        {
+          "value": "D",
+          "label": "instanceof"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "A class uses implements to declare that it provides the contract of an interface. The extends keyword is used for class inheritance or interface inheritance.",
+      "hint": "Distinguish class inheritance from implementing a contract.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-checked-exception-handling",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What must a method do when it invokes code that can throw a checked exception and does not handle it?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Ignore it because the JVM handles every checked exception."
+        },
+        {
+          "value": "B",
+          "label": "Declare it with throws or handle it with an appropriate catch."
+        },
+        {
+          "value": "C",
+          "label": "Convert it automatically to RuntimeException."
+        },
+        {
+          "value": "D",
+          "label": "Mark the method static."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "Java requires checked exceptions to be caught or declared in the method's throws clause, subject to the language's exception analysis rules.",
+      "hint": "Think of the compiler's catch-or-declare requirement.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-try-with-resources",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which interface must a resource implement to be used directly in Java try-with-resources?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Serializable"
+        },
+        {
+          "value": "B",
+          "label": "Runnable"
+        },
+        {
+          "value": "C",
+          "label": "AutoCloseable"
+        },
+        {
+          "value": "D",
+          "label": "Cloneable"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "C"
+        ]
+      },
+      "explanation": "A resource in try-with-resources must implement AutoCloseable (Closeable extends it). The construct closes resources automatically when control leaves the statement.",
+      "hint": "The interface provides a close() method.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-enum-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the primary purpose of a Java enum?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Represent a fixed set of named constants."
+        },
+        {
+          "value": "B",
+          "label": "Create a variable-length array."
+        },
+        {
+          "value": "C",
+          "label": "Define a package-private constructor only."
+        },
+        {
+          "value": "D",
+          "label": "Replace all interfaces."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "An enum defines a type whose values are a fixed set of named constants, such as days of the week or order states.",
+      "hint": "Use it when a value must be one of a known set.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-break-loop-behavior",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does an unlabeled break statement do when executed inside a loop?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Skips only the current iteration."
+        },
+        {
+          "value": "B",
+          "label": "Terminates the nearest enclosing loop."
+        },
+        {
+          "value": "C",
+          "label": "Restarts the loop from the first iteration."
+        },
+        {
+          "value": "D",
+          "label": "Terminates the entire JVM."
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "B"
+        ]
+      },
+      "explanation": "An unlabeled break exits the nearest enclosing switch or loop. continue instead skips to the next loop iteration.",
+      "hint": "Compare break with continue.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "JIA original question pack; authored for editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Added in the M1 beginner Core Java question pack; requires technical and editorial review before publication."
     }
   ]
 }
