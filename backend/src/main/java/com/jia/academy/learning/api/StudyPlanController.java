@@ -40,6 +40,44 @@ public class StudyPlanController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dailyMinutes must be between 10 and 180");
 
         List<Task> candidates = new ArrayList<>();
+        // Unlock the next eligible prerequisite before suggesting dependent lessons.
+        // Only surface prerequisites that are still needed by an incomplete published lesson
+        // and whose own prerequisites have already been completed.
+        jdbc.query("""
+            SELECT DISTINCT prerequisite.slug,prerequisite.title,prerequisite_category.slug topic_slug
+            FROM lesson_prerequisites edge
+            JOIN lessons dependent ON dependent.id=edge.lesson_id AND dependent.status='PUBLISHED'
+            JOIN categories dependent_category ON dependent_category.id=dependent.category_id
+            JOIN technologies technology ON technology.id=dependent_category.technology_id
+            JOIN lessons prerequisite ON prerequisite.id=edge.prerequisite_lesson_id
+                AND prerequisite.status='PUBLISHED'
+            JOIN categories prerequisite_category ON prerequisite_category.id=prerequisite.category_id
+            WHERE technology.academy_id=?
+              AND NOT EXISTS (
+                  SELECT 1 FROM learner_lesson_progress dependent_done
+                  WHERE dependent_done.user_id=? AND dependent_done.lesson_id=dependent.id
+                    AND dependent_done.status='COMPLETED'
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM learner_lesson_progress prerequisite_done
+                  WHERE prerequisite_done.user_id=? AND prerequisite_done.lesson_id=prerequisite.id
+                    AND prerequisite_done.status='COMPLETED'
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM lesson_prerequisites prerequisite_edge
+                  WHERE prerequisite_edge.lesson_id=prerequisite.id
+                    AND NOT EXISTS (
+                        SELECT 1 FROM learner_lesson_progress parent_done
+                        WHERE parent_done.user_id=? AND parent_done.lesson_id=prerequisite_edge.prerequisite_lesson_id
+                          AND parent_done.status='COMPLETED'
+                    )
+              )
+            ORDER BY prerequisite.slug ASC LIMIT 25
+            """, (RowCallbackHandler) rs -> candidates.add(new Task(
+                "UNLOCK_PREREQUISITE", "Complete prerequisite: " + rs.getString("title"),
+                rs.getString("slug"), rs.getString("topic_slug"), 15,
+                "Required before one or more published lessons can be started", 120)),
+            academy, user.id(), user.id(), user.id());
         // Due reviews are placed before routine continuation/practice. The server owns due dates.
         jdbc.query("""
             SELECT l.slug,l.title,c.slug topic_slug,s.due_at

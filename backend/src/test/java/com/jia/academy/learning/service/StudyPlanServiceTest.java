@@ -37,6 +37,15 @@ class StudyPlanServiceTest {
         assertThat(plan).hasSize(1);
         assertThat(plan.getFirst().minutes()).isEqualTo(1);
     }
+    @Test void unmetPrerequisitesRankAheadOfReviewsAndRoutinePractice() {
+        var practice = new StudyPlanService.Task("PRACTICE_TOPIC", "Weak topic", null, "weak", 10, "weak", 100);
+        var review = new StudyPlanService.Task("SPACED_REVIEW", "Review", "review", null, 10, "due", 110);
+        var prerequisite = new StudyPlanService.Task("UNLOCK_PREREQUISITE", "Complete prerequisite", "basics", "java", 15, "required", 120);
+        assertThat(service.allocate(List.of(practice, review, prerequisite), 35))
+                .extracting(StudyPlanService.Task::kind)
+                .containsExactly("UNLOCK_PREREQUISITE", "SPACED_REVIEW", "PRACTICE_TOPIC");
+    }
+
     @Test void dueReviewsRankAheadOfWeakTopicPractice() {
         var weak = new StudyPlanService.Task("PRACTICE_TOPIC", "Weak topic", null, "weak", 10, "accuracy is 0%", 100);
         Instant dueAt = Instant.parse("2026-11-30T12:00:00Z");
