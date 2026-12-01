@@ -1,0 +1,781 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-overload-resolution-boxing-varargs",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Given overloads `m(long)` and `m(Integer)`, which overload is selected for `m(1)`?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "m(long)"
+        },
+        {
+          "value": "B",
+          "label": "m(Integer)"
+        },
+        {
+          "value": "C",
+          "label": "Both are ambiguous"
+        },
+        {
+          "value": "D",
+          "label": "The choice is made at runtime"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Primitive widening is considered before boxing. The int argument widens to long, so m(long) is selected without boxing to Integer.",
+      "hint": "Compare the conversion phases used by overload resolution.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-generic-erasure-overload-collision",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why can a class not overload `process(List<String>)` and `process(List<Integer>)` as distinct methods?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The methods have identical erasures"
+        },
+        {
+          "value": "B",
+          "label": "The JVM does not support List parameters"
+        },
+        {
+          "value": "C",
+          "label": "Generic methods cannot be overloaded"
+        },
+        {
+          "value": "D",
+          "label": "The compiler converts both lists to arrays"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Both parameter types erase to List, producing the same JVM-level method signature. Generic type arguments cannot distinguish these overloads at runtime.",
+      "hint": "Consider what remains after type erasure.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-bridge-method-covariant-return",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is the primary purpose of a compiler-generated bridge method when a generic interface implementation specializes a return type?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Preserve overriding compatibility after erasure"
+        },
+        {
+          "value": "B",
+          "label": "Improve garbage collection throughput"
+        },
+        {
+          "value": "C",
+          "label": "Make the specialized method synchronized"
+        },
+        {
+          "value": "D",
+          "label": "Allow generic types to be reified"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A bridge method preserves polymorphic dispatch after type erasure by providing the erased signature expected by callers and delegating to the specialized implementation.",
+      "hint": "Think about erased method descriptors and overriding.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-wildcard-capture-helper",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A method receives `List<?> values` and must replace an element with another element already read from that list. Which technique safely expresses this?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Delegate to a generic helper method"
+        },
+        {
+          "value": "B",
+          "label": "Cast the list to List<Object>"
+        },
+        {
+          "value": "C",
+          "label": "Use reflection to discover the element class"
+        },
+        {
+          "value": "D",
+          "label": "Copy elements into a raw List"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A generic helper captures the wildcard as one unknown type T. The value read from the list has that same captured type and can be written back without an unsafe cast.",
+      "hint": "The unknown element type is consistent within one helper invocation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-interface-default-diamond-resolution",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Two unrelated interfaces provide the same default method, and a class implements both. What must the class do to resolve the conflict?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Override the method and select behavior explicitly"
+        },
+        {
+          "value": "B",
+          "label": "The JVM chooses the interface listed first"
+        },
+        {
+          "value": "C",
+          "label": "The method becomes abstract automatically"
+        },
+        {
+          "value": "D",
+          "label": "The compiler merges both method bodies"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The implementing class must override the conflicting method and may explicitly choose an implementation with InterfaceName.super.method().",
+      "hint": "The class does not inherit an arbitrary winner.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-record-shallow-immutability",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A Java record containing a mutable List component is deeply immutable merely because its component fields are final?"
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "Record component fields are final, but the referenced list can still be mutated. Deep immutability requires defensive copying and an immutable representation or controlled access.",
+      "hint": "Distinguish a final reference from an immutable referenced object.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-sealed-hierarchy-exhaustiveness",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A sealed interface permits exactly three direct implementations. What design benefit can an exhaustive pattern-matching switch gain when all permitted implementations are known?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Compiler-checked exhaustiveness over the permitted subtype set"
+        },
+        {
+          "value": "B",
+          "label": "Automatic serialization of every subtype"
+        },
+        {
+          "value": "C",
+          "label": "Runtime discovery of subclasses from all class loaders"
+        },
+        {
+          "value": "D",
+          "label": "Guaranteed binary compatibility when a subtype is added"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The compiler can reason about the closed set of permitted subtypes and, for supported switch forms and language versions, verify exhaustiveness without a default branch.",
+      "hint": "The permitted-subclass list closes the hierarchy.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-volatile-compound-operation",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Declaring an integer field volatile makes `count++` atomic across multiple threads?"
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "Volatile provides visibility and ordering guarantees for reads and writes, but increment is a read-modify-write sequence. Use an atomic class or suitable locking for atomic increments.",
+      "hint": "Expand increment into read, add, and write.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-final-field-safe-initialization",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which condition is essential to the Java final-field initialization safety guarantee?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The object must not escape before its constructor completes"
+        },
+        {
+          "value": "B",
+          "label": "Every field must be volatile"
+        },
+        {
+          "value": "C",
+          "label": "The object must be created by a synchronized factory"
+        },
+        {
+          "value": "D",
+          "label": "The class must be final"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The object must not escape during construction. When the constructor completes normally without prematurely publishing this, other threads that obtain the reference receive the final-field guarantees specified by the Java Memory Model.",
+      "hint": "Look for premature publication of this.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-completablefuture-thenapply-compose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A function supplied to thenApply returns CompletionStage<Result>. Which operation avoids a nested CompletionStage<CompletionStage<Result>>?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "thenCompose"
+        },
+        {
+          "value": "B",
+          "label": "thenCombine"
+        },
+        {
+          "value": "C",
+          "label": "thenAccept"
+        },
+        {
+          "value": "D",
+          "label": "handle"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "thenCompose flattens the asynchronous stage returned by the mapping function. thenApply would retain the nested stage as its value.",
+      "hint": "Choose the operation that composes asynchronous stages.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-completablefuture-exception-recovery",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which CompletableFuture method can map both a successful result and an exceptional completion to a replacement result?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "handle"
+        },
+        {
+          "value": "B",
+          "label": "thenApply"
+        },
+        {
+          "value": "C",
+          "label": "exceptionally"
+        },
+        {
+          "value": "D",
+          "label": "whenComplete"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "handle receives both the result and failure and can map either outcome to a new result. exceptionally runs only for exceptional completion; whenComplete observes without replacing the result.",
+      "hint": "Which callback receives both value and exception parameters?",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-parallel-stream-order-cost",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A parallel stream must preserve encounter order when collecting results. Which statement best describes the trade-off?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Encounter-order preservation may reduce parallel efficiency"
+        },
+        {
+          "value": "B",
+          "label": "Encounter order is always ignored in parallel streams"
+        },
+        {
+          "value": "C",
+          "label": "Calling sorted makes every operation lock-free"
+        },
+        {
+          "value": "D",
+          "label": "Parallel streams always use one thread per element"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Preserving encounter order can constrain parallel execution and add coordination costs. If order is not semantically required, an unordered pipeline may permit more efficient execution for suitable operations.",
+      "hint": "Correctness requirements can limit parallel freedom.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-stream-side-effect-race",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why is adding elements to a shared ArrayList from `parallelStream().forEach(...)` unsafe?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Multiple workers may concurrently mutate a non-thread-safe list"
+        },
+        {
+          "value": "B",
+          "label": "ArrayList does not support null elements"
+        },
+        {
+          "value": "C",
+          "label": "The list is modified while being serialized"
+        },
+        {
+          "value": "D",
+          "label": "Parallel streams prohibit object allocation"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Multiple worker threads may concurrently mutate the non-thread-safe list. Prefer a collector that manages accumulation or a suitable concurrent data structure.",
+      "hint": "The issue is concurrent mutation of shared state.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-collector-combiner-contract",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "In a custom mutable Collector, what is the role of the combiner?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Merge partial accumulation containers"
+        },
+        {
+          "value": "B",
+          "label": "Convert each input element to the result type"
+        },
+        {
+          "value": "C",
+          "label": "Validate the stream source"
+        },
+        {
+          "value": "D",
+          "label": "Choose the executor for parallel execution"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The combiner merges partial accumulation containers, which is essential when a stream is processed in parallel. It must preserve the collector's reduction semantics.",
+      "hint": "Parallel reduction creates multiple intermediate containers.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-concurrenthashmap-computeifabsent-recursion",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is a key risk when a ConcurrentHashMap.computeIfAbsent mapping function recursively attempts to update the same map for the same key?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Recursive update can throw IllegalStateException"
+        },
+        {
+          "value": "B",
+          "label": "The map silently converts the value to null"
+        },
+        {
+          "value": "C",
+          "label": "The operation always deadlocks every map segment"
+        },
+        {
+          "value": "D",
+          "label": "The mapping function is executed only once globally"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Recursive updates to the same mapping can trigger IllegalStateException rather than safely completing. Mapping functions should be short and must not recursively modify the map in conflicting ways.",
+      "hint": "Avoid re-entering map updates for the same mapping.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-class-initialization-order",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "When a class is initialized, in what order are its static field initializers and static initializer blocks executed?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "In textual order within the class"
+        },
+        {
+          "value": "B",
+          "label": "All static blocks before all static fields"
+        },
+        {
+          "value": "C",
+          "label": "All fields in alphabetical order"
+        },
+        {
+          "value": "D",
+          "label": "In reverse declaration order"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Static field initializers and static initializer blocks execute in textual order as they appear in the class body, after superclass initialization where required.",
+      "hint": "Read the class body from top to bottom.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-class-initialization-once",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "For a given class by a given defining class loader, the JVM coordinates class initialization so that the initialization procedure is performed once?"
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "true"
+        ]
+      },
+      "explanation": "Class initialization is synchronized by the JVM. One thread performs initialization while other threads that require the initialized class wait for completion; initialization is not repeated for that class definition.",
+      "hint": "Consider the JVM initialization lock for a class definition.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-try-with-resources-suppressed-exception",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "If the try body throws an exception and closing an AutoCloseable resource also throws, where is the close exception recorded?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "As a suppressed exception on the primary exception"
+        },
+        {
+          "value": "B",
+          "label": "It replaces the exception from the try body"
+        },
+        {
+          "value": "C",
+          "label": "It is discarded without being recorded"
+        },
+        {
+          "value": "D",
+          "label": "It is always thrown as an unchecked exception"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The exception from the try body remains primary. Exceptions thrown while closing resources are attached as suppressed exceptions and can be inspected with getSuppressed().",
+      "hint": "The original failure is retained as the primary exception.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-switch-expression-yield",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "In a block arm of a Java switch expression, which statement supplies the value produced by that arm?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "yield"
+        },
+        {
+          "value": "B",
+          "label": "return"
+        },
+        {
+          "value": "C",
+          "label": "continue"
+        },
+        {
+          "value": "D",
+          "label": "break"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A switch expression block uses yield to provide its value. break exits a traditional switch statement and does not provide a switch-expression result.",
+      "hint": "A switch expression must produce a value from each arm.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "java-virtual-thread-blocking-resource",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which statement is the most accurate operational guideline for Java virtual threads?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "They reduce thread cost but do not remove downstream capacity limits"
+        },
+        {
+          "value": "B",
+          "label": "They make CPU-bound work execute faster by default"
+        },
+        {
+          "value": "C",
+          "label": "They replace the need for connection pooling"
+        },
+        {
+          "value": "D",
+          "label": "They guarantee that blocking never pins a carrier thread"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Virtual threads make thread-per-task designs cheaper for many blocking workloads, but they do not increase the capacity of constrained downstream resources such as database connection pools. Pinning and native/monitor interactions also require attention for the target JDK version.",
+      "hint": "Cheap threads do not make databases or remote services unlimited.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA professional-level Java assessment content authored for editorial and technical review.",
+        "attribution": null
+      },
+      "changeNote": "Initial professional question-bank batch; draft only and requires technical and editorial review."
+    }
+  ]
+}
