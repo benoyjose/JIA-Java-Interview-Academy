@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "spring",
+      "slug": "spring-singleton-scope",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does the default singleton scope mean for a Spring bean?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A single bean instance per Spring container and bean definition"
+        },
+        {
+          "value": "B",
+          "label": "A single instance shared across every JVM"
+        },
+        {
+          "value": "C",
+          "label": "A new instance for every injection point"
+        },
+        {
+          "value": "D",
+          "label": "An instance created only when the application shuts down"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A singleton is shared within the owning Spring IoC container for that bean definition; it is not a JVM-wide singleton.",
+      "hint": "Distinguish container scope from a process-wide design pattern.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-boot-starter-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the primary purpose of a Spring Boot starter dependency?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "To provide a curated dependency set for a capability"
+        },
+        {
+          "value": "B",
+          "label": "To compile Java source into native machine code"
+        },
+        {
+          "value": "C",
+          "label": "To replace the Spring IoC container"
+        },
+        {
+          "value": "D",
+          "label": "To automatically create production database records"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Starters simplify dependency management by bringing in a compatible set of libraries for a common capability.",
+      "hint": "Think dependency convenience, not runtime magic.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-constructor-injection",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which is a key benefit of constructor injection for required dependencies?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Dependencies are explicit and can be held in final fields"
+        },
+        {
+          "value": "B",
+          "label": "It disables bean lifecycle callbacks"
+        },
+        {
+          "value": "C",
+          "label": "It guarantees that all methods are transactional"
+        },
+        {
+          "value": "D",
+          "label": "It removes the need for application configuration"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Constructor injection makes required collaborators explicit, supports immutable fields and simplifies unit testing.",
+      "hint": "Consider object construction and required collaborators.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-restcontroller",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "In Spring MVC, what is the usual role of @RestController?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A controller whose handler return values are written to the response body"
+        },
+        {
+          "value": "B",
+          "label": "A database transaction manager"
+        },
+        {
+          "value": "C",
+          "label": "A servlet container configuration file"
+        },
+        {
+          "value": "D",
+          "label": "A component-scanning exclusion"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@RestController combines controller semantics with response-body handling for request mappings.",
+      "hint": "Focus on HTTP handler return values.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-configuration-properties",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is a common reason to use @ConfigurationProperties?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Bind related external configuration values to a typed object"
+        },
+        {
+          "value": "B",
+          "label": "Encrypt every field in a database table"
+        },
+        {
+          "value": "C",
+          "label": "Create a new thread for every request"
+        },
+        {
+          "value": "D",
+          "label": "Generate repository implementations from SQL"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Configuration properties bind structured external settings to a typed object and can be validated.",
+      "hint": "Look for typed, grouped application settings.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-conditional-autoconfiguration",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A Boot auto-configuration is guarded by @ConditionalOnMissingBean. What is the intended behavior?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Back off when a matching bean is already registered"
+        },
+        {
+          "value": "B",
+          "label": "Always replace the application bean"
+        },
+        {
+          "value": "C",
+          "label": "Run only during application shutdown"
+        },
+        {
+          "value": "D",
+          "label": "Register two beans with the same name"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The condition lets application-defined beans take precedence by preventing the default bean from being registered when a matching bean exists.",
+      "hint": "The annotation name describes the condition.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-prototype-in-singleton",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A singleton bean directly injects a prototype-scoped bean. What normally happens?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The prototype is resolved when the singleton is created and that instance is retained"
+        },
+        {
+          "value": "B",
+          "label": "A fresh prototype is injected on every method call"
+        },
+        {
+          "value": "C",
+          "label": "The singleton becomes prototype scoped"
+        },
+        {
+          "value": "D",
+          "label": "Spring rejects the injection in all cases"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Direct dependency injection resolves the prototype while constructing the singleton; repeated lookup needs a provider or scoped proxy.",
+      "hint": "Consider when dependency resolution occurs.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-filter-vs-interceptor",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which statement best distinguishes a servlet Filter from a Spring MVC HandlerInterceptor?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A Filter operates in the servlet filter chain; an interceptor surrounds MVC handler execution"
+        },
+        {
+          "value": "B",
+          "label": "An interceptor always runs before every servlet filter"
+        },
+        {
+          "value": "C",
+          "label": "A Filter can only execute after the controller"
+        },
+        {
+          "value": "D",
+          "label": "They are identical APIs with different names"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Servlet filters wrap servlet request processing, while HandlerInterceptors participate in Spring MVC handler processing.",
+      "hint": "Identify the layer each extension point belongs to.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-valid-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Where should @Valid commonly be applied in a REST API?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "At the request DTO boundary to trigger constraint validation"
+        },
+        {
+          "value": "B",
+          "label": "Only on database indexes"
+        },
+        {
+          "value": "C",
+          "label": "On every private helper method"
+        },
+        {
+          "value": "D",
+          "label": "On the HTTP response status code"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Applying validation to request DTOs checks incoming data at the application boundary; domain invariants still need appropriate enforcement.",
+      "hint": "Think about untrusted client input.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-default-rollback",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Under Spring's traditional default @Transactional rollback rules, which exception type triggers rollback by default?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "An unchecked RuntimeException"
+        },
+        {
+          "value": "B",
+          "label": "Every checked Exception"
+        },
+        {
+          "value": "C",
+          "label": "Only IOException"
+        },
+        {
+          "value": "D",
+          "label": "No exception type"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "By default, Spring rolls back for RuntimeException and Error; checked exceptions do not trigger rollback unless configured.",
+      "hint": "Recall the default rollback rule, not custom rules.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-self-invocation-transaction",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A method annotated @Transactional is called by another method on the same target instance using this.method(). In default proxy mode, what is the usual result?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The call bypasses the proxy, so the annotation on the invoked method is not independently applied"
+        },
+        {
+          "value": "B",
+          "label": "Spring creates a distributed transaction automatically"
+        },
+        {
+          "value": "C",
+          "label": "The call always starts REQUIRES_NEW"
+        },
+        {
+          "value": "D",
+          "label": "The transaction annotation is inherited by every caller"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Proxy-based transaction advice applies when invocation crosses the proxy. Self-invocation calls the target directly and bypasses that interception.",
+      "hint": "Trace the actual call path through the proxy.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-requires-new-semantics",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A method with propagation REQUIRES_NEW is invoked while a transaction is active. What does Spring attempt to do?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Suspend the current transaction and start an independent transaction"
+        },
+        {
+          "value": "B",
+          "label": "Always join the existing transaction"
+        },
+        {
+          "value": "C",
+          "label": "Disable transaction management for the entire thread"
+        },
+        {
+          "value": "D",
+          "label": "Commit the outer transaction before the method is entered"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "REQUIRES_NEW suspends the existing transaction and starts a separate one, subject to transaction-manager and resource behavior.",
+      "hint": "Contrast REQUIRED with REQUIRES_NEW.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-boot-condition-report",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A Boot application unexpectedly omits an auto-configured bean. Which diagnostic is most directly useful?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The condition evaluation report / auto-configuration diagnostics"
+        },
+        {
+          "value": "B",
+          "label": "The Java compiler's bytecode target only"
+        },
+        {
+          "value": "C",
+          "label": "The browser's local storage"
+        },
+        {
+          "value": "D",
+          "label": "The database's table row count"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Condition evaluation diagnostics explain why conditional auto-configurations matched or backed off.",
+      "hint": "Inspect the conditions that govern bean registration.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-thread-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "An imperative @Transactional service starts work with a new raw Thread. Which statement is generally correct?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The new thread does not automatically inherit the caller's thread-bound transaction"
+        },
+        {
+          "value": "B",
+          "label": "The new thread always shares the same JDBC connection"
+        },
+        {
+          "value": "C",
+          "label": "Spring automatically converts the transaction to XA"
+        },
+        {
+          "value": "D",
+          "label": "The transaction is copied with ThreadLocal values by default"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Imperative Spring transaction context is typically thread-bound; work moved to another thread does not automatically participate in the original transaction.",
+      "hint": "Think about transaction context propagation across threads.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-outbox-atomicity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service must persist a database change and reliably publish an event without a distributed transaction. Which design best addresses the dual-write failure window?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Persist the domain change and an outbox record in one database transaction, then publish asynchronously"
+        },
+        {
+          "value": "B",
+          "label": "Publish first and ignore database failures"
+        },
+        {
+          "value": "C",
+          "label": "Call the broker inside @Transactional and assume the broker joins the local transaction"
+        },
+        {
+          "value": "D",
+          "label": "Retry the database write only"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The transactional outbox atomically records the event intent with the database update; a separate publisher delivers it with idempotent handling.",
+      "hint": "Keep the database write and event intent in one local transaction.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-proxy-final-method",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A Spring bean uses class-based proxying for transaction advice. Which design concern is valid for a transactional method?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A final method cannot be overridden by a subclass proxy, so it cannot be advised through that proxy mechanism"
+        },
+        {
+          "value": "B",
+          "label": "Every final method automatically becomes asynchronous"
+        },
+        {
+          "value": "C",
+          "label": "Class-based proxies cannot intercept any public method"
+        },
+        {
+          "value": "D",
+          "label": "Final methods force transaction propagation to MANDATORY"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Subclass-based proxies rely on overriding methods; final methods cannot be overridden and therefore cannot be intercepted by that proxy strategy.",
+      "hint": "Relate subclass proxy mechanics to Java final semantics.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-outbox-consistency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A publisher reads outbox rows and sends them to a broker, but may crash after broker acknowledgement and before marking a row sent. What delivery property should the consumer design assume?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "At-least-once delivery with possible duplicates; consumers should be idempotent"
+        },
+        {
+          "value": "B",
+          "label": "Exactly-once end-to-end delivery is guaranteed by the outbox table"
+        },
+        {
+          "value": "C",
+          "label": "The message can never be delivered twice"
+        },
+        {
+          "value": "D",
+          "label": "The database transaction automatically rolls back the broker acknowledgement"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The crash window can cause a row to be published again. The outbox pattern normally requires idempotent consumers or deduplication rather than assuming exactly-once delivery.",
+      "hint": "Examine the crash point between external acknowledgement and local state update.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-security-filterchain-order",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In Spring Security's servlet architecture, what is the role of FilterChainProxy?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Delegate request processing to the selected SecurityFilterChain"
+        },
+        {
+          "value": "B",
+          "label": "Replace DispatcherServlet and invoke controllers directly"
+        },
+        {
+          "value": "C",
+          "label": "Manage JPA entity state transitions"
+        },
+        {
+          "value": "D",
+          "label": "Compile authorization expressions into database indexes"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "FilterChainProxy is the central servlet filter that selects and delegates to the applicable SecurityFilterChain for the request.",
+      "hint": "Distinguish the security filter orchestration layer from MVC dispatch.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-event-after-commit",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A domain event must be handled only after the surrounding database transaction commits. Which Spring mechanism is designed for transaction-phase event handling within the same application?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "@TransactionalEventListener with phase AFTER_COMMIT"
+        },
+        {
+          "value": "B",
+          "label": "@PostConstruct on the controller"
+        },
+        {
+          "value": "C",
+          "label": "@Async on the repository interface alone"
+        },
+        {
+          "value": "D",
+          "label": "@Order on the entity class"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Transactional event listeners can bind handling to a transaction phase such as AFTER_COMMIT; this is local application coordination, not durable broker delivery.",
+      "hint": "Choose an event listener tied to transaction completion.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-boot-readiness-liveness",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In a production deployment, what is the key distinction between liveness and readiness probes?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Liveness indicates whether the process should be restarted; readiness indicates whether it should receive traffic"
+        },
+        {
+          "value": "B",
+          "label": "Liveness checks business authorization; readiness checks source formatting"
+        },
+        {
+          "value": "C",
+          "label": "They are interchangeable names for CPU utilization"
+        },
+        {
+          "value": "D",
+          "label": "Readiness always restarts the process while liveness removes it from service"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Liveness is about whether an instance is stuck or unhealthy enough to restart; readiness indicates whether it can currently serve traffic.",
+      "hint": "Separate restart decisions from traffic-routing decisions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial Spring curriculum draft batch 01"
+    }
+  ]
+}
