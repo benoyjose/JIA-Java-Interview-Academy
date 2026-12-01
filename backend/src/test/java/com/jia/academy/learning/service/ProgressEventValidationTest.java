@@ -20,6 +20,16 @@ class ProgressEventValidationTest {
         assertDoesNotThrow(() -> ProgressEventService.validateBatchSize(List.of(request)));
     }
 
+    @Test void explicitAcademyMustBelongToAuthenticatedLearner() {
+        UUID member = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        assertEquals(member, ProgressEventService.requireAcademyMembership(List.of(member), member));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.requireAcademyMembership(List.of(member), other));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.requireAcademyMembership(List.of(member), null));
+    }
+
     @Test void academyMembershipMustExistInsteadOfThrowingUnexpectedIndexException() {
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.requireAcademyId(List.of()));
         UUID academy = UUID.randomUUID();
