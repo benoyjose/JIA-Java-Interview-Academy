@@ -43,6 +43,8 @@ for (const file of files) {
       || batch.questions.length < 1 || batch.questions.length > 100) {
     fail(file, null, "expected formatVersion 1 and between 1 and 100 questions");
   }
+  const unknownBatchFields = Object.keys(batch).filter((key) => !["formatVersion", "questions"].includes(key));
+  if (unknownBatchFields.length) fail(file, null, "unknown batch fields: " + unknownBatchFields.join(", "));
 
   const batchKeys = new Set();
   batch.questions.forEach((question, index) => {
