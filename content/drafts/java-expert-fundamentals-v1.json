@@ -1,0 +1,791 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-jmm-volatile-release-acquire",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Thread A writes `payload = 42` then volatile `ready = true`. Thread B reads ready as true and then reads payload. What is guaranteed?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Thread B sees payload as 42"
+        },
+        {
+          "value": "B",
+          "label": "Thread B may see the default payload value"
+        },
+        {
+          "value": "C",
+          "label": "The result depends on CPU cache size"
+        },
+        {
+          "value": "D",
+          "label": "Volatile makes both fields atomic as one transaction"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The volatile write to ready happens-before a subsequent read of ready that observes it. The earlier payload write is therefore visible to Thread B.",
+      "hint": "Identify the synchronizes-with edge created by the volatile field.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-jmm-independent-volatile-fields",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Two independent volatile variables form one atomic transaction when a thread writes both consecutively."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "Each volatile access has its own synchronization and visibility semantics. There is no atomic multi-variable transaction; another thread may observe an intermediate state between writes.",
+      "hint": "Per-variable volatile semantics do not provide compound atomicity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-jmm-final-field-escape",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A constructor assigns a final field, starts a thread that publishes `this`, and then returns. Which statement best describes the final-field guarantee?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The guarantee can be compromised because this escaped during construction"
+        },
+        {
+          "value": "B",
+          "label": "The final field is guaranteed visible because it is final"
+        },
+        {
+          "value": "C",
+          "label": "Starting a thread makes every field volatile"
+        },
+        {
+          "value": "D",
+          "label": "The JVM delays publication until constructor return"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The special final-field initialization safety guarantee depends on the object not escaping before construction completes. Publishing this from the constructor undermines that guarantee.",
+      "hint": "Look for publication before construction completes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-jmm-double-checked-locking",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Why must the instance field in correctly implemented double-checked locking be declared volatile?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "To prevent unsafe publication and reorderings around initialization"
+        },
+        {
+          "value": "B",
+          "label": "To make the constructor execute exactly once without synchronization"
+        },
+        {
+          "value": "C",
+          "label": "To make every method call on the instance thread-safe"
+        },
+        {
+          "value": "D",
+          "label": "To avoid allocating the object on the heap"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Volatile establishes required ordering and visibility so a thread cannot observe a non-null reference to an incompletely initialized object. The synchronized slow path alone does not make the unsynchronized fast-path read safe.",
+      "hint": "Consider reordering between reference assignment and object initialization.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-cas-aba-versioning",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A lock-free stack uses CAS on its head reference. A thread reads head A; another thread changes A to B and later back to A. What problem can the first thread encounter?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "ABA: reference equality succeeds despite an intervening state change"
+        },
+        {
+          "value": "B",
+          "label": "The reference is automatically reclaimed twice"
+        },
+        {
+          "value": "C",
+          "label": "CAS becomes a blocking monitor operation"
+        },
+        {
+          "value": "D",
+          "label": "The JVM permanently pins A in memory"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The head has returned to the same reference value, so a plain CAS cannot detect intermediate modifications. A stamped/versioned reference or another algorithmic technique can detect the change.",
+      "hint": "The observed reference value is the same, but the history is not.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-compare-and-set-memory-effects",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "What is the key distinction between a plain compare-and-set operation and a weak compare-and-set variant that permits spurious failure?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Weak CAS may fail even when the expected value matches"
+        },
+        {
+          "value": "B",
+          "label": "Weak CAS never has memory-ordering effects"
+        },
+        {
+          "value": "C",
+          "label": "Plain CAS is allowed to silently overwrite any value"
+        },
+        {
+          "value": "D",
+          "label": "Weak CAS is guaranteed to succeed after one retry"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Weak compare-and-set may fail spuriously, so algorithms must tolerate retries. Exact memory-ordering guarantees depend on the specific VarHandle or atomic API method selected.",
+      "hint": "The defining difference is whether failure can be spurious.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-varhandle-acquire-release",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A producer initializes an object and publishes its reference using a VarHandle release store. A consumer obtains it using a matching acquire read. What property is intended?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Writes before release become visible after the acquiring read observes the publication"
+        },
+        {
+          "value": "B",
+          "label": "All operations in the JVM become globally sequentially consistent"
+        },
+        {
+          "value": "C",
+          "label": "The object becomes immutable"
+        },
+        {
+          "value": "D",
+          "label": "The release store prevents garbage collection"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Release/acquire ordering establishes a happens-before relationship when the acquire observes the release, making prior initialization writes visible without requiring stronger volatile semantics for every access.",
+      "hint": "Match release with acquire and consider preceding writes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-stampedlock-optimistic-read",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A thread performs an optimistic read using StampedLock. What must it do before trusting the values it read?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Validate the stamp and retry under a read lock if validation fails"
+        },
+        {
+          "value": "B",
+          "label": "Upgrade the optimistic stamp directly to a write lock"
+        },
+        {
+          "value": "C",
+          "label": "Call unlockRead on the optimistic stamp"
+        },
+        {
+          "value": "D",
+          "label": "Assume the read is consistent if no exception was thrown"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "An optimistic read does not hold a read lock. The reader must validate the stamp after reading; if validation fails, it must discard the potentially inconsistent snapshot and retry safely.",
+      "hint": "Validation must happen after the fields are read.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-forkjoin-blocking-compensation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A ForkJoinPool task performs long blocking I/O without using a managed blocking mechanism. What is the main risk?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Worker starvation and reduced pool parallelism"
+        },
+        {
+          "value": "B",
+          "label": "The pool automatically creates unlimited replacement workers"
+        },
+        {
+          "value": "C",
+          "label": "The I/O operation is converted to non-blocking I/O"
+        },
+        {
+          "value": "D",
+          "label": "The common pool switches to virtual threads"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "ForkJoinPool is designed around work-stealing tasks that generally avoid unmanaged blocking. Blocking can occupy workers and prevent runnable tasks from progressing; managedBlock can allow compensation in supported cases.",
+      "hint": "A blocked worker cannot steal or execute other tasks.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-cf-async-executor-selection",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A `thenApplyAsync` stage is attached to a CompletableFuture without an explicit Executor. Which statement is generally correct for the standard implementation?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It uses the default asynchronous execution facility, commonly ForkJoinPool.commonPool()"
+        },
+        {
+          "value": "B",
+          "label": "It always runs on the thread that completed the previous stage"
+        },
+        {
+          "value": "C",
+          "label": "It always creates a dedicated operating-system thread"
+        },
+        {
+          "value": "D",
+          "label": "It executes on the JVM garbage-collector thread"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Async methods without an explicit executor use the CompletableFuture default asynchronous execution facility. In the standard JDK implementation this is commonly the common ForkJoinPool, subject to documented implementation conditions.",
+      "hint": "Distinguish async scheduling from the non-async dependent stage.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-cf-nonasync-thread-affinity",
+      "questionType": "TRUE_FALSE",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A non-async CompletableFuture dependent action is guaranteed to run on the same thread that originally created the future."
+      },
+      "options": [
+        {
+          "value": "true",
+          "label": "True"
+        },
+        {
+          "value": "false",
+          "label": "False"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "false"
+        ]
+      },
+      "explanation": "Non-async dependent actions may run in the thread that completes the source future or another thread participating in completion. There is no guarantee tied to the thread that created the future.",
+      "hint": "Creation thread and completion thread are different concepts.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-classloader-type-identity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Two class loaders independently define classes with the same fully qualified binary name. How does the JVM treat their type identity?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "As distinct runtime types because defining loader participates in identity"
+        },
+        {
+          "value": "B",
+          "label": "As the same type because the binary names match"
+        },
+        {
+          "value": "C",
+          "label": "As the same type if their bytecode hashes match"
+        },
+        {
+          "value": "D",
+          "label": "As compatible types only when both loaders are child loaders"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Runtime class identity is based on the binary name and defining class loader. Same-named classes defined by different loaders are distinct and generally not assignment-compatible.",
+      "hint": "Type identity includes who defined the class.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-classloader-constraint-violation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A class loaded by one loader resolves a method signature involving a class name that another loader resolves to a different class definition. What kind of failure can result from violating loader constraints?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "LinkageError"
+        },
+        {
+          "value": "B",
+          "label": "StackOverflowError"
+        },
+        {
+          "value": "C",
+          "label": "OutOfMemoryError: Direct buffer memory"
+        },
+        {
+          "value": "D",
+          "label": "ArithmeticException"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The JVM imposes loading constraints so types used across overriding and method resolution remain consistent. Incompatible definitions can cause a LinkageError such as a loader-constraint violation.",
+      "hint": "This is a linkage/type consistency problem.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-class-init-deadlock",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Thread A initializes class X and waits for class Y in its static initializer. Thread B initializes Y and waits for X. What is the likely outcome?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Class initialization deadlock"
+        },
+        {
+          "value": "B",
+          "label": "Both classes are initialized twice"
+        },
+        {
+          "value": "C",
+          "label": "The JVM orders initializers alphabetically"
+        },
+        {
+          "value": "D",
+          "label": "The classes initialize without waiting because initialization is static"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Class initialization is synchronized per class. Cyclic initialization dependencies across threads can deadlock when each thread holds one class initialization lock and waits for the other.",
+      "hint": "Track which thread owns each class initialization lock.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-g1-humongous-allocation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In G1, an object whose size reaches the humongous-object threshold is handled how?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It is allocated directly into a contiguous run of humongous regions"
+        },
+        {
+          "value": "B",
+          "label": "It is always allocated in the thread-local allocation buffer"
+        },
+        {
+          "value": "C",
+          "label": "It is stored outside the Java heap"
+        },
+        {
+          "value": "D",
+          "label": "It is automatically moved to the code cache"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "G1 treats sufficiently large objects as humongous and allocates them directly in contiguous humongous regions, typically regions of at least half a region in size. Such allocations can increase fragmentation and reclamation pressure.",
+      "hint": "Recall G1's region-based treatment of large objects.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-g1-satb-marking",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "What is the purpose of snapshot-at-the-beginning (SATB) in G1 concurrent marking?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Preserve the logical object graph snapshot at the start of marking despite concurrent mutations"
+        },
+        {
+          "value": "B",
+          "label": "Stop all application threads for the entire marking cycle"
+        },
+        {
+          "value": "C",
+          "label": "Compact every region after each pointer write"
+        },
+        {
+          "value": "D",
+          "label": "Track only objects allocated in the code cache"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "SATB uses barriers to preserve references that were part of the marking-start snapshot, allowing concurrent marking while the application mutates the object graph.",
+      "hint": "Think about objects that become unreachable after marking begins.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-gc-safepoint-latency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A JVM service has long stop-the-world pauses even though the selected collector performs most marking concurrently. Which investigation is especially relevant?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Safepoint time-to-reach and time spent in VM operations"
+        },
+        {
+          "value": "B",
+          "label": "Only the number of Java source files"
+        },
+        {
+          "value": "C",
+          "label": "The HTTP status-code distribution alone"
+        },
+        {
+          "value": "D",
+          "label": "The number of methods declared final"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Pause duration can include time for threads to reach a safepoint and time spent in VM operations beyond concurrent collector work. Safepoint logs and JFR help separate these contributors.",
+      "hint": "A stop-the-world pause includes more than collector marking.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-jfr-production-diagnostics",
+      "questionType": "MULTI_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Which statements about Java Flight Recorder are appropriate for production diagnostics?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It can capture low-overhead runtime events for later analysis"
+        },
+        {
+          "value": "B",
+          "label": "Event configuration and thresholds can be tuned for the diagnostic question"
+        },
+        {
+          "value": "C",
+          "label": "A recording automatically proves the root cause without interpretation"
+        },
+        {
+          "value": "D",
+          "label": "It can help correlate allocation, thread, lock and latency behavior"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "explanation": "JFR records runtime events and can provide evidence about allocation, threads, locks, GC and latency. Its value depends on event selection, configuration and careful interpretation; it does not automatically infer root cause.",
+      "hint": "Select evidence-gathering capabilities, not claims of automatic diagnosis.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-threadlocal-virtual-thread-scale",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A server migrates from a bounded platform-thread pool to one virtual thread per request. Why can retaining large per-request objects in ThreadLocal still be problematic?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "ThreadLocal values can remain associated with many live virtual threads and multiply memory use"
+        },
+        {
+          "value": "B",
+          "label": "Virtual threads share one ThreadLocal map across the entire JVM"
+        },
+        {
+          "value": "C",
+          "label": "ThreadLocal is disabled for virtual threads"
+        },
+        {
+          "value": "D",
+          "label": "The garbage collector cannot collect any object stored in a ThreadLocal"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Virtual threads are cheap enough to create in large numbers, but each live thread can retain its ThreadLocal values. Large request-scoped objects can therefore create substantial aggregate memory retention.",
+      "hint": "Cheap thread creation does not make per-thread retained state free.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    },
+    {
+      "categorySlug": "java-language-fundamentals",
+      "slug": "expert-locksupport-park-permits-interrupts",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A thread uses LockSupport.park() as part of a custom synchronizer. Which implementation rule is essential?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Use a condition loop and account for spurious returns and interruption"
+        },
+        {
+          "value": "B",
+          "label": "Assume park returns only after unpark is called exactly once"
+        },
+        {
+          "value": "C",
+          "label": "Treat park as equivalent to acquiring a ReentrantLock"
+        },
+        {
+          "value": "D",
+          "label": "Clear the interrupt flag unconditionally before every park"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "park may return because of an unpark permit, interruption, or spuriously. Synchronizers must re-check their condition in a loop and preserve or deliberately handle interruption semantics.",
+      "hint": "A park return is not proof that the awaited condition holds.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA expert-level Java assessment content authored for technical and editorial review.",
+        "attribution": null
+      },
+      "changeNote": "Initial expert question-bank batch; draft only and requires technical/editorial review."
+    }
+  ]
+}
