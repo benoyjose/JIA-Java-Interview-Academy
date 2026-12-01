@@ -15,11 +15,20 @@ public class LearnerProgressSnapshotService {
 
     @Transactional(readOnly = true)
     public Snapshot load(CurrentUser user, int requestedLimit, String afterSlug) {
-        int limit = Math.max(1, Math.min(requestedLimit, 100));
         UUID academy = user.academyIds() == null || user.academyIds().isEmpty()
                 ? null : user.academyIds().getFirst();
         if (academy == null) throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "Academy membership is required");
+        return load(user, academy, requestedLimit, afterSlug);
+    }
+
+    @Transactional(readOnly = true)
+    public Snapshot load(CurrentUser user, UUID academy, int requestedLimit, String afterSlug) {
+        if (user == null || academy == null || user.academyIds() == null || !user.academyIds().contains(academy)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Learner is not a member of the requested academy");
+        }
+        int limit = Math.max(1, Math.min(requestedLimit, 100));
         var rows = jdbc.query("""
                 SELECT l.slug,l.title,p.content_revision,p.status,p.progress_percent,
                        p.last_position_json,p.updated_at
