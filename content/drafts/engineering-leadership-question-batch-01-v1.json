@@ -1,0 +1,405 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "operations",
+      "slug": "architecture-decision-record-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the primary purpose of an Architecture Decision Record (ADR)?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Replace implementation tests"
+        },
+        {
+          "value": "b",
+          "label": "Capture a significant decision, context, alternatives and consequences"
+        },
+        {
+          "value": "c",
+          "label": "List every class in the codebase"
+        },
+        {
+          "value": "d",
+          "label": "Guarantee that the decision will never change"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "An ADR preserves the rationale and trade-offs behind a consequential decision so future teams can understand and revisit it deliberately.",
+      "hint": "Record why a decision was made, not just what changed.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "code-review-risk-focus",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which review comment is most useful for a high-risk authentication change?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Rename local variables to be shorter"
+        },
+        {
+          "value": "b",
+          "label": "Ask how token replay, expiry and revocation are tested"
+        },
+        {
+          "value": "c",
+          "label": "Request a different brace style"
+        },
+        {
+          "value": "d",
+          "label": "Suggest adding more comments everywhere"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Reviews should prioritize correctness, security boundaries and failure behavior before stylistic preferences.",
+      "hint": "Focus on the highest-impact failure modes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "technical-debt-prioritization",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "How should a tech lead prioritize technical debt across several services?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Always fix the oldest debt first"
+        },
+        {
+          "value": "b",
+          "label": "Prioritize by user impact, operational risk, change frequency and remediation cost"
+        },
+        {
+          "value": "c",
+          "label": "Only fix debt when a rewrite is approved"
+        },
+        {
+          "value": "d",
+          "label": "Choose the debt with the most lines of code"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "A risk- and value-based approach directs effort toward debt that materially increases incidents, slows delivery or threatens business outcomes.",
+      "hint": "Age and code volume are weak proxies for risk.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "incident-commander-role",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "During a major production incident, what should the incident commander primarily do?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Debug every failing stack trace personally"
+        },
+        {
+          "value": "b",
+          "label": "Coordinate roles, communication, priorities and decision flow"
+        },
+        {
+          "value": "c",
+          "label": "Approve unrelated roadmap changes"
+        },
+        {
+          "value": "d",
+          "label": "Wait until the root cause is proven before communicating"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "The incident commander maintains situational awareness and coordination so responders can investigate and mitigate in parallel.",
+      "hint": "Separate coordination from hands-on investigation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "delivery-estimation-uncertainty",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A cross-team feature has unknown integration dependencies. What is the most reliable planning response?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Commit to a precise date based only on coding effort"
+        },
+        {
+          "value": "b",
+          "label": "Identify dependencies, run a time-boxed spike and communicate a range with explicit assumptions"
+        },
+        {
+          "value": "c",
+          "label": "Add buffer without explaining why"
+        },
+        {
+          "value": "d",
+          "label": "Ask each team to estimate independently and sum optimistic values"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "A spike reduces uncertainty; dependency mapping and range-based estimates expose assumptions and allow replanning before a false commitment hardens.",
+      "hint": "Reduce uncertainty before making a firm commitment.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "postmortem-blameless-actionability",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which post-incident action is most likely to prevent recurrence?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Remind the engineer to be more careful"
+        },
+        {
+          "value": "b",
+          "label": "Add a tested control or detection with an owner and due date, then verify effectiveness"
+        },
+        {
+          "value": "c",
+          "label": "Close the incident once service is restored"
+        },
+        {
+          "value": "d",
+          "label": "Avoid documenting contributing conditions"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Blameless postmortems focus on systemic contributing factors and verifiable actions rather than individual blame or vague reminders.",
+      "hint": "Prefer measurable system changes over admonitions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "cross-team-technical-disagreement",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Two teams disagree on a synchronous REST versus asynchronous event integration. What should the lead do first?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Escalate immediately to the most senior executive"
+        },
+        {
+          "value": "b",
+          "label": "Align on requirements and failure semantics, then compare options against latency, coupling, consistency and operations"
+        },
+        {
+          "value": "c",
+          "label": "Choose the approach used by the larger team"
+        },
+        {
+          "value": "d",
+          "label": "Build both approaches in production"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "A decision grounded in shared requirements and explicit trade-offs reduces opinion-driven debate and clarifies consequences.",
+      "hint": "Establish decision criteria before comparing solutions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "staff-engineer-leverage",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Which behavior best demonstrates Staff-level engineering leverage?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Personally implementing the largest number of tickets"
+        },
+        {
+          "value": "b",
+          "label": "Improving technical direction and enabling multiple teams through reusable patterns, mentoring and alignment"
+        },
+        {
+          "value": "c",
+          "label": "Owning every production deployment"
+        },
+        {
+          "value": "d",
+          "label": "Avoiding disagreement to preserve team harmony"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Staff-level impact is multiplied through technical strategy, influence, systems and enabling others rather than individual output alone.",
+      "hint": "Think beyond one team's direct task throughput.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "error-budget-release-governance",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A service has exhausted its reliability error budget. What is the most appropriate engineering response?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Continue feature releases unchanged"
+        },
+        {
+          "value": "b",
+          "label": "Prioritize reliability work and constrain risky changes according to the agreed SLO policy"
+        },
+        {
+          "value": "c",
+          "label": "Disable monitoring to reduce alert volume"
+        },
+        {
+          "value": "d",
+          "label": "Increase the SLO target retroactively"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "Error-budget policy turns reliability objectives into release decisions; when the budget is exhausted, teams shift capacity toward restoring reliability.",
+      "hint": "Use the pre-agreed SLO policy to guide release risk.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    },
+    {
+      "categorySlug": "operations",
+      "slug": "migration-strategy-reversible-steps",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A lead must migrate a high-volume service from a legacy database with minimal downtime. Which plan is strongest?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Perform a single cutover with no rollback path"
+        },
+        {
+          "value": "b",
+          "label": "Use staged compatibility, backfill, dual-read or controlled dual-write where safe, reconciliation, canary cutover and a rollback plan"
+        },
+        {
+          "value": "c",
+          "label": "Stop writes for a week and copy the database"
+        },
+        {
+          "value": "d",
+          "label": "Let each client migrate independently without versioning"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "b"
+        ]
+      },
+      "explanation": "A staged migration reduces blast radius and allows verification before traffic shifts; dual-write requires careful ordering, idempotency and reconciliation controls.",
+      "hint": "Prefer incremental, observable and reversible migration steps.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original engineering leadership question authored for the JIA backend engineering curriculum; requires technical and editorial review before import or publication.",
+        "attribution": null
+      },
+      "changeNote": "Added as a draft-only curriculum expansion. Validate technical accuracy and approve the exact revision before publication."
+    }
+  ]
+}
