@@ -42,6 +42,18 @@ class LessonContentValidatorTest {
     }
 
     @Test
+    void acceptsOnlyAbsoluteHttpsResourceLinks() {
+        assertDoesNotThrow(() -> validator.validate(
+            "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"resourceLink\",\"url\":\"https://docs.example.com/guide\",\"title\":\"Guide\"}]}"));
+        assertThrows(ResponseStatusException.class, () -> validator.validate(
+            "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"resourceLink\",\"url\":\"http://docs.example.com/guide\"}]}"));
+        assertThrows(ResponseStatusException.class, () -> validator.validate(
+            "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"resourceLink\",\"url\":\"javascript:alert(1)\"}]}"));
+        assertThrows(ResponseStatusException.class, () -> validator.validate(
+            "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"resourceLink\",\"url\":\"https://user:pass@docs.example.com/guide\"}]}"));
+    }
+
+    @Test
     void rejectsMissingRequiredBlockFields() {
         assertThrows(ResponseStatusException.class, () -> validator.validate(
             "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"code\",\"language\":\"java\"}]}"));

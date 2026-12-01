@@ -3,6 +3,8 @@ package com.jia.academy.content.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.net.URI;
+import java.net.URISyntaxException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -64,6 +66,7 @@ public class LessonContentValidator {
                 requireText(block, "source", index);
                 requireText(block, "language", index);
             }
+            case "resourceLink" -> validateResourceLink(block, index);
             case "interviewAnswer" -> {
                 JsonNode body = block.path("body");
                 if (!body.isArray() || body.isEmpty()) {
@@ -78,6 +81,21 @@ public class LessonContentValidator {
             default -> {
                 // Forward-compatible: clients safely skip unknown block types.
             }
+        }
+    }
+
+    private void validateResourceLink(JsonNode block, int index) {
+        requireText(block, "url", index);
+        try {
+            URI uri = new URI(block.path("url").asText());
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
+                badRequest("Resource link block " + index + " must use an absolute HTTPS URL without embedded credentials");
+            }
+        } catch (URISyntaxException ex) {
+            badRequest("Resource link block " + index + " must contain a valid HTTPS URL");
+        }
+        if (block.has("title") && (!block.path("title").isTextual() || block.path("title").asText().isBlank())) {
+            badRequest("Resource link block " + index + " title must be non-empty when supplied");
         }
     }
 
