@@ -1,0 +1,765 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-partition-order",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Where does Kafka provide record ordering?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Within a partition"
+        },
+        {
+          "value": "B",
+          "label": "Across every partition in a topic"
+        },
+        {
+          "value": "C",
+          "label": "Across every topic in a cluster"
+        },
+        {
+          "value": "D",
+          "label": "Across all consumer groups globally"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Kafka ordering is scoped to a partition; there is no general total order across partitions.",
+      "hint": "Identify the unit of ordered log.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-consumer-group",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What happens when multiple consumers share the same Kafka consumer group?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Partitions are assigned among group members for parallel consumption"
+        },
+        {
+          "value": "B",
+          "label": "Every consumer receives every record independently"
+        },
+        {
+          "value": "C",
+          "label": "Each consumer gets a separate copy of the topic"
+        },
+        {
+          "value": "D",
+          "label": "The broker merges all partitions into one ordered queue"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A consumer group load-balances partition assignments among its members; separate groups independently consume the stream.",
+      "hint": "Same group means work sharing, different groups mean independent subscriptions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-offset-commit",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A consumer commits its Kafka offset before applying the database side effect. What failure mode can result?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A crash after the commit but before the side effect can lose the processing effect"
+        },
+        {
+          "value": "B",
+          "label": "The database write is automatically rolled back"
+        },
+        {
+          "value": "C",
+          "label": "The record is guaranteed to be processed twice"
+        },
+        {
+          "value": "D",
+          "label": "Kafka commits the database transaction too"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Committing before processing advances the restart position even if the business effect never occurs, creating at-most-once loss risk.",
+      "hint": "Consider a crash immediately after offset commit.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-rabbit-direct-exchange",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "How does a RabbitMQ direct exchange route messages?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "By exact routing-key match against queue bindings"
+        },
+        {
+          "value": "B",
+          "label": "By broadcasting to every queue regardless of binding"
+        },
+        {
+          "value": "C",
+          "label": "By matching arbitrary header values only"
+        },
+        {
+          "value": "D",
+          "label": "By selecting the queue with the most consumers"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A direct exchange routes to queues whose binding key exactly matches the message routing key.",
+      "hint": "Direct means exact key matching.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-rabbit-manual-ack",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "With RabbitMQ manual acknowledgements, what happens if a consumer connection closes before acknowledging a delivered message?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The unacknowledged message can be requeued and redelivered"
+        },
+        {
+          "value": "B",
+          "label": "The broker permanently deletes the message"
+        },
+        {
+          "value": "C",
+          "label": "The message is automatically committed to a Kafka offset"
+        },
+        {
+          "value": "D",
+          "label": "The message is converted into a dead-letter message in every configuration"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Unacknowledged deliveries can be requeued on consumer/channel/connection failure, so processing should be idempotent.",
+      "hint": "No acknowledgement means the broker cannot assume processing completed.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-rabbit-prefetch",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does RabbitMQ prefetch primarily limit?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The number of unacknowledged messages delivered to a consumer/channel"
+        },
+        {
+          "value": "B",
+          "label": "The number of exchanges in a virtual host"
+        },
+        {
+          "value": "C",
+          "label": "The retention period of every queue"
+        },
+        {
+          "value": "D",
+          "label": "The size of the routing key"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Prefetch bounds outstanding unacknowledged deliveries and can provide backpressure; tune it to workload and consumer capacity.",
+      "hint": "Think in-flight deliveries rather than total queue depth.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-partition-parallelism",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Within one Kafka consumer group, what generally limits concurrent partition consumption?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The number of partitions assigned to the group"
+        },
+        {
+          "value": "B",
+          "label": "The number of topics in the cluster"
+        },
+        {
+          "value": "C",
+          "label": "The number of producer instances"
+        },
+        {
+          "value": "D",
+          "label": "The broker's HTTP port"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A partition is assigned to at most one group member at a time, so additional consumers beyond partition count may be idle for that topic.",
+      "hint": "Partitions define the group parallelism ceiling.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-idempotent-producer",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What does Kafka producer idempotence primarily protect against?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Duplicate log entries caused by producer retries within Kafka's idempotent producer protocol"
+        },
+        {
+          "value": "B",
+          "label": "Duplicate database updates made by arbitrary consumer code"
+        },
+        {
+          "value": "C",
+          "label": "Duplicate HTTP requests across unrelated services"
+        },
+        {
+          "value": "D",
+          "label": "All duplicate business events across every external system"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Producer idempotence deduplicates retry sends within the producer/broker protocol; it does not make external side effects exactly-once.",
+      "hint": "Scope the guarantee to records written by that producer.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-eos-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "When can Kafka's transactional consume-transform-produce flow provide exactly-once processing semantics?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "When output records and consumed offsets are committed atomically within Kafka and consumers use appropriate isolation"
+        },
+        {
+          "value": "B",
+          "label": "Whenever a consumer writes to any external database"
+        },
+        {
+          "value": "C",
+          "label": "When auto-commit is enabled and the database is eventually consistent"
+        },
+        {
+          "value": "D",
+          "label": "For every arbitrary HTTP side effect triggered by a consumer"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Kafka transactions can atomically write output topic records and offsets; external systems require their own coordination or idempotency.",
+      "hint": "Exactly-once is scoped to the transactional boundary.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-rabbit-publisher-confirm",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What does a RabbitMQ publisher confirm tell the producer?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The broker has handled the publish according to the confirm semantics, not that a consumer completed business processing"
+        },
+        {
+          "value": "B",
+          "label": "A consumer has committed its database transaction"
+        },
+        {
+          "value": "C",
+          "label": "Every bound queue has completed all downstream work"
+        },
+        {
+          "value": "D",
+          "label": "The message has been read by every consumer"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Publisher confirms cover broker-side acceptance/handling; consumer acknowledgements are a separate delivery-processing signal.",
+      "hint": "Distinguish publisher-to-broker confirmation from consumer acknowledgement.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-poison-message-loop",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why can immediate requeue of a repeatedly failing RabbitMQ message be harmful?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It can create a hot redelivery loop that consumes resources and starves healthy work"
+        },
+        {
+          "value": "B",
+          "label": "It guarantees exactly-once delivery"
+        },
+        {
+          "value": "C",
+          "label": "It automatically repairs the payload"
+        },
+        {
+          "value": "D",
+          "label": "It increases queue durability"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Repeated immediate redelivery can consume broker and consumer capacity without making progress; use bounded retries and dead-lettering.",
+      "hint": "A poison message should not circulate indefinitely at full speed.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-schema-backward-compat",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which change is generally safer for an event schema consumed by older and newer services?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Add an optional field with a defined default/absence behavior"
+        },
+        {
+          "value": "B",
+          "label": "Rename an existing field and change its meaning"
+        },
+        {
+          "value": "C",
+          "label": "Change a numeric field into an unrelated nested object without migration"
+        },
+        {
+          "value": "D",
+          "label": "Remove a required field while old consumers still depend on it"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Additive optional fields are commonly compatible when consumers tolerate their absence; verify the chosen schema format and compatibility mode.",
+      "hint": "Prefer additive evolution with explicit defaults.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-dlq-operations",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What should a production DLQ process include?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Ownership, alerting, failure metadata, controlled replay and a remediation procedure"
+        },
+        {
+          "value": "B",
+          "label": "An automatic infinite replay loop"
+        },
+        {
+          "value": "C",
+          "label": "Permanent storage of unredacted secrets"
+        },
+        {
+          "value": "D",
+          "label": "A policy that ignores every DLQ message"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A DLQ is an operational workflow requiring diagnosis, ownership, safe replay and retention/redaction policies.",
+      "hint": "Dead-lettering isolates a failure; it does not resolve it.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-key-hotspot",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A Kafka topic uses customerId as its partition key, but one customer generates most traffic. What risk should be assessed?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A hot partition can become a throughput bottleneck for that customer key"
+        },
+        {
+          "value": "B",
+          "label": "Kafka will automatically split one key's ordered stream across partitions"
+        },
+        {
+          "value": "C",
+          "label": "The topic loses all offsets"
+        },
+        {
+          "value": "D",
+          "label": "Every consumer group stops receiving data"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A stable key preserves per-key order but can concentrate traffic on one partition, limiting throughput for a hot key.",
+      "hint": "Ordering and load distribution can conflict.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-offsets-transaction",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In Kafka's transactional consume-produce pattern, why are consumed offsets included in the producer transaction?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "So output records and the next consumer position become visible atomically on commit"
+        },
+        {
+          "value": "B",
+          "label": "So the consumer can write directly to a relational database without a transaction"
+        },
+        {
+          "value": "C",
+          "label": "So offsets are reset to zero after every message"
+        },
+        {
+          "value": "D",
+          "label": "So all partitions become globally ordered"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Committing output and offsets together prevents a restart from observing only one side of the consume-transform-produce operation.",
+      "hint": "The transaction coordinates Kafka output with Kafka progress.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-rebalance-duplicate",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Why can a consumer rebalance interact with at-least-once processing to cause duplicate business effects?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A partition may be reassigned after a side effect succeeds but before its offset is committed"
+        },
+        {
+          "value": "B",
+          "label": "A rebalance deletes the topic retention policy"
+        },
+        {
+          "value": "C",
+          "label": "A rebalance guarantees that the previous consumer never processed records"
+        },
+        {
+          "value": "D",
+          "label": "Kafka rewrites all record keys during assignment"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "If processing completes but offset commit does not, the new owner can replay the record; idempotent effects are still required.",
+      "hint": "Consider the crash/reassignment window around offset commit.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-rabbit-prefetch-throughput",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A RabbitMQ consumer handles slow, variable-duration tasks. Why might a very high prefetch value reduce fairness?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "One consumer can accumulate many unacknowledged deliveries while others remain underutilized"
+        },
+        {
+          "value": "B",
+          "label": "High prefetch forces strict global ordering"
+        },
+        {
+          "value": "C",
+          "label": "High prefetch disables acknowledgements"
+        },
+        {
+          "value": "D",
+          "label": "The broker changes direct exchanges into fanout exchanges"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Large prefetch can reserve many deliveries for one consumer, reducing fair distribution and increasing memory/in-flight work.",
+      "hint": "Prefetch influences how work is distributed, not just raw throughput.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-outbox-publish-confirm-window",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "An outbox relay receives a broker publisher confirm and crashes before marking the row as published. What should the system expect after restart?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The event may be published again, so consumers need stable event IDs and idempotency"
+        },
+        {
+          "value": "B",
+          "label": "The broker automatically updates the outbox database row"
+        },
+        {
+          "value": "C",
+          "label": "The event is guaranteed to be lost"
+        },
+        {
+          "value": "D",
+          "label": "The database transaction is rolled back by the broker"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The relay cannot atomically commit its database marker with an independent broker confirmation; replay can duplicate delivery.",
+      "hint": "The crash window exists after broker acceptance but before local checkpoint.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-retention-replay-capacity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A consumer must recover from a backlog after an outage. Which capacity check is most important?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Whether sustained processing throughput exceeds new arrival rate enough to drain the backlog within the recovery objective"
+        },
+        {
+          "value": "B",
+          "label": "Whether the topic name is shorter than 20 characters"
+        },
+        {
+          "value": "C",
+          "label": "Whether producer and consumer use the same host name"
+        },
+        {
+          "value": "D",
+          "label": "Whether the consumer has more threads than brokers"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Recovery time depends on backlog size and net drain rate; throughput must exceed ongoing arrivals to catch up.",
+      "hint": "Calculate net backlog reduction, not just nominal processing rate.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    }
+  ]
+}
