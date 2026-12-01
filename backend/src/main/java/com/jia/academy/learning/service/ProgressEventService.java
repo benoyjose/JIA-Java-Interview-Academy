@@ -24,6 +24,12 @@ public class ProgressEventService {
 
     @Transactional
     public BatchReceipt appendBatch(CurrentUser user, java.util.List<EventRequest> requests) {
+        return appendBatch(user, requireAcademyId(user.academyIds()), requests);
+    }
+
+    @Transactional
+    public BatchReceipt appendBatch(CurrentUser user, UUID academyId, java.util.List<EventRequest> requests) {
+        requireAcademyMembership(user.academyIds(), academyId);
         validateBatchSize(requests);
         if (requests.stream().anyMatch(java.util.Objects::isNull)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Batch cannot contain null events");
@@ -33,7 +39,7 @@ public class ProgressEventService {
         int accepted = 0;
         int duplicates = 0;
         for (EventRequest request : requests) {
-            EventReceipt receipt = append(user, request);
+            EventReceipt receipt = append(user, academyId, request);
             receipts.add(receipt);
             if ("ACCEPTED".equals(receipt.status())) accepted++;
             else duplicates++;
@@ -43,6 +49,12 @@ public class ProgressEventService {
 
     @Transactional
     public EventReceipt append(CurrentUser user, EventRequest request) {
+        return append(user, requireAcademyId(user.academyIds()), request);
+    }
+
+    @Transactional
+    public EventReceipt append(CurrentUser user, UUID academyId, EventRequest request) {
+        requireAcademyMembership(user.academyIds(), academyId);
         if (request.eventId() == null || request.occurredAt() == null || request.eventType() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "eventId, eventType and occurredAt are required");
         }
@@ -58,7 +70,6 @@ public class ProgressEventService {
                 "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED", "CONFIDENCE_RECORDED").contains(type)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported progress event type");
         }
-        UUID academyId = requireAcademyId(user.academyIds());
         UUID lessonId = null;
         int publishedRevision = 0;
         if ("CONFIDENCE_RECORDED".equals(type)) {
@@ -262,6 +273,14 @@ public class ProgressEventService {
         }
     }
 
+    static UUID requireAcademyMembership(java.util.List<UUID> academyIds, UUID academyId) {
+        if (academyId == null || academyIds == null || !academyIds.contains(academyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Learner is not a member of the requested academy");
+        }
+        return academyId;
+    }
+
     static UUID requireAcademyId(java.util.List<UUID> academyIds) {
         if (academyIds == null || academyIds.isEmpty() || academyIds.getFirst() == null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No academy membership is available for progress events");
@@ -296,8 +315,13 @@ public class ProgressEventService {
 
     @Transactional(readOnly = true)
     public ProgressHistory history(CurrentUser user, int requestedSize, String cursor, String eventType) {
+        return history(user, requireAcademyId(user.academyIds()), requestedSize, cursor, eventType);
+    }
+
+    @Transactional(readOnly = true)
+    public ProgressHistory history(CurrentUser user, UUID academyId, int requestedSize, String cursor, String eventType) {
+        requireAcademyMembership(user.academyIds(), academyId);
         int size = Math.max(1, Math.min(requestedSize, 100));
-        UUID academyId = requireAcademyId(user.academyIds());
         Cursor after = decodeCursor(cursor);
         String normalizedType = eventType == null || eventType.isBlank() ? null : eventType.trim().toUpperCase(java.util.Locale.ROOT);
         if (normalizedType != null && !java.util.Set.of("LESSON_STARTED", "LESSON_COMPLETED", "QUESTION_ANSWERED", "QUIZ_SUBMITTED", "BOOKMARK_CHANGED", "REVIEW_COMPLETED", "CONFIDENCE_RECORDED").contains(normalizedType))

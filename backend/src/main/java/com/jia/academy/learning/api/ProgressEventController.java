@@ -6,6 +6,7 @@ import com.jia.academy.learning.service.ProgressEventService.BatchReceipt;
 import com.jia.academy.learning.service.ProgressEventService.EventRequest;
 import com.jia.academy.learning.service.ProgressEventService.ProgressHistory;
 import com.jia.academy.security.CurrentUser;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,20 +22,24 @@ public class ProgressEventController {
 
     @PostMapping("/batch")
     public BatchReceipt appendBatch(@AuthenticationPrincipal CurrentUser user,
+                                    HttpServletRequest servletRequest,
                                     @RequestBody BatchEventRequest request) {
-        return events.appendBatch(user, request == null ? null : request.events());
+        return events.appendBatch(user, LearnerAcademyContext.resolve(user, servletRequest),
+                request == null ? null : request.events());
     }
 
     public record BatchEventRequest(List<EventRequest> events) {}
 
     @PostMapping
     public EventReceipt append(@AuthenticationPrincipal CurrentUser user,
+                               HttpServletRequest servletRequest,
                                @Valid @RequestBody EventRequest request) {
-        return events.append(user, request);
+        return events.append(user, LearnerAcademyContext.resolve(user, servletRequest), request);
     }
     @GetMapping("/history")
-    public ProgressHistory history(@AuthenticationPrincipal CurrentUser user, @RequestParam(defaultValue="30") int size,
-            @RequestParam(required=false) String cursor, @RequestParam(required=false) String eventType) {
-        return events.history(user,size,cursor,eventType);
+    public ProgressHistory history(@AuthenticationPrincipal CurrentUser user, HttpServletRequest servletRequest,
+            @RequestParam(defaultValue="30") int size, @RequestParam(required=false) String cursor,
+            @RequestParam(required=false) String eventType) {
+        return events.history(user, LearnerAcademyContext.resolve(user, servletRequest), size, cursor, eventType);
     }
 }
