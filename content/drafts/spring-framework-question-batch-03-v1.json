@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cacheable-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does @Cacheable normally do when a matching cache entry is present?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Return the cached value without invoking the method body"
+        },
+        {
+          "value": "B",
+          "label": "Always invoke the method and overwrite the entry"
+        },
+        {
+          "value": "C",
+          "label": "Evict every entry in the cache"
+        },
+        {
+          "value": "D",
+          "label": "Start a new database transaction"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A cache hit allows the cached result to be returned without executing the target method, subject to the configured cache and key.",
+      "hint": "Think about the difference between a cache hit and a cache miss.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cacheevict-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which Spring caching annotation is intended to remove an entry or entries from a cache?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "@CacheEvict"
+        },
+        {
+          "value": "B",
+          "label": "@CachePut"
+        },
+        {
+          "value": "C",
+          "label": "@Cacheable"
+        },
+        {
+          "value": "D",
+          "label": "@CacheConfig"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@CacheEvict triggers cache removal, either for a key or for all entries in the selected cache.",
+      "hint": "Choose the annotation whose name describes invalidation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-mockmvc-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What does MockMvc let a test exercise without starting a real HTTP server?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Spring MVC request handling through mock Servlet API objects"
+        },
+        {
+          "value": "B",
+          "label": "A production database cluster"
+        },
+        {
+          "value": "C",
+          "label": "The operating system's network stack"
+        },
+        {
+          "value": "D",
+          "label": "A real browser rendering engine"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "MockMvc invokes Spring MVC request handling, including DispatcherServlet processing, using mock request and response objects.",
+      "hint": "It tests the MVC server-side pipeline without a listening server.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-test-configuration-profile",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Why might a test activate a dedicated Spring profile?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "To load test-specific beans and configuration"
+        },
+        {
+          "value": "B",
+          "label": "To force all tests to run in parallel"
+        },
+        {
+          "value": "C",
+          "label": "To disable dependency injection"
+        },
+        {
+          "value": "D",
+          "label": "To publish test data to production"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Profiles allow configuration and beans to be selected for a test context, such as test doubles or isolated endpoints.",
+      "hint": "Consider how environment-specific bean registration works.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cacheput-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the main behavior of @CachePut compared with @Cacheable?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It invokes the method and stores or updates the result in the cache"
+        },
+        {
+          "value": "B",
+          "label": "It skips the method whenever the cache contains a value"
+        },
+        {
+          "value": "C",
+          "label": "It deletes the cache before method invocation"
+        },
+        {
+          "value": "D",
+          "label": "It creates a distributed lock"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@CachePut does not skip method execution; it runs the method and updates the cache with the result.",
+      "hint": "The key distinction is whether the target method executes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cacheable-unless",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "When is the SpEL unless condition for @Cacheable evaluated?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "After method execution, allowing the result to veto caching"
+        },
+        {
+          "value": "B",
+          "label": "Before method execution, before arguments are available"
+        },
+        {
+          "value": "C",
+          "label": "Only when the cache provider restarts"
+        },
+        {
+          "value": "D",
+          "label": "After the next application deployment"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Unlike condition, unless is evaluated after the method call and can inspect the result to prevent storing it.",
+      "hint": "Remember which expression can inspect #result.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-multi-parameter-key",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "With Spring's default cache key generation, what is generally used when a method has multiple parameters?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A compound SimpleKey containing the parameters"
+        },
+        {
+          "value": "B",
+          "label": "Only the first parameter's hash code"
+        },
+        {
+          "value": "C",
+          "label": "The method's return value"
+        },
+        {
+          "value": "D",
+          "label": "The current timestamp"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The default key generator uses a compound SimpleKey for multiple arguments, relying on suitable equality and hash-code behavior.",
+      "hint": "The key must represent the full invocation input.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-provider-abstraction",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does Spring's cache abstraction require in addition to cache annotations?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A configured CacheManager or other cache resolution strategy backed by a cache implementation"
+        },
+        {
+          "value": "B",
+          "label": "A servlet filter for every cached method"
+        },
+        {
+          "value": "C",
+          "label": "A JPA entity for every cache key"
+        },
+        {
+          "value": "D",
+          "label": "A separate JVM per cache"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The abstraction defines cache operations but needs a backing cache implementation and configuration.",
+      "hint": "Annotations describe behavior; they are not themselves a storage engine.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-mockmvc-dispatcherservlet",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which component does MockMvc exercise as part of Spring MVC request processing?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "DispatcherServlet"
+        },
+        {
+          "value": "B",
+          "label": "KafkaConsumer"
+        },
+        {
+          "value": "C",
+          "label": "EntityManagerFactory"
+        },
+        {
+          "value": "D",
+          "label": "Bean Validation provider only"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "MockMvc drives DispatcherServlet and the MVC infrastructure with mock servlet requests and responses.",
+      "hint": "Think of the central Spring MVC front controller.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-self-invocation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A method calls another @Cacheable method on the same bean using this.lookup(). With default proxy-based caching, what is the likely result?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The internal call bypasses the cache proxy advice"
+        },
+        {
+          "value": "B",
+          "label": "Spring always routes the call through a remote proxy"
+        },
+        {
+          "value": "C",
+          "label": "The application creates a new CacheManager"
+        },
+        {
+          "value": "D",
+          "label": "The cache is cleared automatically"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "In proxy mode, self-invocation does not cross the proxy, so caching advice on the called method is normally bypassed.",
+      "hint": "Trace whether the invocation crosses the Spring proxy.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cacheput-cacheable-combination",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why is combining @CachePut and @Cacheable on the same method generally discouraged?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "One forces execution while the other may skip execution, creating conflicting semantics"
+        },
+        {
+          "value": "B",
+          "label": "Both annotations disable cache storage"
+        },
+        {
+          "value": "C",
+          "label": "They always create a deadlock"
+        },
+        {
+          "value": "D",
+          "label": "They can only be used on constructors"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@Cacheable can short-circuit method execution on a hit, whereas @CachePut requires execution to update the cache; combining them can be contradictory.",
+      "hint": "Compare the control-flow behavior of each annotation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-evict-before-invocation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What does @CacheEvict(beforeInvocation = true) change?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Eviction occurs before the target method, even if it later fails"
+        },
+        {
+          "value": "B",
+          "label": "Eviction occurs only after a successful transaction commit"
+        },
+        {
+          "value": "C",
+          "label": "The target method is skipped on a cache hit"
+        },
+        {
+          "value": "D",
+          "label": "All caches in the JVM are cleared"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "With beforeInvocation true, eviction is performed before method execution and is not conditional on successful completion.",
+      "hint": "Contrast default after-invocation eviction with the explicit before mode.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-cluster-consistency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "An application is deployed on several instances using independent in-memory caches. A write on instance A must invalidate cached data on B. What is required?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "A shared/distributed cache or an explicit invalidation propagation mechanism"
+        },
+        {
+          "value": "B",
+          "label": "A larger heap on instance A"
+        },
+        {
+          "value": "C",
+          "label": "A longer local TTL on every instance"
+        },
+        {
+          "value": "D",
+          "label": "A synchronized Java method in instance A"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Independent process-local caches do not automatically coordinate invalidation; choose a shared cache or publish invalidation events with an explicit consistency policy.",
+      "hint": "Local cache state does not cross process boundaries by itself.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-mockmvc-vs-unit-test",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why can directly invoking a controller method in a plain unit test miss important defects?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It does not exercise request mapping, data binding, message conversion or MVC validation infrastructure"
+        },
+        {
+          "value": "B",
+          "label": "It always connects to the production database"
+        },
+        {
+          "value": "C",
+          "label": "It executes the full servlet container twice"
+        },
+        {
+          "value": "D",
+          "label": "It cannot test Java method return values"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Direct invocation tests Java logic but bypasses much of the MVC request pipeline that MockMvc exercises.",
+      "hint": "Distinguish a method call from an HTTP-style MVC request.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transactional-test-rollback",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A Spring integration test is annotated @Transactional and uses the test-managed transaction. What is a common default outcome after the test completes?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The test transaction is rolled back unless configured otherwise"
+        },
+        {
+          "value": "B",
+          "label": "Every change is immediately committed to production"
+        },
+        {
+          "value": "C",
+          "label": "The transaction is automatically replicated to all databases"
+        },
+        {
+          "value": "D",
+          "label": "The test context is permanently disabled"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Spring Test commonly rolls back test-managed transactions after each test unless commit behavior is explicitly requested or configured.",
+      "hint": "Remember the default isolation of transactional tests.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-sync-provider-locking",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A high-traffic cache miss causes many concurrent requests for the same key to execute an expensive loader. Which statement about @Cacheable(sync = true) is most accurate?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It requests synchronized loading for that cache operation, but actual behavior and limitations depend on the cache provider"
+        },
+        {
+          "value": "B",
+          "label": "It guarantees a distributed lock across every provider and process"
+        },
+        {
+          "value": "C",
+          "label": "It makes the method transactional across databases"
+        },
+        {
+          "value": "D",
+          "label": "It prevents all cache eviction races"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The sync flag can ask the underlying cache provider to synchronize value loading, but support and semantics are provider-dependent.",
+      "hint": "Do not generalize provider-specific locking into a universal guarantee.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-tenant-key-isolation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A cached lookup returns tenant-specific records. What is the most important cache-key design requirement?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Include tenant identity and all inputs that affect authorization or result identity"
+        },
+        {
+          "value": "B",
+          "label": "Use only the Java method name"
+        },
+        {
+          "value": "C",
+          "label": "Use a random key on every invocation"
+        },
+        {
+          "value": "D",
+          "label": "Use the database connection-pool name"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "A cache key must partition results by all security- and result-relevant inputs; omitting tenant scope can leak data across tenants.",
+      "hint": "Cache-key correctness is also an authorization boundary.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-retry-transaction-advisor-order",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In the documented Spring Framework retry/transaction advice arrangement where retry is outer and transaction inner, what happens for each retry attempt?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Each attempt runs within a fresh transaction boundary"
+        },
+        {
+          "value": "B",
+          "label": "All attempts share one transaction that cannot roll back"
+        },
+        {
+          "value": "C",
+          "label": "The retry happens only after the transaction commits successfully"
+        },
+        {
+          "value": "D",
+          "label": "Transactions are disabled during retry"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "With retry advice outside transaction advice, a failed attempt rolls back its transaction before the retry interceptor initiates another attempt.",
+      "hint": "Reason about interceptor nesting and rollback timing.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cache-evict-transaction-race",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A cache eviction runs after a database update method returns, but a concurrent reader can repopulate the cache from stale database state before the update commits. What is the core issue?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The cache and database update are not coordinated atomically, creating an invalidation race"
+        },
+        {
+          "value": "B",
+          "label": "The cache key is automatically encrypted"
+        },
+        {
+          "value": "C",
+          "label": "The database transaction is converted to read-only"
+        },
+        {
+          "value": "D",
+          "label": "Spring guarantees cache coherence across all processes"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Cache invalidation and database commit are separate operations unless explicitly coordinated; ordering, transactional events, versioning or cache-aside strategies may be needed.",
+      "hint": "Consider the ordering window between read, commit and eviction.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-mockmvc-security-chain",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A MockMvc test expects an authenticated endpoint to reject anonymous requests. What must be included for the test to exercise the configured Spring Security filter chain?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Security filters must be integrated into the MockMvc setup or supplied by the relevant test configuration"
+        },
+        {
+          "value": "B",
+          "label": "The test must start a real production load balancer"
+        },
+        {
+          "value": "C",
+          "label": "The endpoint must disable all filters"
+        },
+        {
+          "value": "D",
+          "label": "The test must use a browser automation driver"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "To test security behavior through MockMvc, ensure the Spring Security filter chain is applied in the test setup.",
+      "hint": "An MVC test without security filters does not prove endpoint authorization.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    }
+  ]
+}
