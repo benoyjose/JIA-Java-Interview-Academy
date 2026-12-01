@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "system-design",
+      "slug": "capacity-estimate-arrival-rate",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service receives 12,000 requests per minute at peak. What is its approximate peak average arrival rate?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "200 requests per second"
+        },
+        {
+          "value": "b",
+          "label": "20 requests per second"
+        },
+        {
+          "value": "c",
+          "label": "720 requests per second"
+        },
+        {
+          "value": "d",
+          "label": "12,000 requests per second"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "12,000 requests per minute divided by 60 seconds per minute equals 200 requests per second; sizing still needs burst and concurrency analysis.",
+      "hint": "Convert the unit before estimating capacity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "little-law-concurrency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service sustains 500 requests per second with an average end-to-end latency of 0.2 seconds. By Little's Law, what is the average in-flight request count?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "100"
+        },
+        {
+          "value": "b",
+          "label": "2,500"
+        },
+        {
+          "value": "c",
+          "label": "500"
+        },
+        {
+          "value": "d",
+          "label": "10"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "L = λW, so 500 requests/second × 0.2 seconds = 100 concurrent requests on average.",
+      "hint": "Use throughput multiplied by time in system.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "p99-latency-tail",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A system has a 40 ms p50 latency and a 2.5 s p99 latency. What does this most strongly indicate?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A small fraction of requests experience severe tail latency"
+        },
+        {
+          "value": "b",
+          "label": "Every request takes about 2.5 seconds"
+        },
+        {
+          "value": "c",
+          "label": "The average latency is exactly 40 ms"
+        },
+        {
+          "value": "d",
+          "label": "The system has no queueing"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The p99 describes the latency threshold below which 99% of observations fall; a large gap from p50 signals a tail-latency problem worth decomposing.",
+      "hint": "Percentiles describe distributions, not a single typical value.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "cache-aside-staleness",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A cache-aside application updates the database but crashes before invalidating the cache. Which risk is most direct?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Stale cached data may continue to be served until expiry or invalidation"
+        },
+        {
+          "value": "b",
+          "label": "The database transaction is automatically rolled back"
+        },
+        {
+          "value": "c",
+          "label": "All cache keys become globally unique"
+        },
+        {
+          "value": "d",
+          "label": "The cache becomes strongly consistent"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A failed invalidation can leave stale entries; TTL, write ordering, versioning or reliable invalidation mechanisms may reduce the window.",
+      "hint": "Consider the gap between durable write and cache invalidation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "read-replica-consistency",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A user updates a profile and immediately reads it from an asynchronously replicated read replica. What behavior must the API consider?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The replica may return stale data"
+        },
+        {
+          "value": "b",
+          "label": "The replica always returns the latest commit"
+        },
+        {
+          "value": "c",
+          "label": "The write is automatically rolled back"
+        },
+        {
+          "value": "d",
+          "label": "Replication removes the need for consistency design"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Asynchronous replication introduces lag. Read-your-writes can be supported through primary reads, session routing or version/LSN-aware strategies.",
+      "hint": "Replication lag is a consistency property.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "shard-key-hotspot",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A multi-tenant database is sharded only by tenant_id, but one tenant generates 60% of traffic. What is the likely issue?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A hot shard and uneven resource utilization"
+        },
+        {
+          "value": "b",
+          "label": "Perfectly uniform load distribution"
+        },
+        {
+          "value": "c",
+          "label": "Automatic cross-shard transaction elimination"
+        },
+        {
+          "value": "d",
+          "label": "Guaranteed linear scaling"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A highly skewed key concentrates requests and data on one shard; subpartitioning or workload isolation may be needed.",
+      "hint": "Distribution depends on key cardinality and skew.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "idempotency-key-payment",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A payment API may be retried after a client timeout when the original response is lost. Which design best prevents duplicate charges?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Persist and enforce an idempotency key scoped to the operation"
+        },
+        {
+          "value": "b",
+          "label": "Increase the client timeout indefinitely"
+        },
+        {
+          "value": "c",
+          "label": "Use HTTP GET for the payment"
+        },
+        {
+          "value": "d",
+          "label": "Retry with a new random request ID each time"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The server stores the outcome for a client-supplied idempotency key and returns the same logical result for retries within a defined scope and retention period.",
+      "hint": "The server must deduplicate the logical operation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "api-pagination-keyset",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A large, frequently changing table is paginated by created_at and id. Why can keyset pagination outperform deep OFFSET pagination?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "It can seek from the last seen key instead of scanning and discarding many preceding rows"
+        },
+        {
+          "value": "b",
+          "label": "It guarantees a snapshot across all pages"
+        },
+        {
+          "value": "c",
+          "label": "It avoids every index requirement"
+        },
+        {
+          "value": "d",
+          "label": "It returns rows in random order"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A suitable composite index lets the database continue from a cursor boundary; OFFSET often requires walking past earlier rows.",
+      "hint": "Stable ordering and a supporting index are prerequisites.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "queue-backpressure",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A producer sends 15,000 messages per second while consumers process 9,000 per second. What should the design expose and control?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Queue depth/age and bounded admission or producer throttling"
+        },
+        {
+          "value": "b",
+          "label": "Only CPU temperature"
+        },
+        {
+          "value": "c",
+          "label": "Unlimited queue retention"
+        },
+        {
+          "value": "d",
+          "label": "Automatic deletion of oldest unprocessed messages"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The backlog grows by roughly 6,000 messages per second while rates persist; backpressure, quotas, scaling and age-based alerts protect the system.",
+      "hint": "Compare arrival and service rates.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "slo-error-budget",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service has a 99.9% monthly availability SLO. What is an error budget?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The permitted unreliability implied by the SLO over the measurement window"
+        },
+        {
+          "value": "b",
+          "label": "A budget for cloud infrastructure spend"
+        },
+        {
+          "value": "c",
+          "label": "The maximum number of production deployments"
+        },
+        {
+          "value": "d",
+          "label": "The percentage of requests that must be cached"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The error budget is the complement of the SLO: 0.1% of eligible service time or events, depending on the SLI definition.",
+      "hint": "It quantifies the allowed failure envelope.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "multi-region-rto-rpo",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A business requires recovery within 10 minutes and can lose at most 30 seconds of committed data. Which two objectives are being specified?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "RTO of 10 minutes and RPO of 30 seconds"
+        },
+        {
+          "value": "b",
+          "label": "RPO of 10 minutes and RTO of 30 seconds"
+        },
+        {
+          "value": "c",
+          "label": "Availability of 10% and latency of 30 ms"
+        },
+        {
+          "value": "d",
+          "label": "MTTR of 30 seconds and throughput of 10 minutes"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "RTO is the maximum acceptable restoration delay; RPO is the maximum acceptable data-loss window measured from the last recoverable point.",
+      "hint": "One measures downtime; the other measures data loss.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "multi-region-active-active-tradeoff",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A team proposes active-active multi-region deployment for a workload whose tested multi-AZ design already meets its recovery objectives. What is the strongest architecture review concern?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Added replication, conflict, operational and cost complexity may not be justified"
+        },
+        {
+          "value": "b",
+          "label": "Active-active always removes consistency problems"
+        },
+        {
+          "value": "c",
+          "label": "Multi-region automatically lowers latency for every user"
+        },
+        {
+          "value": "d",
+          "label": "Multi-AZ cannot tolerate a zone failure"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Multi-region can be valuable for explicit regional recovery or global latency needs, but adds data synchronization and operational complexity; choose it against requirements.",
+      "hint": "Resilience topology should follow business objectives.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "active-passive-fencing",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "During a network partition, both regions believe they are the active writer. Which mechanism is most important to prevent stale-primary writes after failover?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Fencing tokens or an equivalent authoritative lease/epoch checked by the data store"
+        },
+        {
+          "value": "b",
+          "label": "DNS TTL alone"
+        },
+        {
+          "value": "c",
+          "label": "Client-side retries"
+        },
+        {
+          "value": "d",
+          "label": "A longer application startup delay"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A monotonically increasing fencing token or enforced lease epoch lets the resource reject writes from an obsolete primary; routing changes alone do not fence writers.",
+      "hint": "Prevent the old leader from writing, not just redirect clients.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "saga-compensation-limits",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "An order saga reserves inventory, charges a card, then fails during shipment booking. What is the correct interpretation of compensation?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A compensating business action attempts to semantically reverse prior effects; it is not a database rollback"
+        },
+        {
+          "value": "b",
+          "label": "All services share one ACID transaction"
+        },
+        {
+          "value": "c",
+          "label": "Compensation guarantees the original side effect never occurred"
+        },
+        {
+          "value": "d",
+          "label": "The workflow can simply delete its event history"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Sagas coordinate local transactions and compensations. Refunds and releases are new business actions and may themselves fail or require retries.",
+      "hint": "Compensation is a forward action with its own failure modes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "consistent-hash-rebalance",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A cache cluster adds one node. Why can consistent hashing reduce remapping compared with modulo hashing?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Only a subset of keys near the new node's ring position need to move"
+        },
+        {
+          "value": "b",
+          "label": "All keys remain on the same node"
+        },
+        {
+          "value": "c",
+          "label": "It eliminates cache misses during every rebalance"
+        },
+        {
+          "value": "d",
+          "label": "It guarantees even key popularity"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Consistent hashing limits key movement as membership changes, especially with virtual nodes; it does not guarantee uniform request rates or eliminate misses.",
+      "hint": "Focus on the fraction of keys reassigned.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "bulkhead-failure-isolation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A service uses one shared connection pool for reporting queries and checkout transactions. Reporting saturates the pool during peak load. Which design change best isolates checkout?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Separate bounded pools or concurrency bulkheads for the two workloads"
+        },
+        {
+          "value": "b",
+          "label": "Increase retries for checkout"
+        },
+        {
+          "value": "c",
+          "label": "Remove all pool limits"
+        },
+        {
+          "value": "d",
+          "label": "Route checkout through reporting"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Bulkheads partition scarce resources so one workload cannot consume all capacity needed by another; sizing must still respect the database's total capacity.",
+      "hint": "Failure isolation requires resource partitioning.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "quorum-read-write",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In a replicated key-value store with N=5 replicas, a design uses write quorum W=3 and read quorum R=3. What property follows from R+W>N, assuming the system's quorum model and replica membership hold?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Every read quorum intersects every successful write quorum"
+        },
+        {
+          "value": "b",
+          "label": "Every read returns the newest value under all failure models"
+        },
+        {
+          "value": "c",
+          "label": "The system has zero write conflicts"
+        },
+        {
+          "value": "d",
+          "label": "The system needs no versioning"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "R+W>N ensures intersection between read and write replica sets, a basis for stronger read guarantees when combined with version ordering and correct protocol assumptions.",
+      "hint": "Quorum intersection is necessary, not by itself a complete consistency proof.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "eventual-consistency-read-repair",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A read encounters two replicas with different versions of the same record in an eventually consistent store. What can read repair do?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Propagate the selected newer version to stale replicas"
+        },
+        {
+          "value": "b",
+          "label": "Guarantee no future concurrent conflict"
+        },
+        {
+          "value": "c",
+          "label": "Make replication synchronous retroactively"
+        },
+        {
+          "value": "d",
+          "label": "Replace the need for conflict resolution"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Read repair can use the read path to update stale replicas according to the store's version/conflict policy; concurrent updates still need deterministic resolution.",
+      "hint": "Repair convergence, not eliminate all concurrency.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "capacity-headroom-failover",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A two-zone service runs each zone at 85% CPU under normal load, with traffic evenly split. If either zone must carry all traffic after a failure, what is the key sizing flaw?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The surviving zone lacks sufficient failover headroom"
+        },
+        {
+          "value": "b",
+          "label": "CPU utilization is irrelevant to capacity"
+        },
+        {
+          "value": "c",
+          "label": "The system has excessive spare capacity"
+        },
+        {
+          "value": "d",
+          "label": "Autoscaling guarantees instantaneous recovery"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Each zone must be able to absorb the full critical workload or degrade gracefully; 85% normal utilization per zone leaves insufficient immediate failover headroom.",
+      "hint": "Test N-1 capacity, not just normal balanced utilization.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "system-design",
+      "slug": "architecture-decision-record",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A team selects a modular monolith over microservices for a new product. What makes this decision reviewable over time?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "An ADR documenting context, options, decision, consequences and revisit triggers"
+        },
+        {
+          "value": "b",
+          "label": "A diagram with service names only"
+        },
+        {
+          "value": "c",
+          "label": "A list of framework dependencies"
+        },
+        {
+          "value": "d",
+          "label": "A verbal agreement without ownership"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "An architecture decision record captures rationale and consequences so future teams can understand and revisit the decision when assumptions change.",
+      "hint": "Record why, not just what.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original architecture questions informed by AWS Well-Architected reliability and recovery guidance (https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    }
+  ]
+}
