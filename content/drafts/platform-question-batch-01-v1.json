@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "platform",
+      "slug": "container-image-layer-cache",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Why do Docker image layers and build cache matter in a CI pipeline?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Unchanged layers can be reused, reducing build time and network transfer"
+        },
+        {
+          "value": "b",
+          "label": "They make containers share a writable filesystem by default"
+        },
+        {
+          "value": "c",
+          "label": "They remove the need to pin base images"
+        },
+        {
+          "value": "d",
+          "label": "They guarantee runtime isolation between processes"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Layer reuse avoids repeating unchanged build steps; cache invalidation depends on instruction order and inputs.",
+      "hint": "Think build reproducibility and reuse.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "container-nonroot",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the primary security benefit of running an application container as a non-root user?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "It reduces the privileges available if the process is compromised"
+        },
+        {
+          "value": "b",
+          "label": "It encrypts all container traffic"
+        },
+        {
+          "value": "c",
+          "label": "It prevents every kernel vulnerability"
+        },
+        {
+          "value": "d",
+          "label": "It automatically signs the image"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A non-root process has fewer privileges inside the container; it should be combined with least privilege, capabilities control and host/runtime hardening.",
+      "hint": "Reduce blast radius rather than claim complete isolation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-readiness-probe",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does a Kubernetes readiness probe determine?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Whether a container should receive Service traffic"
+        },
+        {
+          "value": "b",
+          "label": "Whether the container process should be restarted"
+        },
+        {
+          "value": "c",
+          "label": "Whether the node has enough disk for all future pods"
+        },
+        {
+          "value": "d",
+          "label": "Whether the image signature is valid"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Readiness controls whether a Pod is considered ready to receive traffic; liveness and startup probes have different purposes.",
+      "hint": "Readiness affects traffic eligibility.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-liveness-probe",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A liveness probe repeatedly fails. What action may Kubernetes take?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Restart the affected container"
+        },
+        {
+          "value": "b",
+          "label": "Remove the Deployment permanently"
+        },
+        {
+          "value": "c",
+          "label": "Scale the cluster to zero"
+        },
+        {
+          "value": "d",
+          "label": "Roll back the last image automatically"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Repeated liveness failures can cause kubelet to restart the container; a badly tuned probe can create restart loops.",
+      "hint": "Liveness is about whether the process should be restarted.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-resource-request",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In Kubernetes, what is the main scheduling role of a container's CPU and memory requests?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "They inform scheduling and resource reservation decisions"
+        },
+        {
+          "value": "b",
+          "label": "They are always hard runtime ceilings"
+        },
+        {
+          "value": "c",
+          "label": "They specify the maximum number of replicas"
+        },
+        {
+          "value": "d",
+          "label": "They encrypt container memory"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Requests contribute to scheduler placement decisions and resource accounting; limits define runtime ceilings for supported resources.",
+      "hint": "Distinguish request from limit.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-config-secret",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which Kubernetes object is intended for confidential configuration such as credentials, with access controlled through RBAC and cluster security?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Secret"
+        },
+        {
+          "value": "b",
+          "label": "ConfigMap"
+        },
+        {
+          "value": "c",
+          "label": "Service"
+        },
+        {
+          "value": "d",
+          "label": "Ingress"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Secrets are designed for sensitive data, but base64 encoding is not encryption; secure storage, encryption at rest and least-privilege RBAC matter.",
+      "hint": "The object type alone does not guarantee confidentiality.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "rolling-deployment",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the main purpose of a Kubernetes rolling update?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Gradually replace old Pods with new ones while controlling availability"
+        },
+        {
+          "value": "b",
+          "label": "Run two unrelated clusters in active-active mode"
+        },
+        {
+          "value": "c",
+          "label": "Rebuild the container image on every node"
+        },
+        {
+          "value": "d",
+          "label": "Disable health checks during deployment"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A rolling update incrementally replaces replicas and uses availability/surge settings to manage rollout behavior.",
+      "hint": "Think gradual replacement under availability constraints.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "hpa-metric-input",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A HorizontalPodAutoscaler targets 60% average CPU utilization. What must generally be available for CPU-based scaling to work?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "CPU resource requests and a functioning metrics pipeline"
+        },
+        {
+          "value": "b",
+          "label": "A persistent volume for each Pod"
+        },
+        {
+          "value": "c",
+          "label": "A NodePort Service"
+        },
+        {
+          "value": "d",
+          "label": "A readiness probe with a 1-second timeout"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "CPU utilization is calculated relative to requested CPU; metrics must be collected and exposed to the HPA controller.",
+      "hint": "Utilization is request-relative.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-startup-probe",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "An application takes 90 seconds to initialize, and its liveness probe starts failing after 10 seconds. Which probe design is appropriate?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Configure a startup probe to allow initialization before liveness checks take effect"
+        },
+        {
+          "value": "b",
+          "label": "Increase liveness failure threshold to infinity"
+        },
+        {
+          "value": "c",
+          "label": "Remove readiness checks"
+        },
+        {
+          "value": "d",
+          "label": "Use only a postStart hook as a health signal"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A startup probe protects slow-starting containers; liveness and readiness probing begin after startup succeeds.",
+      "hint": "Startup probes gate the other probe types.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "pod-disruption-budget",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What does a PodDisruptionBudget primarily protect during voluntary disruptions such as node drains?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A minimum level of application availability by limiting simultaneous voluntary evictions"
+        },
+        {
+          "value": "b",
+          "label": "Pods from application crashes"
+        },
+        {
+          "value": "c",
+          "label": "A fixed CPU quota per namespace"
+        },
+        {
+          "value": "d",
+          "label": "Automatic multi-region failover"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A PDB constrains voluntary disruptions through the eviction API; it does not prevent involuntary failures or guarantee application correctness.",
+      "hint": "Voluntary and involuntary disruptions differ.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "statefulset-identity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why might a database cluster use a StatefulSet rather than a Deployment?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Stable Pod identities and persistent-volume association are important"
+        },
+        {
+          "value": "b",
+          "label": "It guarantees database replication consistency"
+        },
+        {
+          "value": "c",
+          "label": "It automatically performs schema migrations"
+        },
+        {
+          "value": "d",
+          "label": "It removes the need for backups"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "StatefulSets provide stable ordinal identity and storage association patterns useful for stateful workloads; database-specific clustering and recovery remain application responsibilities.",
+      "hint": "Stable identity and storage lifecycle are the key distinction.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "blue-green-db-compatibility",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A blue-green deployment switches application traffic to the green version, but green requires a destructive database schema change. What is the main risk?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The old blue version may no longer work against the changed schema, undermining rollback"
+        },
+        {
+          "value": "b",
+          "label": "Green will automatically migrate blue's in-memory state"
+        },
+        {
+          "value": "c",
+          "label": "The load balancer will reverse the schema change"
+        },
+        {
+          "value": "d",
+          "label": "Blue-green requires a single database connection"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Safe rollout often requires expand-and-contract migrations so both application versions can operate during transition and rollback windows.",
+      "hint": "Application rollback and schema rollback are separate.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "gitops-reconciliation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "In a GitOps model, what does the reconciliation controller do?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Continuously compares actual cluster state with declared desired state and applies permitted corrections"
+        },
+        {
+          "value": "b",
+          "label": "Runs only once when a developer pushes a commit"
+        },
+        {
+          "value": "c",
+          "label": "Builds every application image inside Kubernetes"
+        },
+        {
+          "value": "d",
+          "label": "Replaces all runtime monitoring"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A GitOps controller observes desired and actual state and reconciles drift according to its configuration and permissions.",
+      "hint": "The controller continuously converges state.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "terraform-state-locking",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Why should concurrent Terraform operations against the same state generally be locked?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "To prevent simultaneous state mutations that can corrupt or conflict with infrastructure tracking"
+        },
+        {
+          "value": "b",
+          "label": "To encrypt provider API calls"
+        },
+        {
+          "value": "c",
+          "label": "To make every plan identical"
+        },
+        {
+          "value": "d",
+          "label": "To prevent cloud resources from autoscaling"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "State locking serializes operations that could otherwise race while reading and writing shared state; backend support and workflow discipline are required.",
+      "hint": "Protect shared state from concurrent writers.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "least-privilege-workload-identity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A Kubernetes workload needs read-only access to one cloud storage bucket. Which identity design is preferred?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A workload-specific identity with narrowly scoped bucket read permissions"
+        },
+        {
+          "value": "b",
+          "label": "A shared administrator access key in an image"
+        },
+        {
+          "value": "c",
+          "label": "A node-wide credential with account-wide permissions"
+        },
+        {
+          "value": "d",
+          "label": "A developer's personal access token"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Workload identity federation or an equivalent short-lived identity mechanism avoids static shared credentials and scopes permissions to the required resource and actions.",
+      "hint": "Bind identity to the workload and restrict its scope.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "canary-analysis-sample-size",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A canary receives 1% of traffic for five minutes and shows zero errors. Why is this insufficient evidence for a safe rollout?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The sample may be too small or unrepresentative to detect meaningful regressions"
+        },
+        {
+          "value": "b",
+          "label": "Zero observed errors proves the true error rate is zero"
+        },
+        {
+          "value": "c",
+          "label": "Canary analysis should ignore baseline traffic"
+        },
+        {
+          "value": "d",
+          "label": "A 1% canary cannot collect metrics"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Confidence depends on sample size, traffic representativeness, exposure duration and predefined statistical/operational guardrails.",
+      "hint": "No observed failures is not proof of no risk.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "kubernetes-limit-throttling",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A latency-sensitive Java service has CPU requests of 500m and limits of 500m. Under bursty load, CPU throttling correlates with p99 spikes. What should be investigated first?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Whether the CPU limit is causing throttling and whether requests/limits match workload behavior and node capacity"
+        },
+        {
+          "value": "b",
+          "label": "Whether memory requests should be set to zero"
+        },
+        {
+          "value": "c",
+          "label": "Whether readiness probes should be removed"
+        },
+        {
+          "value": "d",
+          "label": "Whether every Pod should use hostNetwork"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "CPU limits can throttle containers; evaluate throttling metrics, node contention and safe resource policy rather than blindly raising or removing limits.",
+      "hint": "Correlate throttling with tail latency and capacity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "deployment-progress-deadline",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A Deployment rollout exceeds progressDeadlineSeconds. What does this signal mean?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The Deployment controller reports the rollout as stalled; it does not itself automatically roll back the release"
+        },
+        {
+          "value": "b",
+          "label": "Kubernetes has permanently deleted the ReplicaSet"
+        },
+        {
+          "value": "c",
+          "label": "The cluster has failed its control plane quorum"
+        },
+        {
+          "value": "d",
+          "label": "All old Pods are guaranteed to be restored"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The progress deadline surfaces a stalled rollout condition; automated rollback requires a separate controller or delivery-system policy.",
+      "hint": "A failure signal is not the same as rollback automation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "supply-chain-provenance",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A production pipeline verifies an image digest but not how the image was built. What additional control strengthens software supply-chain assurance?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Verify signed build provenance/attestation against trusted builder and source policy"
+        },
+        {
+          "value": "b",
+          "label": "Use a mutable latest tag"
+        },
+        {
+          "value": "c",
+          "label": "Disable dependency scanning"
+        },
+        {
+          "value": "d",
+          "label": "Rebuild from an unpinned base image"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Digest pinning identifies artifact bytes; provenance and signature policy add evidence about builder, source and build process.",
+      "hint": "Artifact identity and build trust are distinct controls.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "platform",
+      "slug": "progressive-delivery-rollback",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A canary release violates its latency SLO while the previous version remains healthy. What is the safest automated response?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Stop promotion and shift traffic back according to a tested rollback policy"
+        },
+        {
+          "value": "b",
+          "label": "Continue promotion until all replicas are updated"
+        },
+        {
+          "value": "c",
+          "label": "Disable latency alerts to avoid noise"
+        },
+        {
+          "value": "d",
+          "label": "Delete the previous ReplicaSet immediately"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Progressive delivery should use explicit health gates and preserve a known-good version for rollback; verify data and schema compatibility too.",
+      "hint": "Promotion should be gated by service-level signals.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original platform questions informed by Kubernetes official concepts and workload management documentation (https://kubernetes.io/docs/concepts/).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    }
+  ]
+}
