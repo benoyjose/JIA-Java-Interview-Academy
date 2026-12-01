@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "spring",
+      "slug": "spring-bean-profile-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is the primary purpose of a Spring profile?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Select beans and configuration appropriate to a named environment or deployment context"
+        },
+        {
+          "value": "B",
+          "label": "Encrypt configuration files automatically"
+        },
+        {
+          "value": "C",
+          "label": "Change Java language level at runtime"
+        },
+        {
+          "value": "D",
+          "label": "Replace dependency injection"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Profiles allow conditional registration of beans and configuration for contexts such as test, development or production.",
+      "hint": "Think environment-specific configuration.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-bean-qualifier",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "When multiple beans match a required dependency type, what does @Qualifier help specify?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Which candidate bean should be injected"
+        },
+        {
+          "value": "B",
+          "label": "Which database isolation level to use"
+        },
+        {
+          "value": "C",
+          "label": "Which HTTP status to return"
+        },
+        {
+          "value": "D",
+          "label": "Which component scan package to exclude"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@Qualifier narrows candidate selection when multiple beans of a type are available.",
+      "hint": "It resolves an ambiguity in dependency selection.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-boot-actuator-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "What is Spring Boot Actuator primarily used for?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Expose operational endpoints such as health and metrics"
+        },
+        {
+          "value": "B",
+          "label": "Generate entity classes from database tables"
+        },
+        {
+          "value": "C",
+          "label": "Replace application logging"
+        },
+        {
+          "value": "D",
+          "label": "Provide browser-side routing"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Actuator adds production-oriented management and observability endpoints, subject to configuration and security.",
+      "hint": "Think operational visibility and management.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-responseentity-purpose",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "In a Spring REST controller, what does ResponseEntity allow a handler to control?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The HTTP response status, headers and body"
+        },
+        {
+          "value": "B",
+          "label": "The JVM garbage collector policy"
+        },
+        {
+          "value": "C",
+          "label": "The database schema migration order"
+        },
+        {
+          "value": "D",
+          "label": "The servlet container thread count"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "ResponseEntity represents an HTTP response and lets the handler specify status, headers and body.",
+      "hint": "Focus on the HTTP response contract.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-bean-component-annotation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "BEGINNER",
+      "prompt": {
+        "text": "Which annotation commonly marks a class for component scanning as a Spring-managed component?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "@Component"
+        },
+        {
+          "value": "B",
+          "label": "@Column"
+        },
+        {
+          "value": "C",
+          "label": "@Override"
+        },
+        {
+          "value": "D",
+          "label": "@Transient"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "@Component is a generic stereotype detected by component scanning when its package is included.",
+      "hint": "Distinguish Spring stereotypes from persistence and Java annotations.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-bean-method-full-configuration",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "In a full @Configuration class, how are inter-bean calls from one @Bean method to another typically handled?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Spring enhances the configuration class so calls can honor container-managed bean semantics"
+        },
+        {
+          "value": "B",
+          "label": "They always create a new object outside the container"
+        },
+        {
+          "value": "C",
+          "label": "They are converted into HTTP requests"
+        },
+        {
+          "value": "D",
+          "label": "They are ignored during startup"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Full configuration mode uses an enhanced configuration class to intercept @Bean method calls; lite configuration does not provide the same interception semantics.",
+      "hint": "Compare full configuration with ordinary Java method calls.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-controlleradvice-role",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What is the typical role of @RestControllerAdvice?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Centralize exception handling and response-body advice across REST controllers"
+        },
+        {
+          "value": "B",
+          "label": "Create database indexes at startup"
+        },
+        {
+          "value": "C",
+          "label": "Apply transaction isolation to every repository"
+        },
+        {
+          "value": "D",
+          "label": "Register servlet filters in the operating system"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "It provides cross-controller advice, commonly used with exception handlers to standardize REST error responses.",
+      "hint": "Think shared API exception mapping.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-pageable-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "When exposing Spring Data pagination through a public REST API, which practice is safest?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Validate and cap page size and allowed sort fields"
+        },
+        {
+          "value": "B",
+          "label": "Allow unbounded page sizes to avoid extra requests"
+        },
+        {
+          "value": "C",
+          "label": "Accept arbitrary entity property paths without validation"
+        },
+        {
+          "value": "D",
+          "label": "Return every matching row and paginate in the browser"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Bounding page size and validating sort fields protects resource usage and avoids exposing unintended query capabilities.",
+      "hint": "Pagination is also an API resource-control boundary.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-async-proxy-self-invocation",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A method annotated @Async is called directly by another method on the same bean instance. In typical proxy-based configuration, what happens?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The call bypasses the async proxy and runs on the caller thread"
+        },
+        {
+          "value": "B",
+          "label": "The call always runs on a virtual thread"
+        },
+        {
+          "value": "C",
+          "label": "Spring starts a distributed transaction"
+        },
+        {
+          "value": "D",
+          "label": "The method is skipped"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Proxy-based @Async advice requires the invocation to cross the proxy; self-invocation bypasses that advice.",
+      "hint": "Apply the same proxy-boundary reasoning used for transactions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-test-webmvctest",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "What does @WebMvcTest primarily focus on?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Testing the Spring MVC layer with a restricted application context"
+        },
+        {
+          "value": "B",
+          "label": "Starting every production infrastructure dependency"
+        },
+        {
+          "value": "C",
+          "label": "Testing only raw JDBC performance"
+        },
+        {
+          "value": "D",
+          "label": "Running a browser end-to-end test"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The MVC test slice configures MVC-related components and selected collaborators rather than the entire application context.",
+      "hint": "It is a focused test slice, not a full integration environment.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-checked-exception-rollback",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A transactional service must roll back when a checked business exception is thrown. Which configuration is appropriate?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "@Transactional(rollbackFor = BusinessException.class)"
+        },
+        {
+          "value": "B",
+          "label": "@Transactional(readOnly = true)"
+        },
+        {
+          "value": "C",
+          "label": "@Async(\"BusinessException\")"
+        },
+        {
+          "value": "D",
+          "label": "@Primary on the exception class"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Spring's traditional default rollback rules do not roll back for checked exceptions; rollbackFor declares the desired rule.",
+      "hint": "Contrast checked exceptions with the default unchecked-exception rule.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transactional-readonly",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What should an engineer generally understand about @Transactional(readOnly = true)?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It is a transaction hint/optimization signal; it is not a universal guarantee that writes are impossible"
+        },
+        {
+          "value": "B",
+          "label": "It guarantees database-level immutability on every database"
+        },
+        {
+          "value": "C",
+          "label": "It automatically routes every query to a replica"
+        },
+        {
+          "value": "D",
+          "label": "It disables all transaction boundaries"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Read-only is generally a hint to the transaction manager/provider/database; exact enforcement and optimization are implementation-dependent.",
+      "hint": "Do not confuse a hint with a universal write prohibition.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-security-chain-selection",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "An application defines multiple SecurityFilterChain beans with different request matchers. What determines which chain is used for a request?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The first matching SecurityFilterChain according to the configured ordering"
+        },
+        {
+          "value": "B",
+          "label": "The chain with the largest number of filters"
+        },
+        {
+          "value": "C",
+          "label": "The controller method name"
+        },
+        {
+          "value": "D",
+          "label": "The order in which HTTP headers arrive"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Spring Security selects a matching chain according to chain ordering and request matchers; ordering and matcher scope must be designed deliberately.",
+      "hint": "Check chain order and matcher specificity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-cors-vs-csrf",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which statement correctly distinguishes CORS from CSRF protection?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "CORS governs cross-origin browser access; CSRF protection mitigates forged authenticated requests"
+        },
+        {
+          "value": "B",
+          "label": "CORS encrypts cookies; CSRF validates TLS certificates"
+        },
+        {
+          "value": "C",
+          "label": "They are interchangeable protections"
+        },
+        {
+          "value": "D",
+          "label": "CSRF is only a server-side SQL injection filter"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "CORS is a browser-enforced cross-origin policy mechanism; CSRF defenses address unwanted state-changing requests made with ambient credentials.",
+      "hint": "Different threat models, different controls.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-nested-support",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is an important portability caveat when using PROPAGATION_NESTED?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Nested behavior commonly relies on savepoints and depends on transaction-manager/resource support"
+        },
+        {
+          "value": "B",
+          "label": "It always creates a separate database connection and independent commit"
+        },
+        {
+          "value": "C",
+          "label": "It is identical to REQUIRES_NEW on every platform"
+        },
+        {
+          "value": "D",
+          "label": "It disables rollback for the outer transaction"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "NESTED typically uses savepoints within an existing transaction, and support varies by transaction manager and resource.",
+      "hint": "Do not assume nested semantics are universally available.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-reactive-transaction-context",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "In Spring's reactive transaction management, where is transaction context typically carried across reactive execution?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "In Reactor Context associated with the reactive pipeline"
+        },
+        {
+          "value": "B",
+          "label": "Only in a traditional thread-local bound to one fixed thread"
+        },
+        {
+          "value": "C",
+          "label": "In the HTTP response body"
+        },
+        {
+          "value": "D",
+          "label": "In a static global variable shared by all requests"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Reactive transaction management uses reactive context propagation rather than assuming a single thread-bound imperative execution model.",
+      "hint": "Contrast reactive context with imperative thread-bound transactions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-transaction-synchronization-aftercommit",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A TransactionSynchronization callback registered for afterCommit is intended to run at what point?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "After the transaction has successfully committed"
+        },
+        {
+          "value": "B",
+          "label": "Before SQL statements are executed"
+        },
+        {
+          "value": "C",
+          "label": "Whenever a controller returns HTTP 200, regardless of transaction state"
+        },
+        {
+          "value": "D",
+          "label": "Only when the transaction rolls back"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "The afterCommit callback is invoked after successful transaction commit; external side effects still need failure handling and durable delivery design.",
+      "hint": "Tie callback timing to the transaction lifecycle.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-advisor-ordering",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Two Spring AOP advisors wrap the same method and have explicit order values. What is the key implication of advisor ordering?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "It determines the nesting order of advice, affecting which advice runs first and last"
+        },
+        {
+          "value": "B",
+          "label": "It changes the method's Java visibility"
+        },
+        {
+          "value": "C",
+          "label": "It determines database table creation order"
+        },
+        {
+          "value": "D",
+          "label": "It guarantees both advisors run asynchronously"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Advisor order controls the advice chain nesting, which can affect transaction, security, retry and logging semantics.",
+      "hint": "Think nested interceptors around one invocation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-async-transaction-composition",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A method is both @Async and @Transactional. What should guide the design?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "Understand proxy composition and ensure the transaction starts in the thread executing the async method"
+        },
+        {
+          "value": "B",
+          "label": "Assume the caller's transaction automatically transfers to the executor thread"
+        },
+        {
+          "value": "C",
+          "label": "Assume @Async always executes before bean construction"
+        },
+        {
+          "value": "D",
+          "label": "Assume both annotations create a distributed transaction"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Imperative transaction context is generally thread-bound. Async execution occurs on another thread, so transaction boundaries must be established in the executing method and proxy/advisor behavior should be verified.",
+      "hint": "Identify which thread actually executes the method.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    },
+    {
+      "categorySlug": "spring",
+      "slug": "spring-method-security-proxy-boundary",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A secured method is invoked through an internal self-call on the same bean while method security uses proxy-based interception. What is the main risk?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The internal call may bypass method-security advice"
+        },
+        {
+          "value": "B",
+          "label": "The internal call always elevates the caller to an administrator"
+        },
+        {
+          "value": "C",
+          "label": "The method-security interceptor changes the database isolation level"
+        },
+        {
+          "value": "D",
+          "label": "The call is automatically retried by Spring Security"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "Proxy-based method security is subject to the same self-invocation limitation as other proxy advice; security boundaries should not rely on intercepted internal self-calls.",
+      "hint": "A security annotation is effective only if the invocation reaches its interceptor.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored Spring Framework and Spring Boot question batch",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: Spring question batch 02"
+    }
+  ]
+}
