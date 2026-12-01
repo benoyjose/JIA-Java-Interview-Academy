@@ -760,6 +760,46 @@
         "attribution": null
       },
       "changeNote": "Initial editorial import: bulk curriculum research batch 01"
+    },
+    {
+      "categorySlug": "messaging",
+      "slug": "messaging-kafka-consumer-poll-interval",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A Kafka consumer performs long blocking work between poll calls and repeatedly exceeds its configured maximum poll interval. What is the likely group-level consequence?"
+      },
+      "options": [
+        {
+          "value": "A",
+          "label": "The consumer can be considered failed and its partitions may be reassigned"
+        },
+        {
+          "value": "B",
+          "label": "The broker permanently deletes the consumer group's offsets"
+        },
+        {
+          "value": "C",
+          "label": "All topic partitions are merged into one"
+        },
+        {
+          "value": "D",
+          "label": "Producer idempotence is disabled cluster-wide"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "A"
+        ]
+      },
+      "explanation": "If a consumer does not call poll within the configured maximum interval, the group coordinator can consider it failed and trigger reassignment. Long processing should be managed with suitable polling, pause/resume or worker coordination patterns, while preserving safe offset handling.",
+      "hint": "Relate poll liveness to group membership and partition assignment.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original JIA-authored curriculum question; researched against primary framework or broker documentation",
+        "attribution": null
+      },
+      "changeNote": "Initial editorial import: bulk curriculum research batch 01"
     }
   ]
 }
