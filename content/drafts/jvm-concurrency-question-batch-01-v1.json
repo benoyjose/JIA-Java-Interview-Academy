@@ -1,0 +1,805 @@
+{
+  "formatVersion": 1,
+  "questions": [
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "happens-before-volatile",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A thread writes a value to a volatile field, then another thread reads that same field. Which guarantee does the volatile access provide?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The write happens-before the subsequent read of that field"
+        },
+        {
+          "value": "b",
+          "label": "All writes by every thread are globally serialized"
+        },
+        {
+          "value": "c",
+          "label": "The object becomes immutable"
+        },
+        {
+          "value": "d",
+          "label": "The reader acquires every monitor held by the writer"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A volatile write synchronizes-with subsequent reads of that same field; this establishes visibility and ordering for actions before the write and after the read.",
+      "hint": "Remember visibility and ordering, not mutual exclusion.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "final-field-safe-publication",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which practice is required for the Java Memory Model's special final-field initialization guarantees to apply as intended?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Do not let the object escape during construction"
+        },
+        {
+          "value": "b",
+          "label": "Mark every field volatile"
+        },
+        {
+          "value": "c",
+          "label": "Construct the object on the main thread only"
+        },
+        {
+          "value": "d",
+          "label": "Call wait() before publishing it"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The constructor must complete without this escaping; final-field semantics do not replace safe publication for the reference or mutable state.",
+      "hint": "Consider constructor escape through callbacks or static registration.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "atomicity-volatile-increment",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Why can count++ lose updates even when count is declared volatile?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The read-modify-write sequence is not atomic"
+        },
+        {
+          "value": "b",
+          "label": "Volatile prevents visibility"
+        },
+        {
+          "value": "c",
+          "label": "The compiler always removes increments"
+        },
+        {
+          "value": "d",
+          "label": "A volatile int cannot be read concurrently"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Volatile provides visibility and ordering for individual accesses, but increment consists of read, add and write; use an atomic type or lock for atomicity.",
+      "hint": "Separate visibility from compound-operation atomicity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "thread-interruption-contract",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A blocking method catches InterruptedException but cannot complete its work. What is the usual way to preserve the caller's cancellation signal?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Restore the interrupt flag with Thread.currentThread().interrupt()"
+        },
+        {
+          "value": "b",
+          "label": "Ignore the exception and continue indefinitely"
+        },
+        {
+          "value": "c",
+          "label": "Call Thread.stop()"
+        },
+        {
+          "value": "d",
+          "label": "Clear all thread-local variables"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Catching InterruptedException clears the interrupt status; if the method cannot propagate the exception, restoring the flag preserves cooperative cancellation.",
+      "hint": "Interruption is a cooperative cancellation mechanism.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "executor-queue-unbounded-risk",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "A fixed-size ThreadPoolExecutor uses an unbounded work queue. What is the principal overload risk?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Queued tasks can grow without bound and exhaust memory or create extreme latency"
+        },
+        {
+          "value": "b",
+          "label": "The pool creates one thread per task"
+        },
+        {
+          "value": "c",
+          "label": "Tasks execute out of FIFO order by definition"
+        },
+        {
+          "value": "d",
+          "label": "The JVM disables garbage collection"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "With an unbounded queue, tasks are generally queued after core threads are busy, so maximumPoolSize may not provide expected scaling and backlog can grow without bound.",
+      "hint": "Look at queue capacity and rejection policy together.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "completablefuture-exception-path",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "Which CompletableFuture stage is intended to recover from either normal or exceptional completion and produce a replacement result?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "handle"
+        },
+        {
+          "value": "b",
+          "label": "thenApply"
+        },
+        {
+          "value": "c",
+          "label": "thenAccept"
+        },
+        {
+          "value": "d",
+          "label": "thenRun"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "handle receives both the result and failure and can map either outcome to a new value; exceptionally is failure-only recovery.",
+      "hint": "Distinguish mapping success from handling both outcomes.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "monitor-wait-lock-release",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "NOVICE",
+      "prompt": {
+        "text": "When a thread calls Object.wait() while owning that object's monitor, what happens to that monitor?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "The thread releases that monitor while waiting and reacquires it before returning"
+        },
+        {
+          "value": "b",
+          "label": "The thread retains the monitor until notify()"
+        },
+        {
+          "value": "c",
+          "label": "The monitor is destroyed"
+        },
+        {
+          "value": "d",
+          "label": "All monitors owned by the thread are released"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "wait releases the monitor associated with the receiver and reacquires it before returning; it does not release unrelated monitors.",
+      "hint": "The release applies to the receiver's monitor only.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "virtual-thread-use-case",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A service handles many concurrent requests that spend most of their time waiting on blocking network I/O. Which Java 21 capability is most directly suited to simplifying this workload?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Virtual threads"
+        },
+        {
+          "value": "b",
+          "label": "A larger common ForkJoinPool"
+        },
+        {
+          "value": "c",
+          "label": "One platform thread per request"
+        },
+        {
+          "value": "d",
+          "label": "Parallel streams for every request"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Virtual threads make large numbers of mostly-blocked thread-per-request tasks practical; they do not make CPU-bound work execute faster.",
+      "hint": "Think high concurrency with blocking I/O.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "virtual-thread-cpu-bound",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A CPU-bound image-processing service is moved from a bounded platform-thread pool to millions of virtual threads. What should you expect?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Little or no throughput gain from virtual threads alone; CPU capacity remains the bottleneck"
+        },
+        {
+          "value": "b",
+          "label": "Unlimited CPU parallelism"
+        },
+        {
+          "value": "c",
+          "label": "Every virtual thread receives a dedicated core"
+        },
+        {
+          "value": "d",
+          "label": "Garbage collection is eliminated"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Virtual threads reduce the cost of waiting threads, not CPU work. CPU-bound throughput is constrained by available processors and algorithmic parallelism.",
+      "hint": "Concurrency capacity is not compute capacity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "virtual-thread-pinning",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "In Java 21, which situation can pin a virtual thread to its carrier during a blocking operation?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Blocking while executing inside a synchronized method or block"
+        },
+        {
+          "value": "b",
+          "label": "Calling Thread.yield()"
+        },
+        {
+          "value": "c",
+          "label": "Allocating a small object"
+        },
+        {
+          "value": "d",
+          "label": "Reading a final field"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Java 21 documents pinning when a virtual thread blocks while executing synchronized code or native/foreign calls; long blocking synchronized sections can reduce carrier availability.",
+      "hint": "Check the Java 21-specific pinning conditions.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "structured-concurrency-scope",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "What is the central benefit of structured concurrency when a request fans out to several subtasks?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Subtask lifetimes and cancellation are bounded by a lexical task scope"
+        },
+        {
+          "value": "b",
+          "label": "It makes all subtasks distributed transactions"
+        },
+        {
+          "value": "c",
+          "label": "It guarantees subtasks run on separate machines"
+        },
+        {
+          "value": "d",
+          "label": "It removes the need to handle failures"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Structured concurrency treats related tasks as one unit, improving lifetime management, cancellation and failure propagation; API status depends on JDK release.",
+      "hint": "Focus on task lifetime ownership.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "deadlock-prevention-ordering",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Two services acquire locks A and B in opposite orders. Which change most directly prevents this class of deadlock?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Impose one global lock acquisition order"
+        },
+        {
+          "value": "b",
+          "label": "Increase thread priority"
+        },
+        {
+          "value": "c",
+          "label": "Replace synchronized with volatile"
+        },
+        {
+          "value": "d",
+          "label": "Add Thread.sleep() between acquisitions"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "A consistent global ordering removes the circular-wait condition for this lock set.",
+      "hint": "Deadlock requires a cycle in the wait-for graph.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "starvation-fairness-tradeoff",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A fair ReentrantLock is introduced to reduce lock-acquisition starvation. What is the likely trade-off?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Potentially lower throughput due to stricter queue-order fairness"
+        },
+        {
+          "value": "b",
+          "label": "Guaranteed deadlock freedom"
+        },
+        {
+          "value": "c",
+          "label": "Elimination of context switching"
+        },
+        {
+          "value": "d",
+          "label": "Automatic lock-free execution"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Fairness can reduce barging and improve acquisition ordering but may reduce throughput; it does not guarantee scheduler fairness or eliminate deadlocks.",
+      "hint": "Fairness and throughput are separate objectives.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "completablefuture-blocking-pool",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "A CompletableFuture pipeline performs long blocking database calls on the common ForkJoinPool. What is the most robust correction?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Use an explicitly sized executor appropriate for blocking work"
+        },
+        {
+          "value": "b",
+          "label": "Increase parallelism of the common pool without measurement"
+        },
+        {
+          "value": "c",
+          "label": "Wrap each call in another common-pool future"
+        },
+        {
+          "value": "d",
+          "label": "Use Thread.sleep() to yield workers"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The common pool is shared and optimized for fork/join workloads; isolate blocking I/O on a deliberately sized executor and bound downstream resources.",
+      "hint": "Avoid starving unrelated common-pool tasks.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "safe-publication-immutable",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "PROFESSIONAL",
+      "prompt": {
+        "text": "Which design most directly simplifies safe sharing of configuration across threads?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Construct an immutable object and safely publish its reference"
+        },
+        {
+          "value": "b",
+          "label": "Expose mutable fields and rely on readers to poll"
+        },
+        {
+          "value": "c",
+          "label": "Use a different unsynchronized copy per method call"
+        },
+        {
+          "value": "d",
+          "label": "Make only the getter synchronized"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Immutability prevents post-construction state changes; safe publication ensures other threads observe the initialized object reference and state.",
+      "hint": "Immutability reduces coordination, but publication still matters.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "false-sharing-cacheline",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Two independent hot counters on different fields cause unexpectedly high cache-coherence traffic across cores. What is a plausible cause?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "False sharing because the fields occupy the same cache line"
+        },
+        {
+          "value": "b",
+          "label": "A Java data race is impossible for longs"
+        },
+        {
+          "value": "c",
+          "label": "The JIT has converted both counters to locks"
+        },
+        {
+          "value": "d",
+          "label": "The heap is necessarily fragmented"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "False sharing occurs when independent variables share a cache line that is repeatedly invalidated by writes from different cores; padding or layout changes may help after measurement.",
+      "hint": "The variables are logically independent but physically adjacent.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "lock-free-cas-livelock",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A highly contended CAS loop repeatedly fails and retries, while threads continue making progress unevenly. Which description best fits?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "Lock-free progress may hold, but an individual thread can starve and retries can waste CPU"
+        },
+        {
+          "value": "b",
+          "label": "Wait-free progress is guaranteed for every thread"
+        },
+        {
+          "value": "c",
+          "label": "The algorithm is blocking because CAS uses a monitor"
+        },
+        {
+          "value": "d",
+          "label": "CAS eliminates contention"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Lock-free guarantees system-wide progress, not bounded completion for each participant; contention can cause repeated failed retries.",
+      "hint": "Distinguish lock-free from wait-free.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "safe-reclamation-aba",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A lock-free stack uses CAS on a head pointer. A node is removed, reused, and later the head has the same reference value. Which hazard may cause an incorrect CAS success?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "ABA problem"
+        },
+        {
+          "value": "b",
+          "label": "Priority inversion"
+        },
+        {
+          "value": "c",
+          "label": "False sharing only"
+        },
+        {
+          "value": "d",
+          "label": "Spurious wakeup"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "The head value can change A→B→A, making a compare-and-set succeed despite an intervening structural change; version stamps or safe reclamation techniques can mitigate it.",
+      "hint": "Equality of the pointer does not prove no intervening mutation.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "happens-before-transitivity",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "Action A happens-before B, and B happens-before C. What follows under the Java Memory Model?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A happens-before C by transitivity"
+        },
+        {
+          "value": "b",
+          "label": "A and C must execute on the same thread"
+        },
+        {
+          "value": "c",
+          "label": "B is necessarily volatile"
+        },
+        {
+          "value": "d",
+          "label": "C cannot observe any writes from A"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Happens-before is transitive; ordering and visibility guarantees compose across synchronization relationships.",
+      "hint": "Apply the formal relation's transitivity.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    },
+    {
+      "categorySlug": "jvm-concurrency",
+      "slug": "virtual-thread-resource-bulkhead",
+      "questionType": "SINGLE_SELECT",
+      "difficulty": "EXPERT",
+      "prompt": {
+        "text": "A service creates one virtual thread per request, but its database allows only 80 concurrent connections. Which control remains essential?"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A bounded concurrency limit or semaphore around database access"
+        },
+        {
+          "value": "b",
+          "label": "A platform-thread pool with one million threads"
+        },
+        {
+          "value": "c",
+          "label": "Removing connection-pool limits"
+        },
+        {
+          "value": "d",
+          "label": "Using ThreadLocal to allocate a connection per request"
+        }
+      ],
+      "answer": {
+        "correctValues": [
+          "a"
+        ]
+      },
+      "explanation": "Virtual threads do not increase database capacity. Bound access to scarce downstream resources to protect the pool and maintain latency.",
+      "hint": "Thread scalability does not imply dependency scalability.",
+      "provenance": {
+        "sourceType": "USER_ORIGINAL",
+        "sourceDescription": "Original questions informed by Java SE 21 API and Oracle virtual-thread guidance (https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html).",
+        "attribution": null
+      },
+      "changeNote": "Added as an original draft in the parallel curriculum expansion; requires technical and editorial review before import or publication."
+    }
+  ]
+}
