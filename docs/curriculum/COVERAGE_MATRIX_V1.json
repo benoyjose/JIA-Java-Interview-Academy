@@ -177,7 +177,7 @@
       "slug": "platform",
       "name": "Docker, Kubernetes, cloud, CI/CD and GitOps",
       "targetLessons": 20,
-      "targetQuestions": 180,
+      "targetQuestions": 230,
       "difficulty": [
         "NOVICE",
         "PROFESSIONAL",
@@ -201,7 +201,7 @@
       "slug": "operations",
       "name": "Observability, security, incident response and leadership",
       "targetLessons": 20,
-      "targetQuestions": 180,
+      "targetQuestions": 130,
       "difficulty": [
         "PROFESSIONAL",
         "EXPERT"
@@ -217,8 +217,8 @@
       "targetQuestionsByDifficulty": {
         "BEGINNER": 0,
         "NOVICE": 0,
-        "PROFESSIONAL": 90,
-        "EXPERT": 90
+        "PROFESSIONAL": 50,
+        "EXPERT": 80
       }
     }
   ],
