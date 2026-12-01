@@ -127,12 +127,10 @@ export function TaxonomyPage() {
     <div className="editor-layout">
       <div className="panel" aria-busy={loading}>
         <div className="panel-heading"><h2 id="taxonomy-categories-heading">Categories</h2><span className="muted">{categoryRows.length} shown · {visible.length} total</span></div>
-        <div className="stat-grid" aria-label="Category content summary">
-          <Stat label="Categories" value={summary.totalCategories} note={`${summary.activeCategories} active · ${summary.archivedCategories} archived`} />
-          <Stat label="Lessons" value={summary.lessonCount} note="Across selected technology" />
-          <Stat label="Questions" value={summary.questionCount} note="Across selected technology" />
-          <Stat label="Empty categories" value={summary.emptyCategories} note="No lessons or questions" />
-        </div>
+        <p className="muted" role="status" aria-live="polite">
+          {summary.totalCategories} categories · {summary.activeCategories} active · {summary.archivedCategories} archived
+          · {summary.lessonCount} lessons · {summary.questionCount} questions · {summary.emptyCategories} empty categories
+        </p>
         <label className="field-label" htmlFor="taxonomy-technology">Technology</label>
         <select id="taxonomy-technology" aria-labelledby="taxonomy-categories-heading" value={technology} onChange={event => setTechnology(event.target.value)}>
           {technologies.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
