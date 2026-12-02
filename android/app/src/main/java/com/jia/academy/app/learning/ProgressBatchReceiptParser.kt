@@ -1,6 +1,7 @@
 package com.jia.academy.app.learning
 
 import org.json.JSONObject
+import java.time.Instant
 
 /** Receipt contract for POST /me/progress-events/batch. A queue item is acked only by its event ID. */
 internal data class ProgressBatchReceipt(
@@ -50,6 +51,11 @@ internal object ProgressBatchReceiptParser {
                 }
                 val occurredAt = item.optString("occurredAt").takeIf(String::isNotBlank)
                     ?: throw IllegalArgumentException("Batch receipt is missing occurredAt")
+                try {
+                    Instant.parse(occurredAt)
+                } catch (error: RuntimeException) {
+                    throw IllegalArgumentException("Batch receipt contains an invalid occurredAt timestamp", error)
+                }
                 add(ProgressBatchReceipt(id, disposition, occurredAt))
             }
         }
