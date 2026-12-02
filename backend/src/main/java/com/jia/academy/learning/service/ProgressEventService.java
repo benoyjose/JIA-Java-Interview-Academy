@@ -337,7 +337,7 @@ public class ProgressEventService {
                 """, (rs,row) -> new HistoryItem(rs.getObject("event_id",UUID.class),rs.getString("event_type"),
                 rs.getTimestamp("occurred_at").toInstant(),rs.getString("slug")),
                 user.id(),academyId.toString(),normalizedType,normalizedType,
-                after==null?null:after.occurredAt(),after==null?null:after.occurredAt(),after==null?null:after.eventId(),size+1);
+                after==null?null:java.sql.Timestamp.from(after.occurredAt()),after==null?null:java.sql.Timestamp.from(after.occurredAt()),after==null?null:after.eventId(),size+1);
         boolean more=rows.size()>size;
         var items=more?java.util.List.copyOf(rows.subList(0,size)):java.util.List.copyOf(rows);
         String next=more&&!items.isEmpty()?encodeCursor(items.getLast()):null;
