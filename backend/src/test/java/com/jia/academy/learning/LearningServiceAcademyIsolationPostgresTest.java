@@ -13,6 +13,9 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -481,6 +484,52 @@ class LearningServiceAcademyIsolationPostgresTest {
                 SELECT COUNT(*) FROM learner_progress_events
                 WHERE user_id=? AND academy_code=? AND event_id=?
                 """, Integer.class, batchLearner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentIdenticalProgressRetriesProduceOneAcceptanceAndOneDuplicate() throws Exception {
+        CurrentUser concurrentLearner = createLearner("concurrent-progress");
+        String slug = createPublishedLesson("concurrent-progress");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        UUID eventId = UUID.randomUUID();
+        Instant occurredAt = Instant.now().minusSeconds(15);
+        var payload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":72,"lastPosition":{"seconds":72}}
+                """);
+        var event = new ProgressEventService.EventRequest(
+                eventId, "LESSON_STARTED", occurredAt, slug, payload);
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            java.util.concurrent.Callable<String> retry = () -> {
+                ready.countDown();
+                if (!start.await(10, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Concurrent retry barrier timed out");
+                }
+                TransactionTemplate transaction = new TransactionTemplate(
+                        new DataSourceTransactionManager(jdbc.getDataSource()));
+                return transaction.execute(status -> events.append(concurrentLearner, event)).status();
+            };
+            var first = executor.submit(retry);
+            var second = executor.submit(retry);
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            var dispositions = List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+            assertThat(dispositions).containsExactlyInAnyOrder("ACCEPTED", "DUPLICATE");
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_progress_events
+                    WHERE user_id=? AND academy_code=? AND event_id=?
+                    """, Integer.class, concurrentLearner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_lesson_progress p
+                    JOIN lessons l ON l.id=p.lesson_id
+                    WHERE p.user_id=? AND l.slug=?
+                    """, Integer.class, concurrentLearner.id(), slug)).isEqualTo(1);
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test
