@@ -1,4 +1,6 @@
 package com.jia.academy.app.assessment
+
+import kotlin.math.roundToInt
 data class JiaStudyPlanTask(
  val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?,
  val minutes: Int, val reason: String, val dueAt: String? = null,
@@ -9,10 +11,15 @@ data class JiaStudyPlan(
  val tasks: List<JiaStudyPlanTask>,
  val planVersion: Int = 0,
  val masteryModelVersion: Int = 0,
- val curriculumFingerprint: String? = null
+ val curriculumFingerprint: String? = null,
+ val availableMinutes: Int = dailyMinutes,
+ val dailyGoalMinutes: Int = 30,
+ val weeklyGoalDays: Int = 5
 )
 object StudyPlanBudget {
  fun clamp(minutes: Int): Int = minutes.coerceIn(10, 180)
+ fun snapAvailableMinutes(minutes: Float): Int = ((minutes.coerceIn(10f, 180f) / 5f).roundToInt() * 5).coerceIn(10, 180)
+ fun snapDailyGoalMinutes(minutes: Float): Int = ((minutes.coerceIn(5f, 240f) / 5f).roundToInt() * 5).coerceIn(5, 240)
  fun allocate(tasks: List<JiaStudyPlanTask>, requestedMinutes: Int): List<JiaStudyPlanTask> {
   var budget = clamp(requestedMinutes)
   return tasks.mapNotNull { task ->
