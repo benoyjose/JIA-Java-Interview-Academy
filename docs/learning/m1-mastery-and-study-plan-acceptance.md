@@ -18,6 +18,8 @@ Each event has a stable event ID, learner and academy scope resolved by the serv
 4. Deleted/unpublished content does not break existing progress references.
 5. No-history, partial-history, stale-offline, and unavailable-content states have valid user-facing outcomes.
 6. Timezone and local study-day boundaries are explicit; DST changes must not double-count daily goals.
+7. Commitment session IDs are idempotent; replayed requests never double-count minutes.
+8. Weekly goals count distinct learner-local days from Monday; an unfinished current day preserves yesterday's streak until local midnight.
 
 ## Minimum learner plan response
 Return plan version, generated timestamp, algorithm/curriculum versions, persisted daily goal, weekly goal days, available-time budget, ordered actionable items, stable reason codes, prerequisite unlock targets, estimated duration, due-review date where relevant, and a non-blocking explanation for items unavailable offline.
@@ -28,13 +30,18 @@ Return plan version, generated timestamp, algorithm/curriculum versions, persist
 - Curriculum prerequisite cycle/unknown prerequisite is rejected during publication.
 - Changed curriculum revision does not silently rewrite historic evidence.
 - Cross-academy and cross-learner data cannot affect recommendations.
-- Day boundary/DST and paused goal handling.
+- Day boundary/DST, weekly Monday boundary, and paused goal handling.
+- Duplicate commitment session IDs do not double-count; weekly progress counts distinct local dates and an unfinished current day does not erase yesterday's streak.
+- Offline plan cache is isolated by authenticated learner and available-time budget; stale data is labelled and never masks authorization failures.
+- Admin prerequisite updates reject self-links, duplicate/cross-academy edges and dependency cycles.
 - Plan generation remains deterministic under retries and concurrent projection refresh.
 
 ## Delivery checklist
 - Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states.
+- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states. Cached plans are account/budget scoped and show their last refresh time.
+- Spring Boot exposes canonical daily/weekly commitment progress with timezone-aware streaks and an idempotent session ledger; Laravel mirrors the compatibility contract.
+- Admin lesson editing provides prerequisite management; the API enforces academy scope, audit logging and cycle safety.
 - Laravel mirrors shared API behavior only; no second production writer.
 - Content completeness and mastery semantics coordinate with curriculum epic #159.
 - Do not close #186 until end-to-end API/client and regression criteria pass.
