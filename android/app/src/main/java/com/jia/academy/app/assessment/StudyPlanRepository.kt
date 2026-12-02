@@ -38,7 +38,10 @@ class StudyPlanRepository(private val context: Context) {
     StudyPlanBudget.allocate(parsed, dailyMinutes),
     json.optInt("planVersion", 0),
     json.optInt("masteryModelVersion", 0),
-    json.optString("curriculumFingerprint").takeIf { it.matches(Regex("[a-f0-9]{32}")) }
+    json.optString("curriculumFingerprint").takeIf { it.matches(Regex("[a-f0-9]{32}")) },
+    json.optInt("availableMinutes", dailyMinutes),
+    json.optInt("dailyGoalMinutes", 30),
+    json.optInt("weeklyGoalDays", 5)
    )
   } finally { connection.disconnect() }
  }
