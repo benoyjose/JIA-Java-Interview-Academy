@@ -44,7 +44,8 @@ class StudyGoalPreferencesTest {
     @Test
     fun rejectsGoalsOutsideServerValidationBounds() {
         val current = StudyGoalPreferences()
-        assertThrows(IllegalArgumentException::class.java) { current.withGoals(4, 5) }
+        assertEquals(0, current.withGoals(0, 5).dailyGoalMinutes)
+        assertThrows(IllegalArgumentException::class.java) { current.withGoals(-1, 5) }
         assertThrows(IllegalArgumentException::class.java) { current.withGoals(241, 5) }
         assertThrows(IllegalArgumentException::class.java) { current.withGoals(30, 0) }
         assertThrows(IllegalArgumentException::class.java) { current.withGoals(30, 8) }
