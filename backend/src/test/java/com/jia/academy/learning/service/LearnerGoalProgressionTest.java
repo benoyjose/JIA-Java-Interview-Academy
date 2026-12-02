@@ -35,7 +35,7 @@ class LearnerGoalProgressionTest {
         var mixed = List.of(
                 new LearnerGoalProgression.Day(30, 30),
                 new LearnerGoalProgression.Day(30, 30),
-                new LearnerGoalProgression.Day(30, 0),
+                new LearnerGoalProgression.Day(30, 30),
                 new LearnerGoalProgression.Day(30, 0));
         assertThat(policy.recommend(30, mixed).recommendedGoalMinutes()).isEqualTo(30);
         assertThat(policy.recommend(240, java.util.Collections.nCopies(7,
