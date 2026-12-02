@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
@@ -96,9 +99,10 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     var plan by remember { mutableStateOf<com.jia.academy.app.assessment.JiaStudyPlan?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var availableMinutes by rememberSaveable { mutableIntStateOf(30) }
     suspend fun refresh() {
         loading = true
-        runCatching { repository.load(baseUrl) }
+        runCatching { repository.load(baseUrl, availableMinutes) }
             .onSuccess { plan = it; error = null }
             .onFailure { error = it.message ?: "Unable to load your study plan." }
         loading = false
@@ -106,10 +110,17 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { refresh() }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Your adaptive study plan", style = MaterialTheme.typography.headlineSmall)
-        Text("Prerequisites, weak areas and due reviews are ordered by the server's explainable plan.")
+        Text("Choose how much time you have today. Prerequisites, weak areas and due reviews are ordered by the server.")
+        Text("Available study time: $availableMinutes minutes")
+        Slider(
+            value = availableMinutes.toFloat(),
+            onValueChange = { availableMinutes = (it / 5f).roundToInt() * 5 },
+            valueRange = 10f..180f,
+            steps = 33
+        )
         if (loading) Text("Building your plan…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         plan?.let { StudyPlanScreen(it) }
-        TextButton(onClick = { scope.launch { refresh() } }) { Text("Refresh plan") }
+        Button(enabled = !loading, onClick = { scope.launch { refresh() } }) { Text("Build my plan") }
     }
 }
