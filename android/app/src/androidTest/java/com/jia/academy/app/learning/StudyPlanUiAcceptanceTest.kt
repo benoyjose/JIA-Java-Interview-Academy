@@ -2,7 +2,7 @@ package com.jia.academy.app.learning
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -32,14 +32,14 @@ class StudyPlanUiAcceptanceTest {
             }
         }
 
-        composeRule.onNodeWithText("Available study time: 30 minutes").assertExists()
-        composeRule.onNodeWithText("Daily study goal: none").assertExists()
-        composeRule.onNodeWithText("Weekly study target: 5 days").assertExists()
-        composeRule.onNodeWithContentDescription("Available study time").assertExists()
-        composeRule.onNodeWithContentDescription("Daily study goal").assertExists()
-        composeRule.onNodeWithContentDescription("Weekly study target").assertExists()
+        composeRule.onNodeWithText("Available study time: 30 minutes").assertIsDisplayed()
+        composeRule.onNodeWithText("Daily study goal: none").assertIsDisplayed()
+        composeRule.onNodeWithText("Weekly study target: 5 days").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Available study time").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Daily study goal").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Weekly study target").assertIsDisplayed()
         composeRule.onNodeWithText("Study goals do not enable reminders; your existing notification setting is preserved.")
-            .assertExists()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -85,11 +85,11 @@ class StudyPlanUiAcceptanceTest {
             }
         }
 
-        composeRule.onNodeWithText("20 min plan · no daily goal · 4 days/week · 60 min available").assertExists()
-        composeRule.onNodeWithText("Complete Java Basics · 15 min").assertExists()
-        composeRule.onNodeWithText("Required before streams").assertExists()
-        composeRule.onNodeWithText("Unlocks: streams, collections").assertExists()
-        composeRule.onNodeWithText("Due: 2026-12-03").assertExists()
-        composeRule.onNodeWithText("Offline copy · last refreshed", substring = true).assertExists()
+        composeRule.onNodeWithText("20 min plan · no daily goal · 4 days/week · 60 min available").assertIsDisplayed()
+        composeRule.onNodeWithText("Complete Java Basics · 15 min").assertIsDisplayed()
+        composeRule.onNodeWithText("Required before streams").assertIsDisplayed()
+        composeRule.onNodeWithText("Unlocks: streams, collections").assertIsDisplayed()
+        composeRule.onNodeWithText("Due: 2026-12-03").assertIsDisplayed()
+        composeRule.onNodeWithText("Offline copy · last refreshed", substring = true).assertIsDisplayed()
     }
 }
