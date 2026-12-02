@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.jia.academy.app.assessment.StudyPlanBudget
 
 @Composable
@@ -43,7 +44,7 @@ fun StudyPlanGoalControls(
         Slider(
             modifier = Modifier.semantics { contentDescription = "Weekly study target" },
             value = weeklyGoalDays.toFloat(),
-            onValueChange = { onWeeklyGoalDaysChange(it.toInt().coerceIn(1, 7)) },
+            onValueChange = { onWeeklyGoalDaysChange(it.roundToInt().coerceIn(1, 7)) },
             valueRange = 1f..7f,
             steps = 5
         )
