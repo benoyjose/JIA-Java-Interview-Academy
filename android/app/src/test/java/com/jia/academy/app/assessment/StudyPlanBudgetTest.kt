@@ -8,6 +8,11 @@ class StudyPlanBudgetTest {
   val plan = StudyPlanBudget.allocate(tasks,20)
   assertEquals(20, plan.sumOf { it.minutes }); assertEquals(5, plan.last().minutes)
  }
+ @Test fun availableTimeSelectionSnapsToFiveMinuteStepsAndBounds() {
+  assertEquals(10, StudyPlanBudget.snapAvailableMinutes(0f))
+  assertEquals(35, StudyPlanBudget.snapAvailableMinutes(36f))
+  assertEquals(180, StudyPlanBudget.snapAvailableMinutes(200f))
+ }
  @Test fun emptyPlanRemainsEmpty() { assertEquals(emptyList<JiaStudyPlanTask>(), StudyPlanBudget.allocate(emptyList(),30)) }
  @Test fun versionMetadataIsRetainedOnTheStudyPlanModel() {
   val plan = JiaStudyPlan(30, listOf(JiaStudyPlanTask("SPACED_REVIEW","Review","review",null,10,"due","2026-11-30T12:00:00Z")), 3, 1, "a".repeat(32))
