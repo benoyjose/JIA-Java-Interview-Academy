@@ -1,7 +1,7 @@
 package com.jia.academy.app.learning
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
@@ -35,10 +35,10 @@ class LearnerCommitmentSummaryTest {
             MaterialTheme { LearnerCommitmentSummary(snapshot) }
         }
 
-        composeRule.onNodeWithText("Today: 25/30 minutes · in progress").assertExists()
-        composeRule.onNodeWithText("Current streak: 4 days · This week: 3/5 study days").assertExists()
+        composeRule.onNodeWithText("Today: 25/30 minutes · in progress").assertIsDisplayed()
+        composeRule.onNodeWithText("Current streak: 4 days · This week: 3/5 study days").assertIsDisplayed()
         composeRule.onNodeWithText(
             "Suggested next daily goal: 25 minutes (recommendation only)"
-        ).assertExists()
+        ).assertIsDisplayed()
     }
 }
