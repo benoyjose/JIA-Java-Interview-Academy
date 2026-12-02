@@ -64,6 +64,7 @@ class LearnerCommitmentRepositoryTest {
         assertThrows(IllegalStateException::class.java) {
             runBlocking { unauthenticated.load("https://academy.example", "UTC") }
         }
+        Unit
     }
 
     private fun snapshotJson(): String = """
