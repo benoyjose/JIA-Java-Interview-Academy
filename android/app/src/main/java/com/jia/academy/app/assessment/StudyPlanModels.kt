@@ -4,7 +4,8 @@ import kotlin.math.roundToInt
 data class JiaStudyPlanTask(
  val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?,
  val minutes: Int, val reason: String, val dueAt: String? = null,
- val reasonCode: String = "RECOMMENDED", val unlocksLessonSlugs: List<String> = emptyList()
+ val reasonCode: String = "RECOMMENDED", val unlocksLessonSlugs: List<String> = emptyList(),
+ val offlineAvailable: Boolean? = null
 )
 data class JiaStudyPlan(
  val dailyMinutes: Int,
@@ -19,7 +20,7 @@ data class JiaStudyPlan(
  val cachedAtMillis: Long? = null
 )
 object StudyPlanBudget {
- fun clamp(minutes: Int): Int = minutes.coerceIn(10, 180)
+ fun clamp(minutes: Int): Int = minutes.coerceIn(5, 180)
  fun clampAvailableMinutes(minutes: Int): Int = minutes.coerceIn(10, 180)
  fun snapAvailableMinutes(minutes: Float): Int = ((minutes.coerceIn(10f, 180f) / 5f).roundToInt() * 5).coerceIn(10, 180)
  fun snapDailyGoalMinutes(minutes: Float): Int { val value = minutes.coerceIn(0f, 240f); return if (value < 2.5f) 0 else ((value / 5f).roundToInt() * 5).coerceIn(5, 240) }

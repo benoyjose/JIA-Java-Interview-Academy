@@ -2,6 +2,7 @@ package com.jia.academy.app.assessment
 
 import android.content.Context
 import com.jia.academy.app.auth.SecureSessionStore
+import com.jia.academy.app.learning.OfflineLearningStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -65,21 +66,28 @@ class StudyPlanRepository(
     ): JiaStudyPlan {
         val json = JSONObject(payload)
         val tasks = json.optJSONArray("tasks")
-        val parsed = (0 until (tasks?.length() ?: 0)).map { index ->
-            val item = tasks!!.getJSONObject(index)
-            JiaStudyPlanTask(
-                item.optString("kind"),
-                item.optString("title"),
-                item.optString("lessonSlug").takeIf { it.isNotBlank() && it != "null" },
-                item.optString("topicSlug").takeIf { it.isNotBlank() && it != "null" },
-                item.optInt("minutes", 10),
-                item.optString("reason"),
-                item.optString("dueAt").takeIf { it.isNotBlank() && it != "null" },
-                item.optString("reasonCode", "RECOMMENDED"),
-                (0 until (item.optJSONArray("unlocksLessonSlugs")?.length() ?: 0)).map { unlockIndex ->
-                    item.getJSONArray("unlocksLessonSlugs").getString(unlockIndex)
-                }
-            )
+        val offlineStore = OfflineLearningStore(context)
+        val parsed = try {
+            (0 until (tasks?.length() ?: 0)).map { index ->
+                val item = tasks!!.getJSONObject(index)
+                val lessonSlug = item.optString("lessonSlug").takeIf { it.isNotBlank() && it != "null" }
+                JiaStudyPlanTask(
+                    item.optString("kind"),
+                    item.optString("title"),
+                    lessonSlug,
+                    item.optString("topicSlug").takeIf { it.isNotBlank() && it != "null" },
+                    item.optInt("minutes", 10),
+                    item.optString("reason"),
+                    item.optString("dueAt").takeIf { it.isNotBlank() && it != "null" },
+                    item.optString("reasonCode", "RECOMMENDED"),
+                    (0 until (item.optJSONArray("unlocksLessonSlugs")?.length() ?: 0)).map { unlockIndex ->
+                        item.getJSONArray("unlocksLessonSlugs").getString(unlockIndex)
+                    },
+                    lessonSlug?.let { slug -> runCatching { offlineStore.cachedLesson(slug) != null }.getOrDefault(false) }
+                )
+            }
+        } finally {
+            offlineStore.close()
         }
         val effectiveBudget = StudyPlanBudget.clamp(json.optInt("dailyMinutes", requestedMinutes))
         return JiaStudyPlan(

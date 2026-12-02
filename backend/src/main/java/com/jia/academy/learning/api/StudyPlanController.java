@@ -48,7 +48,7 @@ public class StudyPlanController {
         // A zero daily goal means the learner has disabled the target; otherwise
         // keep the plan within both today's available time and the saved daily goal.
         int goalBudget = goals.dailyGoalMinutes() == 0
-                ? dailyMinutes : Math.max(10, goals.dailyGoalMinutes());
+                ? dailyMinutes : Math.max(5, goals.dailyGoalMinutes());
         int effectiveBudget = Math.min(dailyMinutes, goalBudget);
 
         List<Task> candidates = new ArrayList<>();

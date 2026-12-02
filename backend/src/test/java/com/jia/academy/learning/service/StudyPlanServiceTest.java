@@ -23,6 +23,12 @@ class StudyPlanServiceTest {
         assertThat(plan.getLast().minutes()).isEqualTo(10);
     }
 
+    @Test void fiveMinuteDailyGoalIsHonoredWithoutOverallocating() {
+        var task = new StudyPlanService.Task("START_LESSON", "Start", "start", null, 15, "new", 50);
+        assertThat(service.allocate(List.of(task), 5)).singleElement()
+                .extracting(StudyPlanService.Task::minutes).isEqualTo(5);
+    }
+
     @Test void equalPriorityTasksHaveStableLexicalOrderRegardlessOfInputOrder() {
         var later = new StudyPlanService.Task("PRACTICE_TOPIC","Zulu",null,"zulu",10,"practice",45);
         var earlier = new StudyPlanService.Task("PRACTICE_TOPIC","Alpha",null,"alpha",10,"practice",45);
