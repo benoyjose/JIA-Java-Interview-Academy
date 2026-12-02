@@ -10,7 +10,7 @@ class StudyPlanRepository(private val context: Context) {
  suspend fun load(baseUrl: String, dailyMinutes: Int = 30): JiaStudyPlan = withContext(Dispatchers.IO) {
   val token = SecureSessionStore(context).accessToken()?.takeIf { it.isNotBlank() }
    ?: throw IllegalStateException("Sign in to generate your personalized study plan.")
-  val url = baseUrl.trimEnd('/') + "/api/v1/me/study-plan?dailyMinutes=" + StudyPlanBudget.clamp(dailyMinutes)
+  val url = baseUrl.trimEnd('/') + "/api/v1/me/study-plan?dailyMinutes=" + StudyPlanBudget.clampAvailableMinutes(dailyMinutes)
   val connection = (URL(url).openConnection() as HttpURLConnection).apply {
    requestMethod = "GET"; connectTimeout = 8000; readTimeout = 10000
    setRequestProperty("Accept", "application/json"); setRequestProperty("Authorization", "Bearer " + token)
