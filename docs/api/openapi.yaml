@@ -149,19 +149,30 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [date, timezone, goalMinutes, completedMinutes, goalMet, streakDays]
+                required: [date, timezone, goalMinutes, completedMinutes, goalMet, streakDays, weeklyGoalDays, completedStudyDays, weeklyGoalMet, goalRecommendation]
                 properties:
                   date: { type: string, format: date }
                   timezone: { type: string }
                   goalMinutes: { type: integer, minimum: 5, maximum: 240 }
                   completedMinutes: { type: integer, minimum: 0 }
                   goalMet: { type: boolean }
-                  streakDays: { type: integer, minimum: 0 }
+                  streakDays: { type: integer, minimum: 0, description: Consecutive completed local days; an unfinished current day preserves yesterday's streak until local midnight }
+                  weeklyGoalDays: { type: integer, minimum: 1, maximum: 7 }
+                  completedStudyDays: { type: integer, minimum: 0, maximum: 7, description: Distinct local days completed from Monday through the current local date }
+                  weeklyGoalMet: { type: boolean }
+                  goalRecommendation:
+                    type: object
+                    required: [recommendedGoalMinutes, qualifyingDays, sampleDays, reason]
+                    properties:
+                      recommendedGoalMinutes: { type: integer, minimum: 5, maximum: 240 }
+                      qualifyingDays: { type: integer, minimum: 0, maximum: 7 }
+                      sampleDays: { type: integer, minimum: 0, maximum: 7 }
+                      reason: { type: string, enum: [INSUFFICIENT_HISTORY, CONSISTENT_PROGRESS, REDUCE_FRICTION, MAINTAIN_GOAL, GOAL_AT_LIMIT] }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/ValidationError' }
   /me/commitment/sessions:
     post:
-      summary: Record a completed learning session toward the daily commitment
+      summary: Record an idempotent completed learning session toward daily and weekly commitments
       tags: [Learning]
       operationId: recordLearnerCommitmentSession
       requestBody:
@@ -177,7 +188,13 @@ paths:
                 sessionId: { type: string, format: uuid }
                 goalMinutes: { type: integer, minimum: 5, maximum: 240 }
       responses:
-        '200': { description: Updated daily commitment }
+        '200':
+          description: Updated daily and weekly commitment progress; replaying the same sessionId never double-counts minutes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, timezone, goalMinutes, completedMinutes, goalMet, streakDays, weeklyGoalDays, completedStudyDays, weeklyGoalMet]
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/ValidationError' }
   /me/study-plan:
