@@ -18,7 +18,7 @@ data class StudyGoalPreferences(
     val weeklyGoalDays: Int = 5
 ) {
     fun withGoals(dailyMinutes: Int, weeklyDays: Int): StudyGoalPreferences {
-        require(dailyMinutes in 5..240) { "Daily study goal must be between 5 and 240 minutes." }
+        require(dailyMinutes in 0..240) { "Daily study goal must be between 0 and 240 minutes." }
         require(weeklyDays in 1..7) { "Weekly study goal must be between 1 and 7 days." }
         return copy(dailyGoalMinutes = dailyMinutes, weeklyGoalDays = weeklyDays)
     }
