@@ -9,10 +9,33 @@ import org.springframework.stereotype.Service;
 @Service
 public class StudyPlanService {
     public record Task(String kind, String title, String lessonSlug, String topicSlug,
-                      int minutes, String reason, int priority, Instant dueAt) {
+                      int minutes, String reason, int priority, Instant dueAt,
+                      String reasonCode, List<String> unlocksLessonSlugs) {
         public Task(String kind, String title, String lessonSlug, String topicSlug,
                     int minutes, String reason, int priority) {
             this(kind, title, lessonSlug, topicSlug, minutes, reason, priority, null);
+        }
+
+        public Task(String kind, String title, String lessonSlug, String topicSlug,
+                    int minutes, String reason, int priority, Instant dueAt) {
+            this(kind, title, lessonSlug, topicSlug, minutes, reason, priority, dueAt,
+                    reasonCodeFor(kind), List.of());
+        }
+
+        public Task {
+            reasonCode = reasonCode == null || reasonCode.isBlank() ? reasonCodeFor(kind) : reasonCode;
+            unlocksLessonSlugs = unlocksLessonSlugs == null ? List.of() : List.copyOf(unlocksLessonSlugs);
+        }
+
+        private static String reasonCodeFor(String kind) {
+            return switch (kind) {
+                case "UNLOCK_PREREQUISITE" -> "PREREQUISITE_REQUIRED";
+                case "SPACED_REVIEW" -> "REVIEW_DUE";
+                case "CONTINUE_LESSON" -> "CONTINUE_LESSON";
+                case "PRACTICE_TOPIC" -> "WEAK_TOPIC";
+                case "START_LESSON" -> "NEW_LEARNER_START";
+                default -> "RECOMMENDED";
+            };
         }
     }
 
@@ -33,7 +56,8 @@ public class StudyPlanService {
             if (budget <= 0) break;
             int allotted = Math.min(Math.max(1, task.minutes()), budget);
             plan.add(new Task(task.kind(), task.title(), task.lessonSlug(), task.topicSlug(),
-                    allotted, task.reason(), task.priority(), task.dueAt()));
+                    allotted, task.reason(), task.priority(), task.dueAt(), task.reasonCode(),
+                    task.unlocksLessonSlugs()));
             budget -= allotted;
         }
         return List.copyOf(plan);

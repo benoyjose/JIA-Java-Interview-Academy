@@ -1,5 +1,9 @@
 package com.jia.academy.app.assessment
-data class JiaStudyPlanTask(val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?, val minutes: Int, val reason: String, val dueAt: String? = null)
+data class JiaStudyPlanTask(
+ val kind: String, val title: String, val lessonSlug: String?, val topicSlug: String?,
+ val minutes: Int, val reason: String, val dueAt: String? = null,
+ val reasonCode: String = "RECOMMENDED", val unlocksLessonSlugs: List<String> = emptyList()
+)
 data class JiaStudyPlan(
  val dailyMinutes: Int,
  val tasks: List<JiaStudyPlanTask>,

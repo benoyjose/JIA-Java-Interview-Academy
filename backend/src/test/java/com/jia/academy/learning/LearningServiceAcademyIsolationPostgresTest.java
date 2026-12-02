@@ -310,7 +310,11 @@ class LearningServiceAcademyIsolationPostgresTest {
         assertThat(response.get("masteryModelVersion")).isEqualTo(1);
         String initialFingerprint = (String) response.get("curriculumFingerprint");
         assertThat(initialFingerprint).matches("[a-f0-9]{32}");
-        assertThat(tasks).anySatisfy(task -> assertThat(task.lessonSlug()).isEqualTo(prerequisiteSlug));
+        assertThat(tasks).anySatisfy(task -> {
+            assertThat(task.lessonSlug()).isEqualTo(prerequisiteSlug);
+            assertThat(task.reasonCode()).isEqualTo("PREREQUISITE_REQUIRED");
+            assertThat(task.unlocksLessonSlugs()).contains(dependentSlug);
+        });
         assertThat(tasks).noneSatisfy(task -> assertThat(task.lessonSlug()).isEqualTo(dependentSlug));
 
         var repeatedResponse = controller.show(freshLearner, null, 30);
