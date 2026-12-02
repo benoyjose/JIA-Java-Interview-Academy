@@ -137,6 +137,40 @@ class OfflineLearningStoreTest {
     }
 
     @Test
+    fun pendingQueueCannotBeReassignedToAnotherAuthenticatedAccount() {
+        store.enqueueProgress("account-bound-progress", 1, 40.0)
+        store.setBookmarkAndSchedule(context, "https://example.test", "account-bound-bookmark", true)
+        store.bindQueueOwner("account-a")
+
+        val error = org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            store.bindQueueOwner("account-b")
+        }
+
+        assertTrue(error.message.orEmpty().contains("original account"))
+        assertEquals(1, store.pendingProgress().size)
+        assertEquals(1, store.pendingBookmarks().size)
+        store.bindQueueOwner("account-a")
+
+        store.markProgressSynced(store.pendingProgress().single())
+        store.markBookmarkSynced(store.pendingBookmarks().single())
+
+        // Once every receipt has been acknowledged, the next signed-in account can own a new queue.
+        store.bindQueueOwner("account-b")
+    }
+
+    @Test
+    fun accountBindingDoesNotDiscardQueuedActivityWhenOwnershipCheckFails() {
+        store.enqueueProgress("preserved-on-switch", 2, 66.0)
+        store.bindQueueOwner("original-account")
+
+        assertThrows(IllegalStateException::class.java) {
+            store.enqueueProgress("new-account-progress", 1, 10.0)
+            store.bindQueueOwner("different-account")
+        }
+        assertEquals(listOf("preserved-on-switch"), store.pendingProgress().map { it.lessonSlug })
+    }
+
+    @Test
     fun syncFailureIsObservableAndDoesNotEraseLastSuccess() {
         store.recordSyncSuccess(progressCount = 2, bookmarkCount = 1)
         store.recordSyncFailure("network timeout")
