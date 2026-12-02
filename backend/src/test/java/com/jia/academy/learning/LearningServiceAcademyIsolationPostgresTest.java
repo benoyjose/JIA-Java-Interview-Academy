@@ -435,6 +435,57 @@ class LearningServiceAcademyIsolationPostgresTest {
                 """, Integer.class, batchLearner.id(), slug)).isZero();
     }
 
+    @Test
+    void progressHistoryUsesStableCursorPaginationAndAcademyScopedFiltering() throws Exception {
+        CurrentUser historyLearner = createLearner("progress-history");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        Instant base = Instant.now().minusSeconds(300);
+        UUID oldestId = UUID.randomUUID();
+        UUID middleId = UUID.randomUUID();
+        UUID newestId = UUID.randomUUID();
+
+        events.appendBatch(historyLearner, List.of(
+                new ProgressEventService.EventRequest(oldestId, "QUESTION_ANSWERED",
+                        base, null, new ObjectMapper().readTree("{\"questionId\":\"q-old\"}")),
+                new ProgressEventService.EventRequest(middleId, "QUIZ_SUBMITTED",
+                        base.plusSeconds(1), null, new ObjectMapper().readTree("{\"attemptId\":\"a-1\"}")),
+                new ProgressEventService.EventRequest(newestId, "QUESTION_ANSWERED",
+                        base.plusSeconds(2), null, new ObjectMapper().readTree("{\"questionId\":\"q-new\"}"))
+        ));
+
+        var firstPage = events.history(historyLearner, JIA_ID, 2, null, null);
+        assertThat(firstPage.items()).extracting(ProgressEventService.HistoryItem::eventId)
+                .containsExactly(newestId, middleId);
+        assertThat(firstPage.nextCursor()).isNotBlank();
+        assertThat(firstPage.pageSize()).isEqualTo(2);
+        assertThat(firstPage.summary()).anySatisfy(count -> {
+            assertThat(count.eventType()).isEqualTo("QUESTION_ANSWERED");
+            assertThat(count.total()).isEqualTo(2);
+        });
+
+        var secondPage = events.history(historyLearner, JIA_ID, 2, firstPage.nextCursor(), null);
+        assertThat(secondPage.items()).extracting(ProgressEventService.HistoryItem::eventId)
+                .containsExactly(oldestId);
+        assertThat(secondPage.nextCursor()).isNull();
+
+        var filtered = events.history(historyLearner, JIA_ID, 10, null, "question_answered");
+        assertThat(filtered.items()).extracting(ProgressEventService.HistoryItem::eventId)
+                .containsExactly(newestId, oldestId);
+    }
+
+    @Test
+    void progressHistoryRejectsMalformedCursorsAndCrossAcademyReads() {
+        CurrentUser historyLearner = createLearner("progress-history-scope");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+
+        assertThatThrownBy(() -> events.history(historyLearner, JIA_ID, 20, "not-a-valid-cursor", null))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> events.history(historyLearner, otherAcademyId, 20, null, null))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> events.history(historyLearner, JIA_ID, 20, null, "UNKNOWN_EVENT"))
+                .isInstanceOf(ResponseStatusException.class);
+    }
+
     private CurrentUser createLearner(String prefix) {
         UUID userId = UUID.randomUUID();
         String email = prefix + "-" + userId + "@example.test";
