@@ -19,7 +19,7 @@ data class JiaStudyPlan(
 object StudyPlanBudget {
  fun clamp(minutes: Int): Int = minutes.coerceIn(10, 180)
  fun snapAvailableMinutes(minutes: Float): Int = ((minutes.coerceIn(10f, 180f) / 5f).roundToInt() * 5).coerceIn(10, 180)
- fun snapDailyGoalMinutes(minutes: Float): Int = ((minutes.coerceIn(5f, 240f) / 5f).roundToInt() * 5).coerceIn(5, 240)
+ fun snapDailyGoalMinutes(minutes: Float): Int { val value = minutes.coerceIn(0f, 240f); return if (value < 2.5f) 0 else ((value / 5f).roundToInt() * 5).coerceIn(5, 240) }
  fun allocate(tasks: List<JiaStudyPlanTask>, requestedMinutes: Int): List<JiaStudyPlanTask> {
   var budget = clamp(requestedMinutes)
   return tasks.mapNotNull { task ->
