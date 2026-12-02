@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Composable
 fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
@@ -114,7 +113,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         Text("Available study time: $availableMinutes minutes")
         Slider(
             value = availableMinutes.toFloat(),
-            onValueChange = { availableMinutes = (it / 5f).roundToInt() * 5 },
+            onValueChange = { availableMinutes = StudyPlanBudget.snapAvailableMinutes(it) },
             valueRange = 10f..180f,
             steps = 33
         )
