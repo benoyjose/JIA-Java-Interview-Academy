@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { LessonContentWorkbench } from "./LessonContentWorkbench";
 import { BulkContentPublishing } from "../content/BulkContentPublishing";
 import { parseLessonDraftRecovery, serializeLessonDraftRecovery } from "./lessonDraftRecovery";
+import { mergePrerequisiteOptions, togglePrerequisiteSelection } from "./lessonPrerequisiteEditor";
 
 const PAGE_SIZE = 25;
 const statuses: Array<LessonStatus | "ALL"> = ["ALL", "DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"];
@@ -290,11 +291,7 @@ function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
       api.lessons({ status: "PUBLISHED", page: 0, size: 100 }, controller.signal),
       api.lessonPrerequisites(lesson.id, controller.signal),
     ]).then(([published, current]) => {
-      const options = new Map<string, PrerequisiteLesson>();
-      current.forEach(item => options.set(item.id, item));
-      published.items.forEach(item => options.set(item.id, { id: item.id, slug: item.slug, title: item.title }));
-      setAvailable([...options.values()].filter(item => item.id !== lesson.id)
-        .sort((left, right) => left.title.localeCompare(right.title) || left.slug.localeCompare(right.slug)));
+      setAvailable(mergePrerequisiteOptions(current, published.items, lesson.id));
       setSelectedIds(current.map(item => item.id).filter(id => id !== lesson.id));
       setTruncated(published.totalItems > published.items.length);
       setError("");
@@ -341,9 +338,7 @@ function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
       <div className="prerequisite-options">
         {filtered.map(item => <label key={item.id} className="prerequisite-option">
           <input type="checkbox" checked={selectedIds.includes(item.id)} disabled={saving}
-            onChange={event => setSelectedIds(current => event.target.checked
-              ? [...current, item.id]
-              : current.filter(id => id !== item.id))} />
+            onChange={event => setSelectedIds(current => togglePrerequisiteSelection(current, item.id, event.target.checked))} />
           <span><strong>{item.title}</strong><small>{item.slug}</small></span>
         </label>)}
       </div>}
