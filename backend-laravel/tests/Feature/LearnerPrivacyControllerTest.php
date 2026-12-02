@@ -17,7 +17,7 @@ final class LearnerPrivacyControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['learner_progress_events','learner_lesson_progress','learner_bookmarks','quiz_attempt_answers','quiz_attempts',
+        foreach (['learner_commitment_sessions','learner_daily_commitments','learner_progress_events','learner_lesson_progress','learner_bookmarks','quiz_attempt_answers','quiz_attempts',
             'learner_revision_schedules','learner_notification_preferences','learner_notifications','users'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -62,6 +62,29 @@ final class LearnerPrivacyControllerTest extends TestCase
             $t->string('title'); $t->string('message'); $t->json('payload'); $t->string('status');
             $t->timestamp('scheduled_at'); $t->timestamp('sent_at')->nullable(); $t->timestamp('created_at');
         });
+        Schema::create('learner_daily_commitments', function (Blueprint $t): void {
+            $t->uuid('id'); $t->uuid('user_id'); $t->date('local_date'); $t->string('timezone');
+            $t->unsignedSmallInteger('goal_minutes'); $t->unsignedSmallInteger('completed_minutes');
+            $t->unsignedSmallInteger('sessions_completed'); $t->timestamp('created_at'); $t->timestamp('updated_at');
+        });
+        Schema::create('learner_commitment_sessions', function (Blueprint $t): void {
+            $t->uuid('session_id'); $t->uuid('user_id'); $t->date('local_date');
+            $t->unsignedSmallInteger('minutes'); $t->timestamp('created_at');
+        });
+        DB::table('learner_daily_commitments')->insert([
+            ['id'=>'73000000-0000-0000-0000-000000000001','user_id'=>self::USER,'local_date'=>'2026-12-02',
+                'timezone'=>'UTC','goal_minutes'=>30,'completed_minutes'=>30,'sessions_completed'=>1,
+                'created_at'=>now(),'updated_at'=>now()],
+            ['id'=>'73000000-0000-0000-0000-000000000002','user_id'=>self::OTHER,'local_date'=>'2026-12-02',
+                'timezone'=>'UTC','goal_minutes'=>30,'completed_minutes'=>30,'sessions_completed'=>1,
+                'created_at'=>now(),'updated_at'=>now()],
+        ]);
+        DB::table('learner_commitment_sessions')->insert([
+            ['session_id'=>'74000000-0000-0000-0000-000000000001','user_id'=>self::USER,
+                'local_date'=>'2026-12-02','minutes'=>30,'created_at'=>now()],
+            ['session_id'=>'74000000-0000-0000-0000-000000000002','user_id'=>self::OTHER,
+                'local_date'=>'2026-12-02','minutes'=>30,'created_at'=>now()],
+        ]);
         DB::table('users')->insert([
             ['id'=>self::USER,'name'=>'Learner','email'=>'learner@example.test','status'=>'ACTIVE','password_hash'=>'never-export'],
             ['id'=>self::OTHER,'name'=>'Other','email'=>'other@example.test','status'=>'ACTIVE','password_hash'=>'other-secret'],
@@ -95,6 +118,10 @@ final class LearnerPrivacyControllerTest extends TestCase
         $this->assertSame('71000000-0000-0000-0000-000000000001', $payload['progressEvents'][0]['event_id']);
         $this->assertCount(1, $payload['bookmarks']);
         $this->assertSame('70000000-0000-0000-0000-000000000001', $payload['bookmarks'][0]['lesson_id']);
+        $this->assertCount(1, $payload['dailyCommitments']);
+        $this->assertSame('2026-12-02', $payload['dailyCommitments'][0]['local_date']);
+        $this->assertCount(1, $payload['commitmentSessions']);
+        $this->assertSame('74000000-0000-0000-0000-000000000001', $payload['commitmentSessions'][0]['session_id']);
     }
 
     public function test_export_requires_authenticated_jia_principal(): void
