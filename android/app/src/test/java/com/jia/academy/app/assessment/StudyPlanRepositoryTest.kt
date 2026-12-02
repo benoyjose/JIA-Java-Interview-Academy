@@ -50,6 +50,9 @@ class StudyPlanRepositoryTest {
         assertNotNull(stale.cachedAtMillis)
         assertEquals(20, stale.dailyMinutes)
         assertEquals(60, stale.availableMinutes)
+        assertThrows(IOException::class.java) {
+            runBlocking { repository.load("https://academy.example", 30) }
+        }
 
         status = 401
         assertThrows(IllegalStateException::class.java) {
