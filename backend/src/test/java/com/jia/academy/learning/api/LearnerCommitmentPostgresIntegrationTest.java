@@ -1,6 +1,7 @@
 package com.jia.academy.learning.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.jia.academy.security.CurrentUser;
 import java.time.Clock;
@@ -107,6 +108,39 @@ class LearnerCommitmentPostgresIntegrationTest {
         assertThat(result.get("completedMinutes")).isEqualTo(0);
         assertThat(result.get("goalMet")).isEqualTo(false);
         assertThat(result.get("streakDays")).isEqualTo(2);
+    }
+
+    @Test
+    void commitmentHistoryIsIsolatedToTheAuthenticatedLearner() {
+        CurrentUser owner = createLearner("commitment-owner");
+        CurrentUser other = createLearner("commitment-other");
+        LocalDate today = LocalDate.parse("2026-12-02");
+        jdbc.update("""
+                INSERT INTO learner_daily_commitments(
+                    id,user_id,local_date,timezone,goal_minutes,completed_minutes,sessions_completed)
+                VALUES (?, ?, ?,'UTC',30,30,1)
+                """, UUID.randomUUID(), owner.id(), today);
+        var controller = new LearnerCommitmentController(jdbc,
+                Clock.fixed(Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC));
+
+        Map<String, Object> result = controller.show(other, "UTC", null);
+
+        assertThat(result.get("completedMinutes")).isEqualTo(0);
+        assertThat(result.get("streakDays")).isEqualTo(0);
+        assertThat(result.get("completedStudyDays")).isEqualTo(0);
+        assertThat(result.get("weeklyGoalMet")).isEqualTo(false);
+    }
+
+    @Test
+    void invalidTimezoneIsRejectedAsAValidationError() {
+        CurrentUser learner = createLearner("commitment-invalid-zone");
+        var controller = new LearnerCommitmentController(jdbc, Clock.systemUTC());
+
+        assertThatThrownBy(() -> controller.show(learner, "Not/A_Real_Zone", null))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .satisfies(error -> assertThat(
+                        ((org.springframework.web.server.ResponseStatusException) error).getStatusCode().value())
+                        .isEqualTo(422));
     }
 
     private static CurrentUser createLearner(String prefix) {
