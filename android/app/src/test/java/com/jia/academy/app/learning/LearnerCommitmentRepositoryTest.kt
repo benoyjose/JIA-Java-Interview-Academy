@@ -27,17 +27,18 @@ class LearnerCommitmentRepositoryTest {
             URL("https://academy.example/api/v1/me/commitment/sessions"),
             snapshotJson()
         )
+        var requestedUrl: URL? = null
         val repository = LearnerCommitmentRepository(
             context,
             tokenProvider = { "test-access-token" },
-            connectionFactory = { connection }
+            connectionFactory = { url -> requestedUrl = url; connection }
         )
 
         val result = repository.recordSession("https://academy.example", "Asia/Kolkata", 35, sessionId)
 
         val request = JSONObject(connection.requestBody.toString(StandardCharsets.UTF_8.name()))
         assertEquals("POST", connection.requestMethod)
-        assertEquals("/api/v1/me/commitment/sessions", connection.url.path)
+        assertEquals("/api/v1/me/commitment/sessions", requestedUrl?.path)
         assertEquals("Asia/Kolkata", request.getString("timezone"))
         assertEquals(35, request.getInt("minutes"))
         assertEquals(sessionId, request.getString("sessionId"))
@@ -51,14 +52,15 @@ class LearnerCommitmentRepositoryTest {
             URL("https://academy.example/api/v1/me/commitment?timezone=Asia%2FKolkata"),
             snapshotJson()
         )
+        var requestedUrl: URL? = null
         val repository = LearnerCommitmentRepository(
             context,
             tokenProvider = { "test-access-token" },
-            connectionFactory = { connection }
+            connectionFactory = { url -> requestedUrl = url; connection }
         )
         repository.load("https://academy.example", "Asia/Kolkata")
-        assertEquals("/api/v1/me/commitment", connection.url.path)
-        assertEquals("timezone=Asia%2FKolkata", connection.url.query)
+        assertEquals("/api/v1/me/commitment", requestedUrl?.path)
+        assertEquals("timezone=Asia%2FKolkata", requestedUrl?.query)
 
         val unauthenticated = LearnerCommitmentRepository(context, tokenProvider = { null })
         assertThrows(IllegalStateException::class.java) {
