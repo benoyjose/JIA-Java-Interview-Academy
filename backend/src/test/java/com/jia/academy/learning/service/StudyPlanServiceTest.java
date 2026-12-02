@@ -46,6 +46,12 @@ class StudyPlanServiceTest {
                 .containsExactly("UNLOCK_PREREQUISITE", "SPACED_REVIEW", "PRACTICE_TOPIC");
     }
 
+    @Test void fiveMinuteDailyGoalIsHonoredWithoutOverallocating() {
+        var task = new StudyPlanService.Task("START_LESSON", "Start", "start", null, 15, "new", 50);
+        assertThat(service.allocate(List.of(task), 5)).singleElement()
+                .extracting(StudyPlanService.Task::minutes).isEqualTo(5);
+    }
+
     @Test void taskReasonCodesAndUnlockTargetsSurviveDailyBudgetAllocation() {
         var prerequisite = new StudyPlanService.Task("UNLOCK_PREREQUISITE", "Complete Java basics",
                 "java-basics", "java", 15, "Required before streams", 120, null,
