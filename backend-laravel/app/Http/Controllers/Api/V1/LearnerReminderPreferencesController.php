@@ -44,7 +44,9 @@ final class LearnerReminderPreferencesController
             'weeklyGoalDays' => ['required', 'integer', 'min:1', 'max:7'],
         ]);
 
-        if (($values['quietStart'] ?? null) === null xor ($values['quietEnd'] ?? null) === null) {
+        $hasQuietStart = ($values['quietStart'] ?? null) !== null;
+        $hasQuietEnd = ($values['quietEnd'] ?? null) !== null;
+        if ($hasQuietStart !== $hasQuietEnd) {
             abort(422, 'quietStart and quietEnd must both be set or both be empty.');
         }
 
