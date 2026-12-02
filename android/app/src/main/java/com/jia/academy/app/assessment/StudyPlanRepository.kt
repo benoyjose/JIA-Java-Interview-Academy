@@ -9,16 +9,22 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-class StudyPlanRepository(private val context: Context) {
-    suspend fun load(baseUrl: String, dailyMinutes: Int = 30): JiaStudyPlan = withContext(Dispatchers.IO) {
+class StudyPlanRepository(
+    private val context: Context,
+    private val sessionProvider: () -> Pair<String?, String?> = {
         val session = SecureSessionStore(context)
-        val token = session.accessToken()?.takeIf { it.isNotBlank() }
+        session.accessToken() to session.userId()
+    },
+    private val connectionFactory: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+) {
+    suspend fun load(baseUrl: String, dailyMinutes: Int = 30): JiaStudyPlan = withContext(Dispatchers.IO) {
+        val (sessionToken, userId) = sessionProvider()
+        val token = sessionToken?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("Sign in to generate your personalized study plan.")
-        val userId = session.userId()
         val cache = StudyPlanCacheStore(context)
         val url = baseUrl.trimEnd('/') + "/api/v1/me/study-plan?dailyMinutes=" +
             StudyPlanBudget.clampAvailableMinutes(dailyMinutes)
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+        val connection = connectionFactory(URL(url)).apply {
             requestMethod = "GET"
             connectTimeout = 8000
             readTimeout = 10000
