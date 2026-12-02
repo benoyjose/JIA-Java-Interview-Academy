@@ -200,7 +200,7 @@ paths:
                 required: [academyId, generatedAt, dailyMinutes, availableMinutes, dailyGoalMinutes, weeklyGoalDays, planVersion, masteryModelVersion, curriculumFingerprint, curriculumPrerequisitesEnabled, tasks]
                 properties:
                   academyId: { type: string, format: uuid }
-                  dailyMinutes: { type: integer, minimum: 10, maximum: 180, description: Effective plan budget after applying the saved daily goal and available time }
+                  dailyMinutes: { type: integer, minimum: 5, maximum: 180, description: Effective plan budget after applying the saved daily goal and available time }
                   availableMinutes: { type: integer, minimum: 10, maximum: 180, description: Learner-selected available study time for this plan request }
                   dailyGoalMinutes: { type: integer, minimum: 0, maximum: 240, description: Persisted learner daily study goal; zero means no daily goal cap }
                   weeklyGoalDays: { type: integer, minimum: 1, maximum: 7, description: Persisted learner weekly study-day target }
