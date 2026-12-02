@@ -329,13 +329,15 @@ public class ProgressEventService {
         var rows = jdbc.query("""
                 SELECT e.event_id,e.event_type,e.occurred_at,l.slug FROM learner_progress_events e
                 LEFT JOIN lessons l ON l.id=e.lesson_id
-                WHERE e.user_id=? AND e.academy_code=? AND (? IS NULL OR e.event_type=?)
-                  AND (? IS NULL OR (e.occurred_at,e.event_id) < (?,?))
+                WHERE e.user_id=? AND e.academy_code=?
+                  AND (CAST(? AS VARCHAR) IS NULL OR e.event_type=CAST(? AS VARCHAR))
+                  AND (CAST(? AS TIMESTAMPTZ) IS NULL OR
+                       (e.occurred_at,e.event_id) < (CAST(? AS TIMESTAMPTZ),CAST(? AS UUID)))
                 ORDER BY e.occurred_at DESC,e.event_id DESC LIMIT ?
                 """, (rs,row) -> new HistoryItem(rs.getObject("event_id",UUID.class),rs.getString("event_type"),
                 rs.getTimestamp("occurred_at").toInstant(),rs.getString("slug")),
                 user.id(),academyId.toString(),normalizedType,normalizedType,
-                after==null?null:after.occurredAt(),after==null?null:after.occurredAt(),after==null?null:after.eventId(),size+1);
+                after==null?null:java.sql.Timestamp.from(after.occurredAt()),after==null?null:java.sql.Timestamp.from(after.occurredAt()),after==null?null:after.eventId(),size+1);
         boolean more=rows.size()>size;
         var items=more?java.util.List.copyOf(rows.subList(0,size)):java.util.List.copyOf(rows);
         String next=more&&!items.isEmpty()?encodeCursor(items.getLast()):null;
