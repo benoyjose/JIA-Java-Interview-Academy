@@ -44,7 +44,8 @@ public class StudyPlanController {
         // Only surface prerequisites that are still needed by an incomplete published lesson
         // and whose own prerequisites have already been completed.
         jdbc.query("""
-            SELECT DISTINCT prerequisite.slug,prerequisite.title,prerequisite_category.slug topic_slug
+            SELECT prerequisite.slug,prerequisite.title,prerequisite_category.slug topic_slug,
+                   string_agg(DISTINCT dependent.slug, ',' ORDER BY dependent.slug) unlocks_lesson_slugs
             FROM lesson_prerequisites edge
             JOIN lessons dependent ON dependent.id=edge.lesson_id AND dependent.status='PUBLISHED'
             JOIN categories dependent_category ON dependent_category.id=dependent.category_id
@@ -72,11 +73,14 @@ public class StudyPlanController {
                           AND parent_done.status='COMPLETED'
                     )
               )
+            GROUP BY prerequisite.slug,prerequisite.title,prerequisite_category.slug
             ORDER BY prerequisite.slug ASC LIMIT 25
             """, (RowCallbackHandler) rs -> candidates.add(new Task(
                 "UNLOCK_PREREQUISITE", "Complete prerequisite: " + rs.getString("title"),
                 rs.getString("slug"), rs.getString("topic_slug"), 15,
-                "Required before one or more published lessons can be started", 120)),
+                "Required before one or more published lessons can be started", 120, null,
+                "PREREQUISITE_REQUIRED",
+                java.util.Arrays.stream(rs.getString("unlocks_lesson_slugs").split(",")).toList())),
             academy, user.id(), user.id(), user.id());
         // Due reviews are placed before routine continuation/practice. The server owns due dates.
         jdbc.query("""
