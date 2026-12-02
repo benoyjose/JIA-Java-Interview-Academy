@@ -45,7 +45,7 @@ final class LearnerReminderPreferencesControllerTest extends TestCase
         self::assertSame('', $payload['quietEnd']);
         self::assertSame(30, $payload['dailyGoalMinutes']);
         self::assertSame(5, $payload['weeklyGoalDays']);
-        self::assertDatabaseMissing('learner_reminder_preferences', ['user_id' => self::USER]);
+        $this->assertDatabaseMissing('learner_reminder_preferences', ['user_id' => self::USER]);
     }
 
     public function test_update_persists_goals_and_preserves_reminder_configuration(): void
