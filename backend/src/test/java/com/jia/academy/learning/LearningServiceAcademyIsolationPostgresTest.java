@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.learning.service.LearningService;
 import com.jia.academy.learning.service.ProgressEventService;
+import com.jia.academy.content.service.CurriculumPrerequisiteAdminService;
 import com.jia.academy.learning.service.StudyPlanService;
 import com.jia.academy.learning.api.StudyPlanController;
 import com.jia.academy.security.CurrentUser;
@@ -612,6 +613,49 @@ class LearningServiceAcademyIsolationPostgresTest {
                 .isInstanceOf(ResponseStatusException.class);
     }
 
+    @Test
+    void curriculumAdminCanReplacePrerequisitesAndAuditTheChange() {
+        CurrentUser baseActor = createLearner("curriculum-admin");
+        CurrentUser admin = new CurrentUser(baseActor.id(), baseActor.name(), baseActor.email(),
+                List.of("ADMIN"), List.of("content.create"), List.of(JIA_ID));
+        String prerequisiteSlug = createPublishedLesson("admin-prerequisite");
+        String dependentSlug = createPublishedLesson("admin-dependent");
+        UUID prerequisiteId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, prerequisiteSlug);
+        UUID dependentId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, dependentSlug);
+        CurriculumPrerequisiteAdminService service = new CurriculumPrerequisiteAdminService(jdbc);
+
+        var saved = service.replace(dependentId, List.of(prerequisiteId), admin);
+
+        assertThat(saved).hasSize(1);
+        assertThat(saved.getFirst().slug()).isEqualTo(prerequisiteSlug);
+        assertThat(service.get(dependentId, admin)).extracting(
+                CurriculumPrerequisiteAdminService.PrerequisiteItem::id).containsExactly(prerequisiteId);
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM audit_events
+                WHERE actor_user_id=? AND action='CURRICULUM_PREREQUISITES_UPDATED' AND entity_id=?
+                """, Integer.class, admin.id(), dependentId)).isEqualTo(1);
+    }
+
+    @Test
+    void curriculumAdminRejectsSelfDuplicateCrossAcademyAndCyclicPrerequisites() {
+        CurrentUser baseActor = createLearner("curriculum-admin-validation");
+        CurrentUser admin = new CurrentUser(baseActor.id(), baseActor.name(), baseActor.email(),
+                List.of("ADMIN"), List.of("content.create"), List.of(JIA_ID));
+        String firstSlug = createPublishedLesson("admin-cycle-first");
+        String secondSlug = createPublishedLesson("admin-cycle-second");
+        UUID firstId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, firstSlug);
+        UUID secondId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, secondSlug);
+        CurriculumPrerequisiteAdminService service = new CurriculumPrerequisiteAdminService(jdbc);
+
+        assertStatus(400, () -> service.replace(firstId, List.of(firstId), admin));
+        assertStatus(400, () -> service.replace(firstId, List.of(secondId, secondId), admin));
+        assertStatus(400, () -> service.replace(firstId, List.of(otherLessonId), admin));
+
+        service.replace(firstId, List.of(secondId), admin);
+        assertStatus(409, () -> service.replace(secondId, List.of(firstId), admin));
+        assertThat(service.get(secondId, admin)).isEmpty();
+    }
+
     private CurrentUser createLearner(String prefix) {
         UUID userId = UUID.randomUUID();
         String email = prefix + "-" + userId + "@example.test";
@@ -652,6 +696,13 @@ class LearningServiceAcademyIsolationPostgresTest {
         jdbc.update("UPDATE lessons SET status='PUBLISHED',published_revision_id=? WHERE id=?",
                 revisionId, lessonId);
         return slug;
+    }
+
+    private static void assertStatus(int status, Runnable action) {
+        assertThatThrownBy(action::run)
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value())
+                        .isEqualTo(status));
     }
 
     private static void assertNotFound(Runnable action) {
