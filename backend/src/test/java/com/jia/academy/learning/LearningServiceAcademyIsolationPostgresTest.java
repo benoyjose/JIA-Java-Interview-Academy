@@ -340,6 +340,29 @@ class LearningServiceAcademyIsolationPostgresTest {
     }
 
     @Test
+    void studyPlanCombinesAvailableTimeWithSavedDailyAndWeeklyGoals() {
+        CurrentUser goalLearner = createLearner("goal-limited-plan");
+        jdbc.update("""
+                INSERT INTO learner_reminder_preferences(
+                    user_id,enabled,timezone,reminder_time,daily_goal_minutes,weekly_goal_days)
+                VALUES (?,false,'Asia/Kolkata','19:00',20,4)
+                """, goalLearner.id());
+
+        var controller = new StudyPlanController(jdbc, new StudyPlanService());
+        var limited = controller.show(goalLearner, null, 60);
+        assertThat(limited.get("availableMinutes")).isEqualTo(60);
+        assertThat(limited.get("dailyGoalMinutes")).isEqualTo(20);
+        assertThat(limited.get("weeklyGoalDays")).isEqualTo(4);
+        assertThat(limited.get("dailyMinutes")).isEqualTo(20);
+
+        jdbc.update("UPDATE learner_reminder_preferences SET daily_goal_minutes=0 WHERE user_id=?",
+                goalLearner.id());
+        var uncapped = controller.show(goalLearner, null, 60);
+        assertThat(uncapped.get("dailyGoalMinutes")).isEqualTo(0);
+        assertThat(uncapped.get("dailyMinutes")).isEqualTo(60);
+    }
+
+    @Test
     void learnerWithPartialHistoryReceivesAnExplainableContinuationTask() {
         CurrentUser returningLearner = createLearner("partial-plan");
         String slug = createPublishedLesson("partial-plan");

@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -26,8 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
+import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
@@ -92,24 +96,85 @@ fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
 fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { StudyPlanRepository(context) }
+    val goalsRepository = remember(context) { StudyGoalPreferencesRepository(context) }
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<com.jia.academy.app.assessment.JiaStudyPlan?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var goalError by remember { mutableStateOf<String?>(null) }
+    var goalPreferences by remember { mutableStateOf<StudyGoalPreferences?>(null) }
+    var savingGoals by remember { mutableStateOf(false) }
+    var availableMinutes by rememberSaveable { mutableIntStateOf(30) }
+    var dailyGoalMinutes by rememberSaveable { mutableIntStateOf(30) }
+    var weeklyGoalDays by rememberSaveable { mutableIntStateOf(5) }
+
     suspend fun refresh() {
         loading = true
-        runCatching { repository.load(baseUrl) }
+        runCatching { repository.load(baseUrl, availableMinutes) }
             .onSuccess { plan = it; error = null }
             .onFailure { error = it.message ?: "Unable to load your study plan." }
         loading = false
     }
-    LaunchedEffect(Unit) { refresh() }
+    suspend fun loadGoals() {
+        runCatching { goalsRepository.load(baseUrl) }
+            .onSuccess {
+                goalPreferences = it
+                dailyGoalMinutes = it.dailyGoalMinutes.coerceIn(0, 240)
+                weeklyGoalDays = it.weeklyGoalDays.coerceIn(1, 7)
+                goalError = null
+            }
+            .onFailure { goalError = it.message ?: "Unable to load study goals." }
+    }
+    LaunchedEffect(Unit) {
+        loadGoals()
+        refresh()
+    }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Your adaptive study plan", style = MaterialTheme.typography.headlineSmall)
-        Text("Prerequisites, weak areas and due reviews are ordered by the server's explainable plan.")
+        Text("Choose today's available time and your daily/weekly study goals. The server combines them with prerequisites, weak areas and due reviews.")
+        Text("Available study time: $availableMinutes minutes")
+        Slider(
+            value = availableMinutes.toFloat(),
+            onValueChange = { availableMinutes = StudyPlanBudget.snapAvailableMinutes(it) },
+            valueRange = 10f..180f,
+            steps = 33
+        )
+        Text(if (dailyGoalMinutes == 0) "Daily study goal: none" else "Daily study goal: $dailyGoalMinutes minutes")
+        Slider(
+            value = dailyGoalMinutes.toFloat(),
+            onValueChange = { dailyGoalMinutes = StudyPlanBudget.snapDailyGoalMinutes(it) },
+            valueRange = 0f..240f,
+            steps = 47
+        )
+        Text("Weekly study target: $weeklyGoalDays days")
+        Slider(
+            value = weeklyGoalDays.toFloat(),
+            onValueChange = { weeklyGoalDays = it.roundToInt().coerceIn(1, 7) },
+            valueRange = 1f..7f,
+            steps = 5
+        )
+        Text("Study goals do not enable reminders; your existing notification setting is preserved.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        goalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(enabled = !savingGoals && goalPreferences != null, onClick = {
+            scope.launch {
+                val current = goalPreferences ?: return@launch
+                savingGoals = true
+                runCatching {
+                    goalsRepository.saveGoals(baseUrl, current, dailyGoalMinutes, weeklyGoalDays)
+                }.onSuccess {
+                    goalPreferences = it
+                    goalError = null
+                    refresh()
+                }.onFailure {
+                    goalError = it.message ?: "Unable to save study goals."
+                }
+                savingGoals = false
+            }
+        }) { Text(if (savingGoals) "Saving goals…" else "Save study goals") }
         if (loading) Text("Building your plan…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         plan?.let { StudyPlanScreen(it) }
-        TextButton(onClick = { scope.launch { refresh() } }) { Text("Refresh plan") }
+        Button(enabled = !loading, onClick = { scope.launch { refresh() } }) { Text("Build my plan") }
     }
 }

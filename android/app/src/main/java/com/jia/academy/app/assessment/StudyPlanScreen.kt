@@ -14,7 +14,11 @@ fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
  Card(modifier.fillMaxWidth()) {
   Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
    Text("Your daily study plan", style = MaterialTheme.typography.titleMedium)
-   Text(plan.dailyMinutes.toString() + " minute target · " + plan.tasks.sumOf { it.minutes } + " planned", style = MaterialTheme.typography.bodySmall)
+   Text(
+   plan.dailyMinutes.toString() + " min plan · " + (if (plan.dailyGoalMinutes == 0) "no daily goal" else plan.dailyGoalMinutes.toString() + " min daily goal") + " · " +
+    plan.weeklyGoalDays + " days/week · " + plan.availableMinutes + " min available",
+   style = MaterialTheme.typography.bodySmall
+  )
    if (plan.tasks.isEmpty()) Text("Great work—no weak topics or unfinished lessons were returned.")
    plan.tasks.forEachIndexed { index, task ->
     Text((index + 1).toString() + ". " + task.title + " · " + task.minutes + " min", style = MaterialTheme.typography.bodyMedium)

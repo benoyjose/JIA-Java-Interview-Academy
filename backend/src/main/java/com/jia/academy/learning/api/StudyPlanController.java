@@ -39,6 +39,18 @@ public class StudyPlanController {
         if (dailyMinutes < 10 || dailyMinutes > 180)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dailyMinutes must be between 10 and 180");
 
+        GoalSettings goals = jdbc.query("""
+                SELECT daily_goal_minutes,weekly_goal_days
+                FROM learner_reminder_preferences WHERE user_id=?
+                """, (rs, rowNum) -> new GoalSettings(
+                    rs.getInt("daily_goal_minutes"), rs.getInt("weekly_goal_days")),
+                user.id()).stream().findFirst().orElse(new GoalSettings(30, 5));
+        // A zero daily goal means the learner has disabled the target; otherwise
+        // keep the plan within both today's available time and the saved daily goal.
+        int goalBudget = goals.dailyGoalMinutes() == 0
+                ? dailyMinutes : Math.max(10, goals.dailyGoalMinutes());
+        int effectiveBudget = Math.min(dailyMinutes, goalBudget);
+
         List<Task> candidates = new ArrayList<>();
         // Unlock the next eligible prerequisite before suggesting dependent lessons.
         // Only surface prerequisites that are still needed by an incomplete published lesson
@@ -196,10 +208,19 @@ public class StudyPlanController {
                 )
                 """, String.class, academy, academy);
 
-        return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", dailyMinutes,
-            "planVersion", 3, "masteryModelVersion", MasteryRuleEngine.MODEL_VERSION,
-            "curriculumFingerprint", curriculumFingerprint,
-            "curriculumPrerequisitesEnabled", true,
-            "tasks", planner.allocate(candidates, dailyMinutes));
+        return Map.ofEntries(
+            Map.entry("academyId", academy.toString()),
+            Map.entry("generatedAt", Instant.now()),
+            Map.entry("dailyMinutes", effectiveBudget),
+            Map.entry("planVersion", 3),
+            Map.entry("masteryModelVersion", MasteryRuleEngine.MODEL_VERSION),
+            Map.entry("curriculumFingerprint", curriculumFingerprint),
+            Map.entry("curriculumPrerequisitesEnabled", true),
+            Map.entry("availableMinutes", dailyMinutes),
+            Map.entry("dailyGoalMinutes", goals.dailyGoalMinutes()),
+            Map.entry("weeklyGoalDays", goals.weeklyGoalDays()),
+            Map.entry("tasks", planner.allocate(candidates, effectiveBudget)));
     }
+
+    private record GoalSettings(int dailyGoalMinutes, int weeklyGoalDays) {}
 }
