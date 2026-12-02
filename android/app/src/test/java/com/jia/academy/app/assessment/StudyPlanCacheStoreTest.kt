@@ -51,7 +51,7 @@ class StudyPlanCacheStoreTest {
         cache.save(null, 30, """{"dailyMinutes":30,"tasks":[]}""", 1_801_234_567_000L)
         cache.save("  ", 30, """{"dailyMinutes":30,"tasks":[]}""", 1_801_234_567_000L)
 
-        assertNull(cache.load(null))
+        assertNull(cache.load(null, 30))
         assertNull(cache.load("  ", 30))
     }
 }
