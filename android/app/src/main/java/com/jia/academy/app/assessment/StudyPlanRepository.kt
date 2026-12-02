@@ -33,12 +33,16 @@ class StudyPlanRepository(private val context: Context) {
       item.getJSONArray("unlocksLessonSlugs").getString(unlockIndex)
      })
    }
+   val effectiveBudget = StudyPlanBudget.clamp(json.optInt("dailyMinutes", dailyMinutes))
    JiaStudyPlan(
-    StudyPlanBudget.clamp(json.optInt("dailyMinutes", dailyMinutes)),
-    StudyPlanBudget.allocate(parsed, dailyMinutes),
+    effectiveBudget,
+    StudyPlanBudget.allocate(parsed, effectiveBudget),
     json.optInt("planVersion", 0),
     json.optInt("masteryModelVersion", 0),
-    json.optString("curriculumFingerprint").takeIf { it.matches(Regex("[a-f0-9]{32}")) }
+    json.optString("curriculumFingerprint").takeIf { it.matches(Regex("[a-f0-9]{32}")) },
+    json.optInt("availableMinutes", dailyMinutes),
+    json.optInt("dailyGoalMinutes", 30),
+    json.optInt("weeklyGoalDays", 5)
    )
   } finally { connection.disconnect() }
  }
