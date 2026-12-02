@@ -24,6 +24,13 @@ class StudyPlanBudgetTest {
   assertEquals(65, StudyPlanBudget.snapDailyGoalMinutes(66f))
   assertEquals(240, StudyPlanBudget.snapDailyGoalMinutes(300f))
  }
+ @Test fun planModelRetainsAvailableTimeAndSavedGoalTargets() {
+  val plan = JiaStudyPlan(20, emptyList(), 4, 1, "b".repeat(32), 60, 20, 4)
+  assertEquals(20, plan.dailyMinutes)
+  assertEquals(60, plan.availableMinutes)
+  assertEquals(20, plan.dailyGoalMinutes)
+  assertEquals(4, plan.weeklyGoalDays)
+ }
  @Test fun emptyPlanRemainsEmpty() { assertEquals(emptyList<JiaStudyPlanTask>(), StudyPlanBudget.allocate(emptyList(),30)) }
  @Test fun versionMetadataIsRetainedOnTheStudyPlanModel() {
   val plan = JiaStudyPlan(30, listOf(JiaStudyPlanTask("SPACED_REVIEW","Review","review",null,10,"due","2026-11-30T12:00:00Z")), 3, 1, "a".repeat(32))
