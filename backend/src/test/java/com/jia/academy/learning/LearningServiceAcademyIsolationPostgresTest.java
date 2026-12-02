@@ -460,7 +460,7 @@ class LearningServiceAcademyIsolationPostgresTest {
         assertThat(firstPage.pageSize()).isEqualTo(2);
         assertThat(firstPage.summary()).anySatisfy(count -> {
             assertThat(count.eventType()).isEqualTo("QUESTION_ANSWERED");
-            assertThat(count.total()).isEqualTo(2);
+            assertThat(count.count()).isEqualTo(2);
         });
 
         var secondPage = events.history(historyLearner, JIA_ID, 2, firstPage.nextCursor(), null);
