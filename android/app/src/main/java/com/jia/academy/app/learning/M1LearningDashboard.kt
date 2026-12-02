@@ -119,7 +119,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         runCatching { goalsRepository.load(baseUrl) }
             .onSuccess {
                 goalPreferences = it
-                dailyGoalMinutes = it.dailyGoalMinutes.coerceIn(5, 240)
+                dailyGoalMinutes = it.dailyGoalMinutes.coerceIn(0, 240)
                 weeklyGoalDays = it.weeklyGoalDays.coerceIn(1, 7)
                 goalError = null
             }
@@ -139,12 +139,12 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
             valueRange = 10f..180f,
             steps = 33
         )
-        Text("Daily study goal: $dailyGoalMinutes minutes")
+        Text(if (dailyGoalMinutes == 0) "Daily study goal: none" else "Daily study goal: $dailyGoalMinutes minutes")
         Slider(
             value = dailyGoalMinutes.toFloat(),
             onValueChange = { dailyGoalMinutes = StudyPlanBudget.snapDailyGoalMinutes(it) },
-            valueRange = 5f..240f,
-            steps = 46
+            valueRange = 0f..240f,
+            steps = 47
         )
         Text("Weekly study target: $weeklyGoalDays days")
         Slider(
