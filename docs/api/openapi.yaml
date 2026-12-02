@@ -212,12 +212,14 @@ paths:
                       type: object
                       required: [kind, title, minutes, reason]
                       properties:
-                        kind: { type: string, enum: [START_LESSON, CONTINUE_LESSON, PRACTICE_TOPIC, SPACED_REVIEW] }
+                        kind: { type: string, enum: [START_LESSON, CONTINUE_LESSON, PRACTICE_TOPIC, SPACED_REVIEW, UNLOCK_PREREQUISITE] }
                         title: { type: string }
                         lessonSlug: { type: [string, 'null'] }
                         topicSlug: { type: [string, 'null'] }
                         minutes: { type: integer, minimum: 1 }
                         reason: { type: string }
+                        reasonCode: { type: string, enum: [NEW_LEARNER_START, CONTINUE_LESSON, WEAK_TOPIC, REVIEW_DUE, PREREQUISITE_REQUIRED, RECOMMENDED], description: Stable machine-readable explanation for the recommendation }
+                        unlocksLessonSlugs: { type: array, items: { type: string }, description: Published dependent lessons made eligible after completing this prerequisite }
                         dueAt: { type: [string, 'null'], format: date-time, description: Scheduled review due timestamp; null for non-review tasks }
                         priority: { type: integer }
         '400': { $ref: '#/components/responses/BadRequest' }
