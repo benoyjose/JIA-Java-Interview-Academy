@@ -41,7 +41,7 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         val store = OfflineLearningStore(applicationContext)
         store.recordSyncAttempt()
         try {
-            val token = ensureAccessToken(baseUrl, sessionStore)
+            val token = ensureAccessToken(baseUrl, sessionStore, store)
             downloadReleaseLessons(baseUrl, token, store)
             val (progressCount, bookmarkCount) = syncPendingEvents(baseUrl, token, store, sessionStore)
             store.recordSyncSuccess(progressCount, bookmarkCount)
@@ -113,7 +113,7 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
             // content download). Refresh once and retry the identical batch body before
             // classifying the response; the durable queue remains untouched until receipts pass.
             if (ProgressSyncUnauthorizedPolicy.shouldRefresh(status)) {
-                activeToken = ensureAccessToken(baseUrl, sessionStore)
+                activeToken = ensureAccessToken(baseUrl, sessionStore, store)
                 val retryResponse = request(baseUrl, "/me/progress-events/batch", activeToken, "POST", body)
                 status = retryResponse.first
                 responseBody = retryResponse.second
@@ -168,11 +168,15 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         }
     }
 
-    private suspend fun ensureAccessToken(baseUrl: String, store: SecureSessionStore): String {
-        val accessToken = store.accessToken() ?: throw IllegalStateException("Sign in to synchronize learning activity")
+    private suspend fun ensureAccessToken(
+        baseUrl: String, sessionStore: SecureSessionStore, offlineStore: OfflineLearningStore
+    ): String {
+        val accessToken = sessionStore.accessToken()
+            ?: throw IllegalStateException("Sign in to synchronize learning activity")
         val auth = AuthRepository()
         try {
-            auth.currentUser(baseUrl, accessToken)
+            val account = auth.currentUser(baseUrl, accessToken)
+            offlineStore.bindQueueOwner(account.id)
             return accessToken
         } catch (error: AuthHttpException) {
             when (SessionValidationPolicy.classify(error.statusCode)) {
@@ -181,11 +185,11 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
                 SessionValidationAction.FAIL -> throw IllegalStateException(error.message ?: "Session validation rejected", error)
             }
         }
-        val refreshToken = store.refreshToken()
+        val refreshToken = sessionStore.refreshToken()
             ?: throw IllegalStateException("Your session expired. Sign in again to synchronize learning activity.")
         return SharedSessionRefreshCoordinator.instance.refreshIfUnchanged(
             rejectedAccessToken = accessToken,
-            currentAccessToken = { store.accessToken() },
+            currentAccessToken = { sessionStore.accessToken() },
             refreshAndPersist = {
                 val session = auth.refresh(baseUrl, refreshToken)
                 val userJson = JSONObject()
@@ -194,7 +198,8 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
                     .put("email", session.account.email)
                     .put("roles", org.json.JSONArray(session.account.roles))
                     .toString()
-                store.save(session.accessToken, session.refreshToken, session.expiresAt, userJson)
+                sessionStore.save(session.accessToken, session.refreshToken, session.expiresAt, userJson)
+                offlineStore.bindQueueOwner(session.account.id)
                 session.accessToken
             }
         )
