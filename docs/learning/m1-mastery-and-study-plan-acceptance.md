@@ -20,7 +20,7 @@ Each event has a stable event ID, learner and academy scope resolved by the serv
 6. Timezone and local study-day boundaries are explicit; DST changes must not double-count daily goals.
 
 ## Minimum learner plan response
-Return plan version, generated timestamp, algorithm/curriculum versions, goal target, ordered actionable items, reason codes, prerequisites, estimated duration, due-review date where relevant, and a non-blocking explanation for items unavailable offline.
+Return plan version, generated timestamp, algorithm/curriculum versions, persisted daily goal, weekly goal days, available-time budget, ordered actionable items, stable reason codes, prerequisite unlock targets, estimated duration, due-review date where relevant, and a non-blocking explanation for items unavailable offline.
 
 ## Test scenarios
 - Fresh learner; learner with only lesson views; learner with quiz attempts; weak objective; overdue review.
@@ -34,7 +34,7 @@ Return plan version, generated timestamp, algorithm/curriculum versions, goal ta
 ## Delivery checklist
 - Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans, displays review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states.
+- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states.
 - Laravel mirrors shared API behavior only; no second production writer.
 - Content completeness and mastery semantics coordinate with curriculum epic #159.
 - Do not close #186 until end-to-end API/client and regression criteria pass.
