@@ -8,6 +8,14 @@ class StudyPlanBudgetTest {
   val plan = StudyPlanBudget.allocate(tasks,20)
   assertEquals(20, plan.sumOf { it.minutes }); assertEquals(5, plan.last().minutes)
  }
+ @Test fun prerequisiteReasonAndUnlockTargetsSurviveBudgetAllocation() {
+  val task = JiaStudyPlanTask("UNLOCK_PREREQUISITE","Complete Java basics","java-basics","java",
+   15,"Required before streams",null,"PREREQUISITE_REQUIRED",listOf("streams","collections"))
+  val allocated = StudyPlanBudget.allocate(listOf(task),10).single()
+  assertEquals("PREREQUISITE_REQUIRED", allocated.reasonCode)
+  assertEquals(listOf("streams","collections"), allocated.unlocksLessonSlugs)
+  assertEquals(10, allocated.minutes)
+ }
  @Test fun emptyPlanRemainsEmpty() { assertEquals(emptyList<JiaStudyPlanTask>(), StudyPlanBudget.allocate(emptyList(),30)) }
  @Test fun versionMetadataIsRetainedOnTheStudyPlanModel() {
   val plan = JiaStudyPlan(30, listOf(JiaStudyPlanTask("SPACED_REVIEW","Review","review",null,10,"due","2026-11-30T12:00:00Z")), 3, 1, "a".repeat(32))
