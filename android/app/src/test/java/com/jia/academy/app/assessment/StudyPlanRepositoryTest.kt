@@ -35,7 +35,7 @@ class StudyPlanRepositoryTest {
     }
 
     @Test
-    fun transientServerFailureReturnsAccountScopedStalePlanButAuthFailureDoesNot() = runBlocking {
+    fun transientServerFailureReturnsAccountScopedStalePlanButAuthFailureDoesNot() {\n        runBlocking {
         var status = 200
         val connectionFactory: (URL) -> HttpURLConnection = { url -> FakeConnection(url, { status }, payload) }
         val repository = StudyPlanRepository(context, { "test-token" to "learner-a" }, connectionFactory)
@@ -57,6 +57,7 @@ class StudyPlanRepositoryTest {
         status = 401
         assertThrows(IllegalStateException::class.java) {
             runBlocking { repository.load("https://academy.example", 60) }
+        }
         }
     }
 
