@@ -93,7 +93,7 @@ final class LearnerReminderPreferencesControllerTest extends TestCase
             'timezone' => 'UTC',
             'reminderTime' => '19:00',
             'quietStart' => '22:00',
-            'quietEnd' => '',
+            'quietEnd' => null,
             'dailyGoalMinutes' => 30,
             'weeklyGoalDays' => 5,
         ]);
