@@ -237,7 +237,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         Button(enabled = commitment != null && !recordingSession && pendingSessionLoaded, onClick = {
             scope.launch {
                 val activeOwner = SecureSessionStore(context).userId()
-                val existingSessionCanBeRetried = pendingSessionId != null && pendingSessionOwner == activeOwner
+                val existingSessionCanBeRetried = !activeOwner.isNullOrBlank() && pendingSessionId != null && pendingSessionOwner == activeOwner
                 val pending = if (existingSessionCanBeRetried) {
                     PendingCommitmentSession(
                         pendingSessionId!!, pendingSessionMinutes,
