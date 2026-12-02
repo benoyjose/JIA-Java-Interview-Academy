@@ -9,6 +9,8 @@ data class JiaStudyPlan(
 )
 object StudyPlanBudget {
  fun clamp(minutes: Int): Int = minutes.coerceIn(10, 180)
+ fun snapAvailableMinutes(minutes: Float): Int =
+  ((minutes.coerceIn(10f, 180f) / 5f).let { kotlin.math.round(it) } .toInt() * 5).coerceIn(10, 180)
  fun allocate(tasks: List<JiaStudyPlanTask>, requestedMinutes: Int): List<JiaStudyPlanTask> {
   var budget = clamp(requestedMinutes)
   return tasks.mapNotNull { task ->
