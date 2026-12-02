@@ -36,7 +36,7 @@ class LearnerPrivacyExportServiceTest {
         var archive = service.export(learner);
 
         assertThat(archive).containsKeys("formatVersion", "generatedAt", "profile",
-                "lessonProgress", "bookmarks", "quizAttempts", "quizResponses",
+                "lessonProgress", "progressEvents", "bookmarks", "quizAttempts", "quizResponses",
                 "revisionSchedule", "notificationPreferences", "notifications");
         assertThat(archive.get("formatVersion")).isEqualTo(1);
         assertThat(archive.get("generatedAt")).isInstanceOf(String.class);
@@ -44,6 +44,6 @@ class LearnerPrivacyExportServiceTest {
                 "refreshToken", "providerSecret", "answerKey", "hiddenTests");
         // Eight learner-owned collections are fetched; each SQL call receives only the
         // authenticated principal's UUID, never a client-supplied identifier.
-        verify(jdbc, times(8)).queryForList(anyString(), eq(learnerId));
+        verify(jdbc, times(9)).queryForList(anyString(), eq(learnerId));
     }
 }
