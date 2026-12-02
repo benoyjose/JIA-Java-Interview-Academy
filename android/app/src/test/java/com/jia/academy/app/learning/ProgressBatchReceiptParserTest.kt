@@ -76,6 +76,22 @@ class ProgressBatchReceiptParserTest {
     }
 
     @Test
+    fun rejectsMalformedReceiptTimestampsBeforeQueueAcknowledgement() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(
+                """{"acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"not-a-timestamp"}]}""",
+                listOf("e-1")
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(
+                """{"acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"2026-13-40T99:99:99Z"}]}""",
+                listOf("e-1")
+            )
+        }
+    }
+
+    @Test
     fun retriesOnlyTransientBatchStatuses() {
         assertEquals(BatchSyncResponseAction.ACKNOWLEDGE, ProgressBatchSyncResponsePolicy.classify(200))
         assertEquals(BatchSyncResponseAction.RETRY, ProgressBatchSyncResponsePolicy.classify(429))
