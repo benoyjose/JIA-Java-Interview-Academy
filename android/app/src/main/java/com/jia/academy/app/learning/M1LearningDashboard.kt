@@ -11,7 +11,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,13 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
-import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
@@ -135,29 +129,14 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Your adaptive study plan", style = MaterialTheme.typography.headlineSmall)
         Text("Choose today's available time and your daily/weekly study goals. The server combines them with prerequisites, weak areas and due reviews.")
-        Text("Available study time: $availableMinutes minutes")
-        Slider(
-            value = availableMinutes.toFloat(),
-            onValueChange = { availableMinutes = StudyPlanBudget.snapAvailableMinutes(it) },
-            valueRange = 10f..180f,
-            steps = 33
+        StudyPlanGoalControls(
+            availableMinutes = availableMinutes,
+            dailyGoalMinutes = dailyGoalMinutes,
+            weeklyGoalDays = weeklyGoalDays,
+            onAvailableMinutesChange = { availableMinutes = it },
+            onDailyGoalMinutesChange = { dailyGoalMinutes = it },
+            onWeeklyGoalDaysChange = { weeklyGoalDays = it }
         )
-        Text(if (dailyGoalMinutes == 0) "Daily study goal: none" else "Daily study goal: $dailyGoalMinutes minutes")
-        Slider(
-            value = dailyGoalMinutes.toFloat(),
-            onValueChange = { dailyGoalMinutes = StudyPlanBudget.snapDailyGoalMinutes(it) },
-            valueRange = 0f..240f,
-            steps = 47
-        )
-        Text("Weekly study target: $weeklyGoalDays days")
-        Slider(
-            value = weeklyGoalDays.toFloat(),
-            onValueChange = { weeklyGoalDays = it.roundToInt().coerceIn(1, 7) },
-            valueRange = 1f..7f,
-            steps = 5
-        )
-        Text("Study goals do not enable reminders; your existing notification setting is preserved.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         goalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(enabled = !savingGoals && goalPreferences != null, onClick = {
             scope.launch {
@@ -178,12 +157,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         if (loading) Text("Building your plan…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         plan?.takeIf { it.isStale }?.cachedAtMillis?.let { cachedAt ->
-            val refreshedAt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(cachedAt))
-            Text(
-                "Offline copy · last refreshed $refreshedAt. Your recommendations may not include recent progress or curriculum changes.",
-                color = MaterialTheme.colorScheme.secondary,
-                style = MaterialTheme.typography.bodySmall
-            )
+            com.jia.academy.app.assessment.OfflineStudyPlanNotice(cachedAt)
         }
         plan?.let { StudyPlanScreen(it) }
         Button(enabled = !loading, onClick = { scope.launch { refresh() } }) { Text("Build my plan") }
