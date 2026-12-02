@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
+import com.jia.academy.app.auth.SecureSessionStore
 import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
@@ -117,6 +118,8 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     var recordingSession by remember { mutableStateOf(false) }
     var sessionMinutes by rememberSaveable { mutableIntStateOf(30) }
     var pendingSessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingSessionOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingSessionTimezone by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingSessionMinutes by rememberSaveable { mutableIntStateOf(30) }
     var availableMinutes by rememberSaveable { mutableIntStateOf(30) }
     var dailyGoalMinutes by rememberSaveable { mutableIntStateOf(30) }
@@ -223,19 +226,30 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         )
         Button(enabled = commitment != null && !recordingSession, onClick = {
             scope.launch {
-                val sessionId = pendingSessionId ?: UUID.randomUUID().toString().also {
-                    pendingSessionId = it
-                    pendingSessionMinutes = sessionMinutes
+                val activeOwner = SecureSessionStore(context).userId()
+                val existingSessionCanBeRetried = pendingSessionId != null && pendingSessionOwner == activeOwner
+                val sessionId = if (existingSessionCanBeRetried) {
+                    pendingSessionId!!
+                } else {
+                    UUID.randomUUID().toString().also {
+                        pendingSessionId = it
+                        pendingSessionOwner = activeOwner
+                        pendingSessionTimezone = TimeZone.getDefault().id
+                        pendingSessionMinutes = sessionMinutes
+                    }
                 }
                 recordingSession = true
                 runCatching {
                     commitmentRepository.recordSession(
-                        baseUrl, TimeZone.getDefault().id, pendingSessionMinutes, sessionId
+                        baseUrl, pendingSessionTimezone ?: TimeZone.getDefault().id,
+                        pendingSessionMinutes, sessionId
                     )
                 }.onSuccess {
                     commitment = it
                     commitmentError = null
                     pendingSessionId = null
+                    pendingSessionOwner = null
+                    pendingSessionTimezone = null
                 }.onFailure {
                     commitmentError = it.message ?: "Study time could not be recorded. Retry safely."
                 }
