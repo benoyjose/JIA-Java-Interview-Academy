@@ -59,7 +59,7 @@ final class StudyPlanController
             ->limit(20)->get([
                 'c.slug as topicSlug',
                 'c.name as topicName',
-                DB::raw('ROUND(AVG(CASE WHEN aa.is_correct THEN 100.0 ELSE 0.0 END), 1) as accuracyPercent'),
+                DB::raw('ROUND(AVG(CASE WHEN aa.is_correct THEN 100.0 ELSE 0.0 END), 1) AS "accuracyPercent"'),
             ])->map(fn ($row): array => (array) $row)->all();
 
         $prerequisites = DB::table('lesson_prerequisites as edge')
