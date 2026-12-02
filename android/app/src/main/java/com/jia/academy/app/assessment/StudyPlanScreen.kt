@@ -45,3 +45,16 @@ fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
   }
  }
 }
+
+
+@Composable
+fun OfflineStudyPlanNotice(cachedAtMillis: Long, modifier: Modifier = Modifier) {
+    val refreshedAt = java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault())
+        .format(java.util.Date(cachedAtMillis))
+    Text(
+        "Offline copy · last refreshed $refreshedAt. Your recommendations may not include recent progress or curriculum changes.",
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.secondary,
+        style = MaterialTheme.typography.bodySmall
+    )
+}
