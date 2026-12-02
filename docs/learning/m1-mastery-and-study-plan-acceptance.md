@@ -34,7 +34,7 @@ Return plan version, generated timestamp, algorithm/curriculum versions, persist
 ## Delivery checklist
 - Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states.
+- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states. Each lesson task reports whether its content is present in the verified local cache, with a non-blocking connect/download explanation when it is not. On transient network/server failures the app may show the last successful plan cached for that authenticated account and requested time budget, clearly marked stale; authentication and validation failures must not use the fallback.
 - Laravel mirrors shared API behavior only; no second production writer.
 - Content completeness and mastery semantics coordinate with curriculum epic #159.
 - Do not close #186 until end-to-end API/client and regression criteria pass.
