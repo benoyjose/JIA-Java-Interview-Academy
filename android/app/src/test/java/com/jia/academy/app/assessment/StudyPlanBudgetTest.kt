@@ -20,7 +20,8 @@ class StudyPlanBudgetTest {
   assertEquals(10, StudyPlanBudget.snapAvailableMinutes(0f))
   assertEquals(35, StudyPlanBudget.snapAvailableMinutes(36f))
   assertEquals(180, StudyPlanBudget.snapAvailableMinutes(200f))
-  assertEquals(5, StudyPlanBudget.snapDailyGoalMinutes(0f))
+  assertEquals(0, StudyPlanBudget.snapDailyGoalMinutes(0f))
+  assertEquals(5, StudyPlanBudget.snapDailyGoalMinutes(3f))
   assertEquals(65, StudyPlanBudget.snapDailyGoalMinutes(66f))
   assertEquals(240, StudyPlanBudget.snapDailyGoalMinutes(300f))
  }
