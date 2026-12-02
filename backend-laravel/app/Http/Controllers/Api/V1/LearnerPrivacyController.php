@@ -24,6 +24,11 @@ final class LearnerPrivacyController
             'lessonProgress' => DB::table('learner_lesson_progress')->where('user_id', $id)
                 ->orderByDesc('updated_at')->get(['lesson_id', 'content_revision', 'status',
                     'progress_percent', 'last_position_json', 'started_at', 'completed_at', 'updated_at']),
+            'progressEvents' => DB::table('learner_progress_events')->where('user_id', $id)
+                ->orderByDesc('occurred_at')->orderByDesc('event_id')->get([
+                    'event_id', 'academy_code', 'event_type', 'schema_version', 'occurred_at',
+                    'received_at', 'lesson_id', 'payload',
+                ]),
             'bookmarks' => DB::table('learner_bookmarks')->where('user_id', $id)
                 ->orderByDesc('created_at')->get(['lesson_id', 'created_at']),
             'quizAttempts' => DB::table('quiz_attempts')->where('user_id', $id)
