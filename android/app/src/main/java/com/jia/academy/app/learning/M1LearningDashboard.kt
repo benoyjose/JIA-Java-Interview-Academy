@@ -106,6 +106,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     val repository = remember(context) { StudyPlanRepository(context) }
     val goalsRepository = remember(context) { StudyGoalPreferencesRepository(context) }
     val commitmentRepository = remember(context) { LearnerCommitmentRepository(context) }
+    val pendingSessionStore = remember(context) { PendingCommitmentSessionStore(context) }
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<com.jia.academy.app.assessment.JiaStudyPlan?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -121,6 +122,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     var pendingSessionOwner by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingSessionTimezone by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingSessionMinutes by rememberSaveable { mutableIntStateOf(30) }
+    var pendingSessionLoaded by remember { mutableStateOf(false) }
     var availableMinutes by rememberSaveable { mutableIntStateOf(30) }
     var dailyGoalMinutes by rememberSaveable { mutableIntStateOf(30) }
     var weeklyGoalDays by rememberSaveable { mutableIntStateOf(5) }
@@ -148,6 +150,14 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
             .onFailure { goalError = it.message ?: "Unable to load study goals." }
     }
     LaunchedEffect(Unit) {
+        val owner = SecureSessionStore(context).userId()
+        pendingSessionStore.load(owner)?.let { pending ->
+            pendingSessionId = pending.sessionId
+            pendingSessionOwner = owner
+            pendingSessionTimezone = pending.timezone
+            pendingSessionMinutes = pending.minutes
+        }
+        pendingSessionLoaded = true
         loadGoals()
         refresh()
         refreshCommitment()
@@ -224,29 +234,38 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
             steps = 46,
             enabled = pendingSessionId == null && !recordingSession
         )
-        Button(enabled = commitment != null && !recordingSession, onClick = {
+        Button(enabled = commitment != null && !recordingSession && pendingSessionLoaded, onClick = {
             scope.launch {
                 val activeOwner = SecureSessionStore(context).userId()
                 val existingSessionCanBeRetried = pendingSessionId != null && pendingSessionOwner == activeOwner
-                val sessionId = if (existingSessionCanBeRetried) {
-                    pendingSessionId!!
+                val pending = if (existingSessionCanBeRetried) {
+                    PendingCommitmentSession(
+                        pendingSessionId!!, pendingSessionMinutes,
+                        pendingSessionTimezone ?: TimeZone.getDefault().id
+                    )
                 } else {
-                    UUID.randomUUID().toString().also {
-                        pendingSessionId = it
-                        pendingSessionOwner = activeOwner
-                        pendingSessionTimezone = TimeZone.getDefault().id
-                        pendingSessionMinutes = sessionMinutes
-                    }
+                    PendingCommitmentSession(
+                        UUID.randomUUID().toString(), sessionMinutes, TimeZone.getDefault().id
+                    )
                 }
                 recordingSession = true
+                if (!existingSessionCanBeRetried && !pendingSessionStore.save(activeOwner, pending)) {
+                    commitmentError = "Could not persist a retry-safe session. Please sign in again."
+                    recordingSession = false
+                    return@launch
+                }
+                pendingSessionId = pending.sessionId
+                pendingSessionOwner = activeOwner
+                pendingSessionTimezone = pending.timezone
+                pendingSessionMinutes = pending.minutes
                 runCatching {
                     commitmentRepository.recordSession(
-                        baseUrl, pendingSessionTimezone ?: TimeZone.getDefault().id,
-                        pendingSessionMinutes, sessionId
+                        baseUrl, pending.timezone, pending.minutes, pending.sessionId
                     )
                 }.onSuccess {
                     commitment = it
                     commitmentError = null
+                    pendingSessionStore.clear(activeOwner)
                     pendingSessionId = null
                     pendingSessionOwner = null
                     pendingSessionTimezone = null
