@@ -13,6 +13,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,9 @@ import com.jia.academy.app.assessment.StudyPlanRepository
 import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import java.util.TimeZone
+import java.util.UUID
 import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -100,6 +104,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { StudyPlanRepository(context) }
     val goalsRepository = remember(context) { StudyGoalPreferencesRepository(context) }
+    val commitmentRepository = remember(context) { LearnerCommitmentRepository(context) }
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<com.jia.academy.app.assessment.JiaStudyPlan?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -107,6 +112,12 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     var goalError by remember { mutableStateOf<String?>(null) }
     var goalPreferences by remember { mutableStateOf<StudyGoalPreferences?>(null) }
     var savingGoals by remember { mutableStateOf(false) }
+    var commitment by remember { mutableStateOf<LearnerCommitmentSnapshot?>(null) }
+    var commitmentError by remember { mutableStateOf<String?>(null) }
+    var recordingSession by remember { mutableStateOf(false) }
+    var sessionMinutes by rememberSaveable { mutableIntStateOf(30) }
+    var pendingSessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingSessionMinutes by rememberSaveable { mutableIntStateOf(30) }
     var availableMinutes by rememberSaveable { mutableIntStateOf(30) }
     var dailyGoalMinutes by rememberSaveable { mutableIntStateOf(30) }
     var weeklyGoalDays by rememberSaveable { mutableIntStateOf(5) }
@@ -117,6 +128,11 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
             .onSuccess { plan = it; error = null }
             .onFailure { error = it.message ?: "Unable to load your study plan." }
         loading = false
+    }
+    suspend fun refreshCommitment() {
+        runCatching { commitmentRepository.load(baseUrl, TimeZone.getDefault().id) }
+            .onSuccess { commitment = it; commitmentError = null }
+            .onFailure { commitmentError = it.message ?: "Unable to load commitment progress." }
     }
     suspend fun loadGoals() {
         runCatching { goalsRepository.load(baseUrl) }
@@ -131,6 +147,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         loadGoals()
         refresh()
+        refreshCommitment()
     }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Your adaptive study plan", style = MaterialTheme.typography.headlineSmall)
@@ -169,12 +186,70 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
                     goalPreferences = it
                     goalError = null
                     refresh()
+                    refreshCommitment()
                 }.onFailure {
                     goalError = it.message ?: "Unable to save study goals."
                 }
                 savingGoals = false
             }
         }) { Text(if (savingGoals) "Saving goals…" else "Save study goals") }
+        commitment?.let { progress ->
+            Text(
+                "Today: ${progress.completedMinutes}/${progress.goalMinutes} minutes" +
+                    if (progress.goalMet) " · daily goal met" else " · in progress"
+            )
+            Text(
+                "Current streak: ${progress.streakDays} days · This week: " +
+                    "${progress.completedStudyDays}/${progress.weeklyGoalDays} study days" +
+                    if (progress.weeklyGoalMet) " · weekly goal met" else ""
+            )
+            progress.goalRecommendation?.let { suggestion ->
+                Text(
+                    "Suggested next daily goal: ${suggestion.recommendedGoalMinutes} minutes " +
+                        "(recommendation only)",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        commitmentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("Record study time")
+        Text("Session duration: ${if (pendingSessionId != null) pendingSessionMinutes else sessionMinutes} minutes")
+        Slider(
+            value = (if (pendingSessionId != null) pendingSessionMinutes else sessionMinutes).toFloat(),
+            onValueChange = { sessionMinutes = ((it / 5f).roundToInt() * 5).coerceIn(5, 240) },
+            valueRange = 5f..240f,
+            steps = 46,
+            enabled = pendingSessionId == null && !recordingSession
+        )
+        Button(enabled = commitment != null && !recordingSession, onClick = {
+            scope.launch {
+                val sessionId = pendingSessionId ?: UUID.randomUUID().toString().also {
+                    pendingSessionId = it
+                    pendingSessionMinutes = sessionMinutes
+                }
+                recordingSession = true
+                runCatching {
+                    commitmentRepository.recordSession(
+                        baseUrl, TimeZone.getDefault().id, pendingSessionMinutes, sessionId
+                    )
+                }.onSuccess {
+                    commitment = it
+                    commitmentError = null
+                    pendingSessionId = null
+                }.onFailure {
+                    commitmentError = it.message ?: "Study time could not be recorded. Retry safely."
+                }
+                recordingSession = false
+            }
+        }) {
+            Text(
+                when {
+                    recordingSession -> "Recording session…"
+                    pendingSessionId != null -> "Retry $pendingSessionMinutes-minute session"
+                    else -> "Record $sessionMinutes-minute session"
+                }
+            )
+        }
         if (loading) Text("Building your plan…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         plan?.takeIf { it.isStale }?.cachedAtMillis?.let { cachedAt ->
