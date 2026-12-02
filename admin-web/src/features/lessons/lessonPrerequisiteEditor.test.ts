@@ -16,8 +16,8 @@ describe("lesson prerequisite editor", () => {
     ];
 
     expect(mergePrerequisiteOptions(current, published, "self")).toEqual([
-      { id: "new", slug: "java-basics", title: "Java Basics" },
       { id: "old", slug: "archived-basics", title: "Archived Basics" },
+      { id: "new", slug: "java-basics", title: "Java Basics" },
     ]);
   });
 
