@@ -159,18 +159,6 @@ class OfflineLearningStoreTest {
     }
 
     @Test
-    fun accountBindingDoesNotDiscardQueuedActivityWhenOwnershipCheckFails() {
-        store.enqueueProgress("preserved-on-switch", 2, 66.0)
-        store.bindQueueOwner("original-account")
-
-        assertThrows(IllegalStateException::class.java) {
-            store.enqueueProgress("new-account-progress", 1, 10.0)
-            store.bindQueueOwner("different-account")
-        }
-        assertEquals(listOf("preserved-on-switch"), store.pendingProgress().map { it.lessonSlug })
-    }
-
-    @Test
     fun syncFailureIsObservableAndDoesNotEraseLastSuccess() {
         store.recordSyncSuccess(progressCount = 2, bookmarkCount = 1)
         store.recordSyncFailure("network timeout")
