@@ -17,13 +17,18 @@ final class LearnerPrivacyControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['learner_lesson_progress','learner_bookmarks','quiz_attempt_answers','quiz_attempts',
+        foreach (['learner_progress_events','learner_lesson_progress','learner_bookmarks','quiz_attempt_answers','quiz_attempts',
             'learner_revision_schedules','learner_notification_preferences','learner_notifications','users'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function (Blueprint $t): void {
             $t->uuid('id')->primary(); $t->string('name'); $t->string('email');
             $t->string('status'); $t->string('password_hash')->nullable();
+        });
+        Schema::create('learner_progress_events', function (Blueprint $t): void {
+            $t->uuid('event_id'); $t->uuid('user_id'); $t->string('academy_code');
+            $t->string('event_type'); $t->integer('schema_version'); $t->timestamp('occurred_at');
+            $t->timestamp('received_at'); $t->uuid('lesson_id')->nullable(); $t->json('payload');
         });
         Schema::create('learner_lesson_progress', function (Blueprint $t): void {
             $t->uuid('user_id'); $t->uuid('lesson_id'); $t->integer('content_revision');
@@ -61,6 +66,14 @@ final class LearnerPrivacyControllerTest extends TestCase
             ['id'=>self::USER,'name'=>'Learner','email'=>'learner@example.test','status'=>'ACTIVE','password_hash'=>'never-export'],
             ['id'=>self::OTHER,'name'=>'Other','email'=>'other@example.test','status'=>'ACTIVE','password_hash'=>'other-secret'],
         ]);
+        DB::table('learner_progress_events')->insert([
+            ['event_id'=>'71000000-0000-0000-0000-000000000001','user_id'=>self::USER,
+                'academy_code'=>'JIA','event_type'=>'LESSON_STARTED','schema_version'=>1,
+                'occurred_at'=>now(),'received_at'=>now(),'lesson_id'=>null,'payload'=>'{}'],
+            ['event_id'=>'71000000-0000-0000-0000-000000000002','user_id'=>self::OTHER,
+                'academy_code'=>'JIA','event_type'=>'LESSON_STARTED','schema_version'=>1,
+                'occurred_at'=>now(),'received_at'=>now(),'lesson_id'=>null,'payload'=>'{}'],
+        ]);
         DB::table('learner_bookmarks')->insert([
             ['user_id'=>self::USER,'lesson_id'=>'70000000-0000-0000-0000-000000000001','created_at'=>now()],
             ['user_id'=>self::OTHER,'lesson_id'=>'70000000-0000-0000-0000-000000000002','created_at'=>now()],
@@ -78,6 +91,8 @@ final class LearnerPrivacyControllerTest extends TestCase
         $this->assertCount(1, $payload['profile']);
         $this->assertSame('learner@example.test', $payload['profile'][0]['email']);
         $this->assertArrayNotHasKey('password_hash', $payload['profile'][0]);
+        $this->assertCount(1, $payload['progressEvents']);
+        $this->assertSame('71000000-0000-0000-0000-000000000001', $payload['progressEvents'][0]['event_id']);
         $this->assertCount(1, $payload['bookmarks']);
         $this->assertSame('70000000-0000-0000-0000-000000000001', $payload['bookmarks'][0]['lesson_id']);
     }
