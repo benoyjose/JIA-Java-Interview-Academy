@@ -208,7 +208,7 @@ public class StudyPlanController {
                 )
                 """, String.class, academy, academy);
 
-        return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", dailyMinutes,
+        return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", effectiveBudget,
             "planVersion", 3, "masteryModelVersion", MasteryRuleEngine.MODEL_VERSION,
             "curriculumFingerprint", curriculumFingerprint,
             "curriculumPrerequisitesEnabled", true,
