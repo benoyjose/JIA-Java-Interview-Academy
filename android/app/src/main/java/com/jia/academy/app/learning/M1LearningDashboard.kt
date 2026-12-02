@@ -206,24 +206,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
                 savingGoals = false
             }
         }) { Text(if (savingGoals) "Saving goals…" else "Save study goals") }
-        commitment?.let { progress ->
-            Text(
-                "Today: ${progress.completedMinutes}/${progress.goalMinutes} minutes" +
-                    if (progress.goalMet) " · daily goal met" else " · in progress"
-            )
-            Text(
-                "Current streak: ${progress.streakDays} days · This week: " +
-                    "${progress.completedStudyDays}/${progress.weeklyGoalDays} study days" +
-                    if (progress.weeklyGoalMet) " · weekly goal met" else ""
-            )
-            progress.goalRecommendation?.let { suggestion ->
-                Text(
-                    "Suggested next daily goal: ${suggestion.recommendedGoalMinutes} minutes " +
-                        "(recommendation only)",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
+        commitment?.let { LearnerCommitmentSummary(it) }
         commitmentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Text("Record study time")
         Text("Session duration: ${if (pendingSessionId != null) pendingSessionMinutes else sessionMinutes} minutes")
