@@ -46,6 +46,19 @@ class StudyPlanServiceTest {
                 .containsExactly("UNLOCK_PREREQUISITE", "SPACED_REVIEW", "PRACTICE_TOPIC");
     }
 
+    @Test void taskReasonCodesAndUnlockTargetsSurviveDailyBudgetAllocation() {
+        var prerequisite = new StudyPlanService.Task("UNLOCK_PREREQUISITE", "Complete Java basics",
+                "java-basics", "java", 15, "Required before streams", 120, null,
+                "PREREQUISITE_REQUIRED", List.of("streams", "collections"));
+        var plan = service.allocate(List.of(prerequisite), 10);
+
+        assertThat(plan).singleElement().satisfies(task -> {
+            assertThat(task.reasonCode()).isEqualTo("PREREQUISITE_REQUIRED");
+            assertThat(task.unlocksLessonSlugs()).containsExactly("streams", "collections");
+            assertThat(task.minutes()).isEqualTo(10);
+        });
+    }
+
     @Test void dueReviewsRankAheadOfWeakTopicPractice() {
         var weak = new StudyPlanService.Task("PRACTICE_TOPIC", "Weak topic", null, "weak", 10, "accuracy is 0%", 100);
         Instant dueAt = Instant.parse("2026-11-30T12:00:00Z");
