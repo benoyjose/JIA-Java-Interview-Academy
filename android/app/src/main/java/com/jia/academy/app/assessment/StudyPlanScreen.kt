@@ -9,6 +9,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+@Composable
+fun OfflineStudyPlanNotice(cachedAtMillis: Long, modifier: Modifier = Modifier) {
+ val refreshedAt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(cachedAtMillis))
+ Text(
+  "Offline copy · last refreshed $refreshedAt. Your recommendations may not include recent progress or curriculum changes.",
+  modifier = modifier,
+  color = MaterialTheme.colorScheme.secondary,
+  style = MaterialTheme.typography.bodySmall
+ )
+}
+
 @Composable
 fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
  Card(modifier.fillMaxWidth()) {
