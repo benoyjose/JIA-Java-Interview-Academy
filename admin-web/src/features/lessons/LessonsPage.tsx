@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api, validateLessonContent } from "../../api/client";
-import type { AdminLesson, ContentRelease, LessonDetail, LessonDraftRequest, LessonStatus, PageResult, RevisionHistoryItem } from "../../api/types";
+import type { AdminLesson, ContentRelease, LessonDetail, LessonDraftRequest, LessonStatus, PageResult, RevisionHistoryItem, PrerequisiteLesson } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { LessonContentWorkbench } from "./LessonContentWorkbench";
 import { BulkContentPublishing } from "../content/BulkContentPublishing";
