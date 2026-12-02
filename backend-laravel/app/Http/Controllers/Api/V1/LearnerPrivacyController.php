@@ -49,6 +49,12 @@ final class LearnerPrivacyController
             'notifications' => DB::table('learner_notifications')->where('user_id', $id)
                 ->orderByDesc('created_at')->get(['id', 'academy_id', 'notification_type', 'title',
                     'message', 'payload', 'status', 'scheduled_at', 'sent_at', 'created_at']),
+            'dailyCommitments' => DB::table('learner_daily_commitments')->where('user_id', $id)
+                ->orderByDesc('local_date')->get(['local_date', 'timezone', 'goal_minutes',
+                    'completed_minutes', 'sessions_completed', 'created_at', 'updated_at']),
+            'commitmentSessions' => DB::table('learner_commitment_sessions')->where('user_id', $id)
+                ->orderByDesc('created_at')->orderBy('session_id')
+                ->get(['session_id', 'local_date', 'minutes', 'created_at']),
         ]);
     }
 }
