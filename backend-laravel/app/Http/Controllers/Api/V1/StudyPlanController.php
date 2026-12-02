@@ -59,7 +59,7 @@ final class StudyPlanController
             ->limit(20)->get([
                 'c.slug as topicSlug',
                 'c.name as topicName',
-                DB::raw('ROUND(AVG(CASE WHEN aa.is_correct THEN 100.0 ELSE 0.0 END), 1) as accuracyPercent'),
+                DB::raw('ROUND(AVG(CASE WHEN aa.is_correct THEN 100.0 ELSE 0.0 END), 1) AS "accuracyPercent"'),
             ])->map(fn ($row): array => (array) $row)->all();
 
         $prerequisites = DB::table('lesson_prerequisites as edge')
@@ -99,12 +99,12 @@ final class StudyPlanController
                 'prerequisite.slug as lessonSlug',
                 'prerequisite.title',
                 'prerequisite_category.slug as topicSlug',
-                DB::raw("string_agg(DISTINCT dependent.slug, ',' ORDER BY dependent.slug) as unlocksLessonSlugs"),
+                DB::raw("string_agg(DISTINCT dependent.slug, ',' ORDER BY dependent.slug) as unlocks_lesson_slugs"),
             ])->map(fn ($row): array => [
                 'lessonSlug' => (string) $row->lessonSlug,
                 'title' => (string) $row->title,
                 'topicSlug' => (string) $row->topicSlug,
-                'unlocksLessonSlugs' => $row->unlocksLessonSlugs === null ? [] : explode(',', $row->unlocksLessonSlugs),
+                'unlocksLessonSlugs' => $row->unlocks_lesson_slugs === null ? [] : explode(',', $row->unlocks_lesson_slugs),
             ])->all();
 
         $reviews = DB::table('learner_revision_schedules as s')
@@ -161,8 +161,8 @@ final class StudyPlanController
             ->leftJoin('lesson_revisions as r', 'r.id', '=', 'l.published_revision_id')
             ->where('t.academy_id', $academyId)->where('l.status', 'PUBLISHED')
             ->orderBy('l.slug')
-            ->pluck(DB::raw("t.slug || ':' || t.sort_order || ':' || t.name || '/' || c.slug || ':' || c.sort_order || ':' || c.name || '/' || l.slug || ':' || COALESCE(r.revision_number, l.content_revision, 1)::text"))
-            ->all();
+            ->selectRaw("t.slug || ':' || t.sort_order::text || ':' || t.name || '/' || c.slug || ':' || c.sort_order::text || ':' || c.name || '/' || l.slug || ':' || COALESCE(r.revision_number, l.content_revision, 1)::text AS fingerprint_part")
+            ->get()->pluck('fingerprint_part')->all();
         $edgeFingerprint = DB::table('lesson_prerequisites as lp')
             ->join('lessons as child', 'child.id', '=', 'lp.lesson_id')
             ->join('categories as cc', 'cc.id', '=', 'child.category_id')

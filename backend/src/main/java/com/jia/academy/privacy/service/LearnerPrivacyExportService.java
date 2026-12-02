@@ -60,6 +60,15 @@ public class LearnerPrivacyExportService {
         result.put("notifications", jdbc.queryForList(
                 "SELECT id, academy_id, notification_type, title, message, payload, status, scheduled_at, sent_at, created_at FROM learner_notifications WHERE user_id = ? ORDER BY created_at DESC",
                 userId));
+        result.put("dailyCommitments", jdbc.queryForList("""
+                SELECT local_date, timezone, goal_minutes, completed_minutes, sessions_completed,
+                       created_at, updated_at
+                FROM learner_daily_commitments WHERE user_id = ? ORDER BY local_date DESC
+                """, userId));
+        result.put("commitmentSessions", jdbc.queryForList("""
+                SELECT session_id, local_date, minutes, created_at
+                FROM learner_commitment_sessions WHERE user_id = ? ORDER BY created_at DESC, session_id
+                """, userId));
         return result;
     }
 }
