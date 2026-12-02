@@ -15,7 +15,7 @@ fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
   Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
    Text("Your daily study plan", style = MaterialTheme.typography.titleMedium)
    Text(
-   plan.dailyMinutes.toString() + " min plan · " + plan.dailyGoalMinutes + " min daily goal · " +
+   plan.dailyMinutes.toString() + " min plan · " + (if (plan.dailyGoalMinutes == 0) "no daily goal" else plan.dailyGoalMinutes.toString() + " min daily goal") + " · " +
     plan.weeklyGoalDays + " days/week · " + plan.availableMinutes + " min available",
    style = MaterialTheme.typography.bodySmall
   )
