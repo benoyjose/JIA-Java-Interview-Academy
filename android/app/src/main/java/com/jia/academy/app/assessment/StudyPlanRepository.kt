@@ -42,11 +42,16 @@ class StudyPlanRepository(
                 throw IllegalStateException("Study plan request failed (HTTP $status).")
             }
             val plan = parsePlan(payload, dailyMinutes, isStale = false, cachedAtMillis = null)
-            cache.save(userId, payload)
+            cache.save(userId, dailyMinutes, payload)
             plan
         } catch (failure: IOException) {
-            val cached = cache.load(userId) ?: throw failure
-            parsePlan(cached.json, dailyMinutes, isStale = true, cachedAtMillis = cached.savedAtMillis)
+            val cached = cache.load(userId, dailyMinutes) ?: throw failure
+            runCatching {
+                parsePlan(cached.json, dailyMinutes, isStale = true, cachedAtMillis = cached.savedAtMillis)
+            }.getOrElse {
+                cache.remove(userId, dailyMinutes)
+                throw failure
+            }
         } finally {
             connection.disconnect()
         }
