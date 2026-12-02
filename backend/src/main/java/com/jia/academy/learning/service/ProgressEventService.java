@@ -177,7 +177,27 @@ public class ProgressEventService {
                                      String type, JsonNode payload, Instant occurredAt, UUID eventId) {
         if (lessonId == null) return;
         if ("BOOKMARK_CHANGED".equals(type)) {
-            if (payload.path("bookmarked").asBoolean()) {
+            // Keep a durable tombstone as well as the active bookmark row. Without the
+            // projection row, a delayed older "bookmarked=true" event could resurrect
+            // a bookmark after a newer "bookmarked=false" event deleted it.
+            Boolean appliedState = jdbc.query("""
+                    INSERT INTO learner_bookmark_projection(user_id,lesson_id,is_bookmarked,
+                        projection_event_at,projection_event_id,updated_at)
+                    VALUES (?,?,?,?,?,now())
+                    ON CONFLICT (user_id,lesson_id) DO UPDATE SET
+                        is_bookmarked=EXCLUDED.is_bookmarked,
+                        projection_event_at=EXCLUDED.projection_event_at,
+                        projection_event_id=EXCLUDED.projection_event_id,
+                        updated_at=now()
+                    WHERE (EXCLUDED.projection_event_at,EXCLUDED.projection_event_id) >
+                          (learner_bookmark_projection.projection_event_at,
+                           learner_bookmark_projection.projection_event_id)
+                    RETURNING is_bookmarked
+                    """, (rs, row) -> rs.getBoolean("is_bookmarked"),
+                    user.id(), lessonId, payload.path("bookmarked").asBoolean(),
+                    java.sql.Timestamp.from(occurredAt), eventId).stream().findFirst().orElse(null);
+            if (appliedState == null) return; // stale event; ledger remains append-only
+            if (appliedState) {
                 jdbc.update("""
                         INSERT INTO learner_bookmarks(user_id,lesson_id,created_at)
                         VALUES (?,?,now()) ON CONFLICT (user_id,lesson_id) DO NOTHING

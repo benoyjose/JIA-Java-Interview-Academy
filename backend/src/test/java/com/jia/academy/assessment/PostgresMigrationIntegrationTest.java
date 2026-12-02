@@ -26,7 +26,7 @@ class PostgresMigrationIntegrationTest {
                 .migrate();
 
         assertThat(result.success).isTrue();
-        assertThat(result.migrationsExecuted).isEqualTo(34);
+        assertThat(result.migrationsExecuted).isEqualTo(35);
 
         try (var connection = POSTGRES.createConnection(""); var statement = connection.createStatement()) {
             try (var rows = statement.executeQuery(
@@ -106,10 +106,10 @@ class PostgresMigrationIntegrationTest {
                     SELECT COUNT(*) AS table_count
                     FROM information_schema.tables
                     WHERE table_schema = 'public'
-                      AND table_name IN ('learner_lesson_progress', 'learner_bookmarks')
+                      AND table_name IN ('learner_lesson_progress', 'learner_bookmarks', 'learner_bookmark_projection')
                     """)) {
                 assertThat(rows.next()).isTrue();
-                assertThat(rows.getInt("table_count")).isEqualTo(2);
+                assertThat(rows.getInt("table_count")).isEqualTo(3);
             }
             try (var rows = statement.executeQuery("""
                     SELECT COUNT(*) AS index_count
@@ -119,6 +119,15 @@ class PostgresMigrationIntegrationTest {
                     """)) {
                 assertThat(rows.next()).isTrue();
                 assertThat(rows.getInt("index_count")).isEqualTo(2);
+            }
+            try (var rows = statement.executeQuery("""
+                    SELECT COUNT(*) AS index_count
+                    FROM pg_indexes
+                    WHERE schemaname = 'public'
+                      AND indexname = 'idx_learner_bookmark_projection_user_updated'
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt("index_count")).isEqualTo(1);
             }
             try (var rows = statement.executeQuery(
                     "SELECT COUNT(*) AS role_count FROM roles WHERE code IN ('LEARNER','EDITOR','REVIEWER','ADMIN')")) {

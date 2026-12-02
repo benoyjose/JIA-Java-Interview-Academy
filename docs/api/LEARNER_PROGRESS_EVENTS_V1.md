@@ -12,10 +12,10 @@ The single-event endpoint and atomic batch endpoint accept the same event envelo
 - Unique key: authenticated user + academy + event ID.
 - Identical duplicate returns DUPLICATE and causes no second side effect.
 - Reuse of an ID with a different event type, timestamp, lesson association or payload is rejected with HTTP 409.
-- Events are append-only; projection updates occur in the same transaction as insertion.
+- Events are append-only; projection updates occur in the same transaction as insertion. Bookmark state retains a separate latest-event projection row, including unbookmarked tombstones, to make out-of-order delivery deterministic.
 - Client timestamps are descriptive, not authoritative. Retain server receipt time and clamp implausible timestamps for projection.
 - Completion is monotonic; stale progress cannot regress completed state or newer content revision.
-- Bookmark ordering must use server sequence/version, not client wall-clock alone.
+- Progress and bookmark projections use the event-time tuple `(occurredAt, eventId)` with UUID as a deterministic tie-break; older events remain in the append-only ledger but cannot overwrite newer projected state. Bookmark projection tombstones preserve the latest unbookmarked state so delayed older bookmark events cannot resurrect it.
 
 ## Request and retry behavior
 Both single-event and batch ingestion are implemented. `POST /me/progress-events` returns one receipt; `POST /me/progress-events/batch` accepts 1–100 events and returns `events`, `acceptedCount`, and `duplicateCount`. Each receipt contains the original `eventId`, `ACCEPTED` or `DUPLICATE`, and `occurredAt`. The batch is processed in one Spring transaction: an invalid event or conflicting reuse of an event ID fails the request rather than returning a partial per-item rejection list. Identical retries retain their original IDs and bodies. Validation and authorization failures are permanent; network, 408, 429 and 5xx are retryable with exponential backoff and jitter.

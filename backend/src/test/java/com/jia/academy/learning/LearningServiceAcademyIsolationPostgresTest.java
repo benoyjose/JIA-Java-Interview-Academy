@@ -225,6 +225,56 @@ class LearningServiceAcademyIsolationPostgresTest {
     }
 
     @Test
+    void bookmarkEventProjectionDoesNotResurrectStateFromOutOfOrderDelivery() throws Exception {
+        CurrentUser eventLearner = createLearner("bookmark-event-order");
+        String slug = createPublishedLesson("bookmark-event-order");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        Instant olderAt = Instant.now().minusSeconds(240);
+        Instant newerAt = Instant.now().minusSeconds(120);
+        UUID olderId = UUID.randomUUID();
+        UUID newerId = UUID.randomUUID();
+        var bookmarked = new ObjectMapper().readTree("{\"bookmarked\":true}");
+        var unbookmarked = new ObjectMapper().readTree("{\"bookmarked\":false}");
+
+        // Deliver the later unbookmark before the earlier bookmark.
+        var newerReceipt = events.append(eventLearner, new ProgressEventService.EventRequest(
+                newerId, "BOOKMARK_CHANGED", newerAt, slug, unbookmarked));
+        var olderReceipt = events.append(eventLearner, new ProgressEventService.EventRequest(
+                olderId, "BOOKMARK_CHANGED", olderAt, slug, bookmarked));
+
+        assertThat(newerReceipt.status()).isEqualTo("ACCEPTED");
+        assertThat(olderReceipt.status()).isEqualTo("ACCEPTED");
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_bookmarks b
+                JOIN lessons l ON l.id=b.lesson_id
+                WHERE b.user_id=? AND l.slug=?
+                """, Integer.class, eventLearner.id(), slug)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT is_bookmarked FROM learner_bookmark_projection p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, Boolean.class, eventLearner.id(), slug)).isFalse();
+
+        // A later bookmark is applied; a delayed older unbookmark cannot undo it.
+        UUID latestId = UUID.randomUUID();
+        Instant latestAt = newerAt.plusSeconds(60);
+        events.append(eventLearner, new ProgressEventService.EventRequest(
+                latestId, "BOOKMARK_CHANGED", latestAt, slug, bookmarked));
+        events.append(eventLearner, new ProgressEventService.EventRequest(
+                UUID.randomUUID(), "BOOKMARK_CHANGED", newerAt.plusSeconds(30), slug, unbookmarked));
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_bookmarks b
+                JOIN lessons l ON l.id=b.lesson_id
+                WHERE b.user_id=? AND l.slug=?
+                """, Integer.class, eventLearner.id(), slug)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT projection_event_id FROM learner_bookmark_projection p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, UUID.class, eventLearner.id(), slug)).isEqualTo(latestId);
+    }
+
+    @Test
     void freshLearnerReceivesAValidPrerequisiteAwareStartingPlan() {
         CurrentUser freshLearner = createLearner("fresh-plan");
         String prerequisiteSlug = createPublishedLesson("fresh-plan-prerequisite");
