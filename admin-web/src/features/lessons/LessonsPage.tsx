@@ -109,8 +109,8 @@ export function LessonsPage() {
           refresh={() => setRefreshKey(value => value + 1)}
         />}
       </div>
-      <div className="panel editor-panel">{creating ? <LessonEditor recoveryScope={user?.id ?? "unknown"} onSaved={onSaved} onCancel={() => setCreating(false)} /> :
-        selected ? <LessonEditor key={selected.id + selected.revisionNumber + String(selected.editingDraft)} lesson={selected} recoveryScope={user?.id ?? "unknown"} onSaved={onSaved} onCancel={() => { setSelected(null); setSelectedId(null); }} onPublish={publish} /> :
+      <div className="panel editor-panel">{creating ? <LessonEditor recoveryScope={user?.id ?? "unknown"} canManagePrerequisites={user?.roles.includes("ADMIN") ?? false} onSaved={onSaved} onCancel={() => setCreating(false)} /> :
+        selected ? <LessonEditor key={selected.id + selected.revisionNumber + String(selected.editingDraft)} lesson={selected} recoveryScope={user?.id ?? "unknown"} canManagePrerequisites={user?.roles.includes("ADMIN") ?? false} onSaved={onSaved} onCancel={() => { setSelected(null); setSelectedId(null); }} onPublish={publish} /> :
         <div className="empty-editor"><div className="empty-icon">✎</div><h2>Select a lesson</h2><p>Choose a lesson to inspect its current revision or start a new draft.</p></div>}</div>
     </div>
   </section>;
@@ -128,8 +128,8 @@ function PageControls({ page, totalPages, loading, onChange }: {
     <span>Page {page + 1} of {totalPages}</span><button className="button button-secondary" disabled={loading || page + 1 >= totalPages} onClick={() => onChange(page + 1)}>Next</button></div>;
 }
 
-function LessonEditor({ lesson, recoveryScope, onSaved, onCancel, onPublish }: {
-  lesson?: LessonDetail; recoveryScope: string; onSaved: (id: string, message: string) => Promise<void>;
+function LessonEditor({ lesson, recoveryScope, canManagePrerequisites, onSaved, onCancel, onPublish }: {
+  lesson?: LessonDetail; recoveryScope: string; canManagePrerequisites: boolean; onSaved: (id: string, message: string) => Promise<void>;
   onCancel: () => void; onPublish?: (id: string) => Promise<void>;
 }) {
   const [categorySlug, setCategorySlug] = useState(lesson?.categorySlug ?? "");
@@ -258,6 +258,7 @@ function LessonEditor({ lesson, recoveryScope, onSaved, onCancel, onPublish }: {
         {previewOpen ? "Hide learner preview" : "Preview as learner"}
       </button>
       {previewOpen && <LessonPreview contentJson={contentJson} />}
+      {lesson && canManagePrerequisites && <PrerequisiteEditor lesson={lesson} />}
       <label>Change note<input maxLength={500} placeholder="What changed in this revision?" value={changeNote} onChange={event => setChangeNote(event.target.value)} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="editor-actions">
@@ -272,6 +273,90 @@ function LessonEditor({ lesson, recoveryScope, onSaved, onCancel, onPublish }: {
     </form>
   </div>;
 }
+function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
+  const [available, setAvailable] = useState<PrerequisiteLesson[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [truncated, setTruncated] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    Promise.all([
+      api.lessons({ status: "PUBLISHED", page: 0, size: 100 }, controller.signal),
+      api.lessonPrerequisites(lesson.id, controller.signal),
+    ]).then(([published, current]) => {
+      const options = new Map<string, PrerequisiteLesson>();
+      current.forEach(item => options.set(item.id, item));
+      published.items.forEach(item => options.set(item.id, { id: item.id, slug: item.slug, title: item.title }));
+      setAvailable([...options.values()].filter(item => item.id !== lesson.id)
+        .sort((left, right) => left.title.localeCompare(right.title) || left.slug.localeCompare(right.slug)));
+      setSelectedIds(current.map(item => item.id).filter(id => id !== lesson.id));
+      setTruncated(published.totalItems > published.items.length);
+      setError("");
+    }).catch(reason => {
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Could not load lesson prerequisites.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [lesson.id]);
+
+  const filtered = available.filter(item =>
+    (item.title + " " + item.slug).toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  async function save() {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const saved = await api.replaceLessonPrerequisites(lesson.id, selectedIds);
+      setSelectedIds(saved.map(item => item.id));
+      setNotice("Prerequisites saved. The server validated academy ownership and cycle safety.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save prerequisites.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <section className="panel" aria-labelledby="prerequisite-editor-title">
+    <div className="panel-heading">
+      <div><h3 id="prerequisite-editor-title">Curriculum prerequisites</h3>
+        <span className="muted small-copy">Published lessons learners must complete first</span></div>
+      <span className="count-pill">{selectedIds.length} selected</span>
+    </div>
+    <p className="muted small-copy">Prerequisites affect adaptive study-plan eligibility. The server rejects cross-academy links and dependency cycles.</p>
+    <label>Find a published lesson
+      <input aria-label="Search prerequisite lessons" value={search} maxLength={120}
+        onChange={event => setSearch(event.target.value)} placeholder="Search title or slug…" />
+    </label>
+    {loading ? <p className="loading-line">Loading curriculum dependencies…</p> :
+      filtered.length === 0 ? <p className="muted small-copy">No matching published lessons.</p> :
+      <div className="prerequisite-options">
+        {filtered.map(item => <label key={item.id} className="prerequisite-option">
+          <input type="checkbox" checked={selectedIds.includes(item.id)} disabled={saving}
+            onChange={event => setSelectedIds(current => event.target.checked
+              ? [...current, item.id]
+              : current.filter(id => id !== item.id))} />
+          <span><strong>{item.title}</strong><small>{item.slug}</small></span>
+        </label>)}
+      </div>}
+    {truncated && <p className="muted small-copy">Only the first 100 published lessons are listed. Existing prerequisites remain visible.</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="notice success" role="status">{notice}</p>}
+    <div className="editor-actions">
+      <button type="button" className="button button-secondary" disabled={loading || saving}
+        onClick={() => void save()}>{saving ? "Saving…" : "Save prerequisites"}</button>
+    </div>
+  </section>;
+}
+
 type PreviewBlock = {
   type?: string; title?: string; body?: string | string[]; source?: string;
   language?: string; items?: string[]; url?: string; alt?: string; caption?: string;
