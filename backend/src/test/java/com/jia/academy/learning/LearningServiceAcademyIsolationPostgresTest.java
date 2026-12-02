@@ -636,7 +636,10 @@ class LearningServiceAcademyIsolationPostgresTest {
                     WHERE actor_user_id=? AND action='CURRICULUM_PREREQUISITES_UPDATED' AND entity_id=?
                     """, Integer.class, admin.id(), dependentId)).isEqualTo(1);
         } finally {
-            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id=?", dependentId);
+            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id=? OR prerequisite_lesson_id=?",
+                    dependentId, dependentId);
+            deletePublishedLesson(dependentSlug);
+            deletePublishedLesson(prerequisiteSlug);
         }
     }
 
@@ -660,8 +663,21 @@ class LearningServiceAcademyIsolationPostgresTest {
             assertStatus(409, () -> service.replace(secondId, List.of(firstId), admin));
             assertThat(service.get(secondId, admin)).isEmpty();
         } finally {
-            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id IN (?,?)", firstId, secondId);
+            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id IN (?,?) OR prerequisite_lesson_id IN (?,?)",
+                    firstId, secondId, firstId, secondId);
+            deletePublishedLesson(firstSlug);
+            deletePublishedLesson(secondSlug);
         }
+    }
+
+    private void deletePublishedLesson(String slug) {
+        UUID lessonId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, slug);
+        UUID categoryId = jdbc.queryForObject("SELECT category_id FROM lessons WHERE id=?", UUID.class, lessonId);
+        UUID technologyId = jdbc.queryForObject("SELECT technology_id FROM categories WHERE id=?", UUID.class, categoryId);
+        jdbc.update("DELETE FROM lesson_revisions WHERE lesson_id=?", lessonId);
+        jdbc.update("DELETE FROM lessons WHERE id=?", lessonId);
+        jdbc.update("DELETE FROM categories WHERE id=?", categoryId);
+        jdbc.update("DELETE FROM technologies WHERE id=?", technologyId);
     }
 
     private CurrentUser createLearner(String prefix) {
