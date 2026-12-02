@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.jia.academy.app.assessment.StudyPlanRepository
+import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
 
