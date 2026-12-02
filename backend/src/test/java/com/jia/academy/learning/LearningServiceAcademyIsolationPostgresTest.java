@@ -624,16 +624,20 @@ class LearningServiceAcademyIsolationPostgresTest {
         UUID dependentId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, dependentSlug);
         CurriculumPrerequisiteAdminService service = new CurriculumPrerequisiteAdminService(jdbc);
 
-        var saved = service.replace(dependentId, List.of(prerequisiteId), admin);
+        try {
+            var saved = service.replace(dependentId, List.of(prerequisiteId), admin);
 
-        assertThat(saved).hasSize(1);
-        assertThat(saved.getFirst().slug()).isEqualTo(prerequisiteSlug);
-        assertThat(service.get(dependentId, admin)).extracting(
-                CurriculumPrerequisiteAdminService.PrerequisiteItem::id).containsExactly(prerequisiteId);
-        assertThat(jdbc.queryForObject("""
-                SELECT COUNT(*) FROM audit_events
-                WHERE actor_user_id=? AND action='CURRICULUM_PREREQUISITES_UPDATED' AND entity_id=?
-                """, Integer.class, admin.id(), dependentId)).isEqualTo(1);
+            assertThat(saved).hasSize(1);
+            assertThat(saved.getFirst().slug()).isEqualTo(prerequisiteSlug);
+            assertThat(service.get(dependentId, admin)).extracting(
+                    CurriculumPrerequisiteAdminService.PrerequisiteItem::id).containsExactly(prerequisiteId);
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM audit_events
+                    WHERE actor_user_id=? AND action='CURRICULUM_PREREQUISITES_UPDATED' AND entity_id=?
+                    """, Integer.class, admin.id(), dependentId)).isEqualTo(1);
+        } finally {
+            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id=?", dependentId);
+        }
     }
 
     @Test
@@ -647,13 +651,17 @@ class LearningServiceAcademyIsolationPostgresTest {
         UUID secondId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, secondSlug);
         CurriculumPrerequisiteAdminService service = new CurriculumPrerequisiteAdminService(jdbc);
 
-        assertStatus(400, () -> service.replace(firstId, List.of(firstId), admin));
-        assertStatus(400, () -> service.replace(firstId, List.of(secondId, secondId), admin));
-        assertStatus(400, () -> service.replace(firstId, List.of(otherLessonId), admin));
+        try {
+            assertStatus(400, () -> service.replace(firstId, List.of(firstId), admin));
+            assertStatus(400, () -> service.replace(firstId, List.of(secondId, secondId), admin));
+            assertStatus(400, () -> service.replace(firstId, List.of(otherLessonId), admin));
 
-        service.replace(firstId, List.of(secondId), admin);
-        assertStatus(409, () -> service.replace(secondId, List.of(firstId), admin));
-        assertThat(service.get(secondId, admin)).isEmpty();
+            service.replace(firstId, List.of(secondId), admin);
+            assertStatus(409, () -> service.replace(secondId, List.of(firstId), admin));
+            assertThat(service.get(secondId, admin)).isEmpty();
+        } finally {
+            jdbc.update("DELETE FROM lesson_prerequisites WHERE lesson_id IN (?,?)", firstId, secondId);
+        }
     }
 
     private CurrentUser createLearner(String prefix) {
