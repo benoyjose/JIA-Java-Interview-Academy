@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -14,6 +15,12 @@ import java.util.UUID
 @RunWith(RobolectricTestRunner::class)
 class PendingCommitmentSessionStoreTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Before
+    fun clearPreferences() {
+        context.getSharedPreferences("jia_pending_commitment_sessions", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+    }
 
     @Test
     fun pendingSessionSurvivesStoreRecreationAndIsScopedToItsLearner() {
