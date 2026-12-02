@@ -279,6 +279,7 @@ function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -295,6 +296,7 @@ function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
       setSelectedIds(current.map(item => item.id).filter(id => id !== lesson.id));
       setTruncated(published.totalItems > published.items.length);
       setError("");
+      setLoaded(true);
     }).catch(reason => {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Could not load lesson prerequisites.");
     }).finally(() => {
@@ -346,7 +348,7 @@ function PrerequisiteEditor({ lesson }: { lesson: LessonDetail }) {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="notice success" role="status">{notice}</p>}
     <div className="editor-actions">
-      <button type="button" className="button button-secondary" disabled={loading || saving}
+      <button type="button" className="button button-secondary" disabled={loading || saving || !loaded}
         onClick={() => void save()}>{saving ? "Saving…" : "Save prerequisites"}</button>
     </div>
   </section>;
