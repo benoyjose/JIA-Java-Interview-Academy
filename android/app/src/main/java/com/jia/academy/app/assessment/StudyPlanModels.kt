@@ -14,7 +14,9 @@ data class JiaStudyPlan(
  val curriculumFingerprint: String? = null,
  val availableMinutes: Int = dailyMinutes,
  val dailyGoalMinutes: Int = 30,
- val weeklyGoalDays: Int = 5
+ val weeklyGoalDays: Int = 5,
+ val isStale: Boolean = false,
+ val cachedAtMillis: Long? = null
 )
 object StudyPlanBudget {
  fun clamp(minutes: Int): Int = minutes.coerceIn(5, 180)
