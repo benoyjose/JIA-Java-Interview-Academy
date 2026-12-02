@@ -32,6 +32,8 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(AuthenticateJiaToken::class)->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/me/commitment', [LearnerCommitmentController::class, 'show']);
+        Route::get('/me/reminder-preferences', [LearnerReminderPreferencesController::class, 'show']);
+        Route::put('/me/reminder-preferences', [LearnerReminderPreferencesController::class, 'update']);
         Route::post('/me/commitment/sessions', [LearnerCommitmentController::class, 'record']);
         Route::get('/me/privacy/export', [LearnerPrivacyController::class, 'export']);
         Route::post('/me/progress-sync/batch', [LearnerSyncController::class, 'ingest'])->middleware('throttle:60,1');
