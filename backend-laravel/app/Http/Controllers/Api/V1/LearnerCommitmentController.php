@@ -96,23 +96,19 @@ final class LearnerCommitmentController
                 return;
             }
 
+            DB::table('learner_daily_commitments')->insertOrIgnore([
+                'id' => Str::uuid()->toString(),
+                'user_id' => $user->id,
+                'local_date' => $date,
+                'timezone' => $values['timezone'],
+                'goal_minutes' => $goal,
+                'completed_minutes' => 0,
+                'sessions_completed' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             $exists = DB::table('learner_daily_commitments')->where('user_id', $user->id)
                 ->where('local_date', $date)->lockForUpdate()->first();
-            if ($exists === null) {
-                DB::table('learner_daily_commitments')->insert([
-                    'id' => Str::uuid()->toString(),
-                    'user_id' => $user->id,
-                    'local_date' => $date,
-                    'timezone' => $values['timezone'],
-                    'goal_minutes' => $goal,
-                    'completed_minutes' => min(240, (int) $values['minutes']),
-                    'sessions_completed' => 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-                return;
-            }
-
             DB::table('learner_daily_commitments')->where('id', $exists->id)->update([
                 'timezone' => $values['timezone'],
                 'goal_minutes' => $goal,
