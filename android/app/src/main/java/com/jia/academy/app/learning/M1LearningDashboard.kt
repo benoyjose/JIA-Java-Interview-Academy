@@ -32,6 +32,9 @@ import com.jia.academy.app.assessment.StudyPlanBudget
 import com.jia.academy.app.assessment.StudyPlanScreen
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun M1MasteryDashboard(baseUrl: String, modifier: Modifier = Modifier) {
@@ -174,6 +177,14 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
         }) { Text(if (savingGoals) "Saving goals…" else "Save study goals") }
         if (loading) Text("Building your plan…")
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        plan?.takeIf { it.isStale }?.cachedAtMillis?.let { cachedAt ->
+            val refreshedAt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(cachedAt))
+            Text(
+                "Offline copy · last refreshed $refreshedAt. Your recommendations may not include recent progress or curriculum changes.",
+                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         plan?.let { StudyPlanScreen(it) }
         Button(enabled = !loading, onClick = { scope.launch { refresh() } }) { Text("Build my plan") }
     }
