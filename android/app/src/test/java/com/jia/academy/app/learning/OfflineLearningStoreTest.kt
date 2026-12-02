@@ -159,6 +159,20 @@ class OfflineLearningStoreTest {
     }
 
     @Test
+    fun queueOwnershipSurvivesStoreRecreationAndBlocksCrossAccountSync() {
+        store.enqueueProgress("process-death-progress", 1, 58.0)
+        store.bindQueueOwner("account-before-restart")
+        store.close()
+        store = OfflineLearningStore(context)
+
+        assertThrows(IllegalStateException::class.java) {
+            store.bindQueueOwner("account-after-restart")
+        }
+        assertEquals("process-death-progress", store.pendingProgress().single().lessonSlug)
+        store.bindQueueOwner("account-before-restart")
+    }
+
+    @Test
     fun syncFailureIsObservableAndDoesNotEraseLastSuccess() {
         store.recordSyncSuccess(progressCount = 2, bookmarkCount = 1)
         store.recordSyncFailure("network timeout")
