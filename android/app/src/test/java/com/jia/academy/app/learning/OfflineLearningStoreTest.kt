@@ -5,6 +5,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -134,6 +135,42 @@ class OfflineLearningStoreTest {
 
         assertFalse(store.isBookmarked("lesson-c"))
         assertEquals(false, store.pendingBookmarks().single().bookmarked)
+    }
+
+    @Test
+    fun pendingQueueCannotBeReassignedToAnotherAuthenticatedAccount() {
+        store.enqueueProgress("account-bound-progress", 1, 40.0)
+        store.setBookmarkAndSchedule(context, "https://example.test", "account-bound-bookmark", true)
+        store.bindQueueOwner("account-a")
+
+        val error = org.junit.Assert.assertThrows(IllegalStateException::class.java) {
+            store.bindQueueOwner("account-b")
+        }
+
+        assertTrue(error.message.orEmpty().contains("original account"))
+        assertEquals(1, store.pendingProgress().size)
+        assertEquals(1, store.pendingBookmarks().size)
+        store.bindQueueOwner("account-a")
+
+        store.markProgressSynced(store.pendingProgress().single())
+        store.markBookmarkSynced(store.pendingBookmarks().single())
+
+        // Once every receipt has been acknowledged, the next signed-in account can own a new queue.
+        store.bindQueueOwner("account-b")
+    }
+
+    @Test
+    fun queueOwnershipSurvivesStoreRecreationAndBlocksCrossAccountSync() {
+        store.enqueueProgress("process-death-progress", 1, 58.0)
+        store.bindQueueOwner("account-before-restart")
+        store.close()
+        store = OfflineLearningStore(context)
+
+        assertThrows(IllegalStateException::class.java) {
+            store.bindQueueOwner("account-after-restart")
+        }
+        assertEquals("process-death-progress", store.pendingProgress().single().lessonSlug)
+        store.bindQueueOwner("account-before-restart")
     }
 
     @Test

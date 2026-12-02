@@ -35,6 +35,16 @@ class SecureSessionStore(context: Context) {
         org.json.JSONObject(String(cipher.doFinal(payload), Charsets.UTF_8)).getString("accessToken")
     }.getOrNull()
 
+    /** Authenticated account identity from the encrypted session payload; never read from a plain preference. */
+    fun userId(): String? = runCatching {
+        val iv = Base64.decode(preferences.getString("iv", null), Base64.NO_WRAP)
+        val payload = Base64.decode(preferences.getString("payload", null), Base64.NO_WRAP)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
+        org.json.JSONObject(String(cipher.doFinal(payload), Charsets.UTF_8))
+            .getJSONObject("user").getString("id").takeIf(String::isNotBlank)
+    }.getOrNull()
+
     fun refreshToken(): String? = runCatching {
         val iv = Base64.decode(preferences.getString("iv", null), Base64.NO_WRAP)
         val payload = Base64.decode(preferences.getString("payload", null), Base64.NO_WRAP)

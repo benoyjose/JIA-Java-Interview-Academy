@@ -24,7 +24,7 @@ Only remove or compact an event after a server receipt confirms accepted/duplica
 - At most one active sync worker per local account/academy queue.
 - Use bounded batches, connectivity-aware scheduling and retry caps; expose last sync, pending count and failure category without exposing answer content.
 - Queue storage limits must be explicit. At capacity, preserve existing events and warn the learner; never silently drop.
-- Changing account or academy partitions queues. Sign-out must not upload one user's events under another identity.
+- Changing account or academy partitions queues. Sign-out must not upload one user's events under another identity. Android now persists a one-way SHA-256 account binding for its coalesced queue, validates the authenticated account before upload, retains pending rows on mismatch, and clears the binding only after the final receipt is acknowledged. Academy partitioning remains a separate follow-up.
 
 ## Conflict/reconciliation rules
 - Event identity is immutable; server receipt is durable and idempotent.
@@ -37,7 +37,7 @@ Only remove or compact an event after a server receipt confirms accepted/duplica
 - Process death in queued/sending; worker lease recovery; offline-to-online.
 - Duplicate concurrent requests and same-ID/different-body conflict.
 - Partial receipts, server rollback, 429/5xx and bounded retry.
-- Expired token, sign-out/account switch, academy switch, schema rejection.
+- Expired token, sign-out/account switch, academy switch, schema rejection. Android account-binding tests cover queue retention across store recreation and rejection under a different account.
 - Queue cap, storage migration and explicit reset.
 - Projection determinism for duplicate/out-of-order batches.
 
