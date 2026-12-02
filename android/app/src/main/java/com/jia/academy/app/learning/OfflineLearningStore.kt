@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.withTransaction
 import com.jia.academy.app.catalogue.LessonDetail
+import com.jia.academy.app.auth.SecureSessionStore
 
 data class OfflineCachedLessonInfo(
     val slug: String, val title: String, val contentRevision: Int,
@@ -63,6 +64,45 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
     fun pendingQueueSize(): Int = readableDatabase.query(
         "SELECT (SELECT COUNT(*) FROM pending_progress) + (SELECT COUNT(*) FROM pending_bookmarks)", emptyArray()
     ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    /**
+     * Bind queued learner activity to the account that created it. The identifier is
+     * hashed before persistence; switching accounts never transfers queued events.
+     */
+    internal fun bindQueueOwner(userId: String) {
+        require(userId.isNotBlank()) { "A valid account is required to synchronize queued learning activity" }
+        val ownerHash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(userId.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        val preferences = appContext.getSharedPreferences("jia_offline_settings", Context.MODE_PRIVATE)
+        val existingOwner = preferences.getString(KEY_PENDING_QUEUE_OWNER_HASH, null)
+        if (pendingQueueSize() == 0) {
+            check(preferences.edit().putString(KEY_PENDING_QUEUE_OWNER_HASH, ownerHash).commit()) {
+                "Could not persist offline queue account ownership"
+            }
+            return
+        }
+        if (existingOwner == null) {
+            check(preferences.edit().putString(KEY_PENDING_QUEUE_OWNER_HASH, ownerHash).commit()) {
+                "Could not persist offline queue account ownership"
+            }
+            return
+        }
+        check(existingOwner == ownerHash) {
+            "Pending learning activity belongs to another account. Sign in with the original account to synchronize it; queued activity has been preserved."
+        }
+    }
+
+    private fun bindQueueToCurrentSessionIfAvailable() {
+        SecureSessionStore(appContext).userId()?.let(::bindQueueOwner)
+    }
+
+    private fun clearQueueOwnerIfEmpty() {
+        if (pendingQueueSize() == 0) {
+            appContext.getSharedPreferences("jia_offline_settings", Context.MODE_PRIVATE)
+                .edit().remove(KEY_PENDING_QUEUE_OWNER_HASH).apply()
+        }
+    }
 
     private fun enforcePendingQueueCapacity(existingItem: Boolean) {
         val current = pendingQueueSize()
@@ -243,6 +283,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
         require(contentRevision > 0)
         require(progressPercent in 0.0..100.0)
         if (lastPositionJson != null) org.json.JSONObject(lastPositionJson)
+        bindQueueToCurrentSessionIfAvailable()
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -280,6 +321,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
 
     fun setBookmarkAndSchedule(context: Context, baseUrl: String, lessonSlug: String, bookmarked: Boolean) {
         require(lessonSlug.isNotBlank())
+        bindQueueToCurrentSessionIfAvailable()
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -322,6 +364,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
     fun markBookmarkSynced(item: PendingBookmark) {
         writableDatabase.delete("pending_bookmarks","lesson_slug=? AND updated_at=?",
             arrayOf(item.lessonSlug,item.updatedAt.toString()))
+        clearQueueOwnerIfEmpty()
     }
 
     fun recordSyncAttempt() {
@@ -391,6 +434,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
             "lesson_slug=? AND updated_at=?",
             arrayOf(item.lessonSlug, item.updatedAt.toString())
         )
+        clearQueueOwnerIfEmpty()
     }
 
     companion object {
@@ -398,6 +442,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
         private const val KEY_VALIDATED_MANIFEST_VERSION = "validated_manifest_version"
         private const val KEY_CACHE_LIMIT_BYTES = "offline_cache_limit_bytes"
         private const val KEY_PENDING_QUEUE_LIMIT = "offline_pending_queue_limit"
+        private const val KEY_PENDING_QUEUE_OWNER_HASH = "offline_pending_queue_owner_hash"
         const val MIN_CACHE_LIMIT_BYTES = 1L * 1024L * 1024L
         const val DEFAULT_CACHE_LIMIT_BYTES = 64L * 1024L * 1024L
     }
