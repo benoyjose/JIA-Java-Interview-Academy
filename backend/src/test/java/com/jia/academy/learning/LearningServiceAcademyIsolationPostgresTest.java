@@ -674,6 +674,7 @@ class LearningServiceAcademyIsolationPostgresTest {
         UUID lessonId = jdbc.queryForObject("SELECT id FROM lessons WHERE slug=?", UUID.class, slug);
         UUID categoryId = jdbc.queryForObject("SELECT category_id FROM lessons WHERE id=?", UUID.class, lessonId);
         UUID technologyId = jdbc.queryForObject("SELECT technology_id FROM categories WHERE id=?", UUID.class, categoryId);
+        jdbc.update("UPDATE lessons SET published_revision_id=NULL WHERE id=?", lessonId);
         jdbc.update("DELETE FROM lesson_revisions WHERE lesson_id=?", lessonId);
         jdbc.update("DELETE FROM lessons WHERE id=?", lessonId);
         jdbc.update("DELETE FROM categories WHERE id=?", categoryId);
