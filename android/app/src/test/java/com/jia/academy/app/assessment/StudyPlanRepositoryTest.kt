@@ -35,7 +35,8 @@ class StudyPlanRepositoryTest {
     }
 
     @Test
-    fun transientServerFailureReturnsAccountScopedStalePlanButAuthFailureDoesNot() {\n        runBlocking {
+    fun transientServerFailureReturnsAccountScopedStalePlanButAuthFailureDoesNot() {
+        runBlocking {
         var status = 200
         val connectionFactory: (URL) -> HttpURLConnection = { url -> FakeConnection(url, { status }, payload) }
         val repository = StudyPlanRepository(context, { "test-token" to "learner-a" }, connectionFactory)
