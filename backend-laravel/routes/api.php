@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\CatalogueController;
 use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\StudyPlanController;
 use App\Http\Controllers\Api\V1\LearnerCommitmentController;
+use App\Http\Controllers\Api\V1\LearnerReminderPreferencesController;
 use App\Http\Controllers\Api\V1\LearnerLibraryController;
 use App\Http\Controllers\Api\V1\LearnerPrivacyController;
 use App\Http\Controllers\Api\V1\LearnerSyncController;
