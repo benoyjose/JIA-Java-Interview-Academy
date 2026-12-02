@@ -27,7 +27,11 @@ class StudyPlanRepository(private val context: Context) {
      item.optString("lessonSlug").takeIf { it.isNotBlank() && it != "null" },
      item.optString("topicSlug").takeIf { it.isNotBlank() && it != "null" },
      item.optInt("minutes", 10), item.optString("reason"),
-     item.optString("dueAt").takeIf { it.isNotBlank() && it != "null" })
+     item.optString("dueAt").takeIf { it.isNotBlank() && it != "null" },
+     item.optString("reasonCode", "RECOMMENDED"),
+     (0 until (item.optJSONArray("unlocksLessonSlugs")?.length() ?: 0)).map { unlockIndex ->
+      item.getJSONArray("unlocksLessonSlugs").getString(unlockIndex)
+     })
    }
    JiaStudyPlan(
     StudyPlanBudget.clamp(json.optInt("dailyMinutes", dailyMinutes)),
