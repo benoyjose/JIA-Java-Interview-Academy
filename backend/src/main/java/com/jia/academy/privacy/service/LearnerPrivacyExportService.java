@@ -32,6 +32,12 @@ public class LearnerPrivacyExportService {
         result.put("lessonProgress", jdbc.queryForList(
                 "SELECT lesson_id, content_revision, status, progress_percent, last_position_json, started_at, completed_at, updated_at FROM learner_lesson_progress WHERE user_id = ? ORDER BY updated_at DESC",
                 userId));
+        result.put("progressEvents", jdbc.queryForList("""
+                SELECT event_id, academy_code, event_type, schema_version, occurred_at,
+                       received_at, lesson_id, payload
+                FROM learner_progress_events
+                WHERE user_id = ? ORDER BY occurred_at DESC, event_id DESC
+                """, userId));
         result.put("bookmarks", jdbc.queryForList(
                 "SELECT lesson_id, created_at FROM learner_bookmarks WHERE user_id = ? ORDER BY created_at DESC",
                 userId));
