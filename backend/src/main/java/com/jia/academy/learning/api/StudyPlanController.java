@@ -208,14 +208,18 @@ public class StudyPlanController {
                 )
                 """, String.class, academy, academy);
 
-        return Map.of("academyId", academy.toString(), "generatedAt", Instant.now(), "dailyMinutes", effectiveBudget,
-            "planVersion", 3, "masteryModelVersion", MasteryRuleEngine.MODEL_VERSION,
-            "curriculumFingerprint", curriculumFingerprint,
-            "curriculumPrerequisitesEnabled", true,
-            "availableMinutes", dailyMinutes,
-            "dailyGoalMinutes", goals.dailyGoalMinutes(),
-            "weeklyGoalDays", goals.weeklyGoalDays(),
-            "tasks", planner.allocate(candidates, effectiveBudget));
+        return Map.ofEntries(
+            Map.entry("academyId", academy.toString()),
+            Map.entry("generatedAt", Instant.now()),
+            Map.entry("dailyMinutes", effectiveBudget),
+            Map.entry("planVersion", 3),
+            Map.entry("masteryModelVersion", MasteryRuleEngine.MODEL_VERSION),
+            Map.entry("curriculumFingerprint", curriculumFingerprint),
+            Map.entry("curriculumPrerequisitesEnabled", true),
+            Map.entry("availableMinutes", dailyMinutes),
+            Map.entry("dailyGoalMinutes", goals.dailyGoalMinutes()),
+            Map.entry("weeklyGoalDays", goals.weeklyGoalDays()),
+            Map.entry("tasks", planner.allocate(candidates, effectiveBudget)));
     }
 
     private record GoalSettings(int dailyGoalMinutes, int weeklyGoalDays) {}
