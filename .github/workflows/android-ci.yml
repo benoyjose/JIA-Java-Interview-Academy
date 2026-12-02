@@ -2,7 +2,7 @@ name: Android App CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/m1-*', 'test/m1-*', 'fix/m1-*']
     paths:
       - "android/**"
       - "docs/api/openapi.yaml"
