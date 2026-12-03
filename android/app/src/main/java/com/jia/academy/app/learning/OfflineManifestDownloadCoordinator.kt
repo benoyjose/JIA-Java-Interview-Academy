@@ -39,14 +39,17 @@ internal class OfflineManifestDownloadCoordinator(
         var current = 0
         var totalBytes = 0L
         val cachedInfo = store.cachedLessonLibrary().associateBy { it.slug }
+        val diff = OfflineManifestDiffPlanner.compare(
+            manifest,
+            cachedInfo.mapValues { (_, cached) ->
+                CachedOfflineLessonIdentity(cached.contentRevision, cached.checksum)
+            }
+        )
         manifest.items.forEachIndexed { index, item ->
             currentCoroutineContext().ensureActive()
             onProgress(OfflineDownloadProgress(manifest.version, index, manifest.items.size, item.slug))
-            val cached = store.cachedLesson(item.slug)
-            if (cached != null && cached.contentRevision == item.contentRevision &&
-                store.hasCachedLesson(item.slug, item.checksum)) {
+            if (item.slug in diff.unchangedSlugs) {
                 val cachedBytes = cachedInfo[item.slug]?.contentBytes
-                    ?: cached.contentJson?.toByteArray(StandardCharsets.UTF_8)?.size?.toLong()
                     ?: throw IllegalStateException("Cached lesson size is unavailable for ${item.slug}")
                 item.byteSize?.let { expected -> require(cachedBytes == expected) {
                     "Cached lesson byte size does not match manifest for ${item.slug}"
