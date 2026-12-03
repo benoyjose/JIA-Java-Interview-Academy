@@ -60,10 +60,10 @@ public class AcademyAppContextInterceptor implements HandlerInterceptor {
     }
 
     private static boolean requiresRegisteredContext(HttpServletRequest request) {
-        if (request.getRequestURI() == null
-                || !request.getRequestURI().startsWith("/api/v1/admin/")) {
-            return false;
+        String path = request.getServletPath();
+        if (path == null || path.isBlank()) {
+            path = request.getRequestURI();
         }
-        return true;
+        return path != null && (path.equals("/api/v1/admin") || path.startsWith("/api/v1/admin/"));
     }
 }
