@@ -29,34 +29,29 @@ class AcademyAppContextInterceptorTest {
 
     @Test
     void rejectsHeaderlessAdminRequestsWithActionableBadRequest() {
-        AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
-        when(resolver.resolve(null, null, null)).thenReturn(null);
-        HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v1/admin/questions/123/status");
-        when(request.getMethod()).thenReturn("PATCH");
-
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> new AcademyAppContextInterceptor(resolver)
-                        .preHandle(request, mock(HttpServletResponse.class), new Object()));
-
-        assertEquals(400, exception.getStatusCode().value());
-        assertTrue(exception.getReason().contains("Admin requests require registered academy-app identity"));
+        assertMissingContextRejected("/api/v1/admin/questions/123/status");
     }
 
     @Test
     void rejectsHeaderlessAdminReadToPreventUnscopedTenantContext() {
+        assertMissingContextRejected("/api/v1/admin/questions");
+    }
+
+    @Test
+    void rejectsHeaderlessAdminRootRequest() {
+        assertMissingContextRejected("/api/v1/admin");
+    }
+
+    @Test
+    void doesNotTreatSimilarlyNamedNonAdminRoutesAsAdmin() {
         AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
         when(resolver.resolve(null, null, null)).thenReturn(null);
         HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v1/admin/questions");
-        when(request.getMethod()).thenReturn("GET");
+        when(request.getServletPath()).thenReturn("/api/v1/administrator");
+        when(request.getRequestURI()).thenReturn("/api/v1/administrator");
 
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> new AcademyAppContextInterceptor(resolver)
-                        .preHandle(request, mock(HttpServletResponse.class), new Object()));
-
-        assertEquals(400, exception.getStatusCode().value());
-        assertTrue(exception.getReason().contains("registered academy-app identity"));
+        assertTrue(new AcademyAppContextInterceptor(resolver)
+                .preHandle(request, mock(HttpServletResponse.class), new Object()));
     }
 
     @Test
@@ -100,6 +95,21 @@ class AcademyAppContextInterceptorTest {
                 .preHandle(request, mock(HttpServletResponse.class), new Object()));
     }
 
+    private static void assertMissingContextRejected(String path) {
+        AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
+        when(resolver.resolve(null, null, null)).thenReturn(null);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getRequestURI()).thenReturn(path);
+        when(request.getServletPath()).thenReturn(path);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> new AcademyAppContextInterceptor(resolver)
+                        .preHandle(request, mock(HttpServletResponse.class), new Object()));
+
+        assertEquals(400, exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("registered academy-app identity"));
+    }
+
     private static HttpServletRequest registeredRequest(String method, String uri) {
         HttpServletRequest request = mock(HttpServletRequest.class);
         when(request.getHeader(AcademyRequestContextResolver.APP_CODE_HEADER)).thenReturn("JIA");
@@ -107,6 +117,7 @@ class AcademyAppContextInterceptorTest {
         when(request.getHeader(AcademyRequestContextResolver.APPLICATION_ID_HEADER))
                 .thenReturn("com.example.jia");
         when(request.getRequestURI()).thenReturn(uri);
+        when(request.getServletPath()).thenReturn(uri);
         when(request.getMethod()).thenReturn(method);
         return request;
     }
