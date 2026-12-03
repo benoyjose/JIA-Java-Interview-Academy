@@ -38,7 +38,13 @@ internal data class OfflineReleaseManifest(
                     val revision = item.optInt("contentRevision", 0)
                     val checksum = item.optString("checksum").trim()
                     val byteSize = if (item.has("byteSize") && !item.isNull("byteSize")) {
-                        item.optLong("byteSize", -1L)
+                        val rawByteSize = item.get("byteSize")
+                        require(rawByteSize is Number &&
+                            rawByteSize.toDouble().isFinite() &&
+                            rawByteSize.toDouble() == rawByteSize.toLong().toDouble()) {
+                            "Manifest item $slug has an invalid byte size"
+                        }
+                        rawByteSize.toLong()
                     } else null
                     require(SLUG_PATTERN.matches(slug)) { "Manifest item $index has an invalid lesson slug" }
                     require(seen.add(slug)) { "Content manifest contains duplicate lesson slugs" }
