@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCurriculumSequence, validateCurriculumDependencies } from "./curriculumDependencies";
+import { getCurriculumLearningLevels, getCurriculumSequence, validateCurriculumDependencies } from "./curriculumDependencies";
 describe("curriculum dependency validation", () => {
  it("finds dangling references and cycles", () => {
   const issues=validateCurriculumDependencies({a:["b","missing"],b:["a"]});
@@ -23,5 +23,17 @@ describe("deterministic curriculum sequencing", () => {
  it("returns null for invalid graphs rather than publishing a partial order", () => {
   expect(getCurriculumSequence({ a: ["b"], b: ["a"] })).toBeNull();
   expect(getCurriculumSequence({ a: ["missing"] })).toBeNull();
+ });
+});
+
+
+describe("parallel curriculum learning levels", () => {
+ it("groups independent lessons and delays dependents until prerequisites are complete", () => {
+  expect(getCurriculumLearningLevels({ systemDesign: ["java", "spring"], spring: ["java"], java: [], sql: [] }))
+   .toEqual([["java", "sql"], ["spring"], ["systemDesign"]]);
+ });
+ it("returns null for invalid prerequisite graphs", () => {
+  expect(getCurriculumLearningLevels({ a: ["b"], b: ["a"] })).toBeNull();
+  expect(getCurriculumLearningLevels({ a: ["missing"] })).toBeNull();
  });
 });
