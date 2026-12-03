@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCurriculumLearningLevels, getCurriculumSequence, validateCurriculumDependencies } from "./curriculumDependencies";
+import { getCurriculumLearningLevels, getCurriculumSequence, getCurriculumSequenceRows, validateCurriculumDependencies } from "./curriculumDependencies";
 describe("curriculum dependency validation", () => {
  it("finds dangling references and cycles", () => {
   const issues=validateCurriculumDependencies({a:["b","missing"],b:["a"]});
@@ -35,5 +35,20 @@ describe("parallel curriculum learning levels", () => {
  it("returns null for invalid prerequisite graphs", () => {
   expect(getCurriculumLearningLevels({ a: ["b"], b: ["a"] })).toBeNull();
   expect(getCurriculumLearningLevels({ a: ["missing"] })).toBeNull();
+ });
+});
+
+
+describe("curriculum sequence export rows", () => {
+ it("returns stable rows with prerequisite metadata and one-based positions", () => {
+  expect(getCurriculumSequenceRows({ spring: ["java"], java: [], systemDesign: ["spring"] }))
+   .toEqual([
+    { position: 1, level: 1, lessonId: "java", prerequisites: [] },
+    { position: 2, level: 2, lessonId: "spring", prerequisites: ["java"] },
+    { position: 3, level: 3, lessonId: "systemDesign", prerequisites: ["spring"] }
+   ]);
+ });
+ it("refuses to export an invalid dependency graph", () => {
+  expect(getCurriculumSequenceRows({ java: ["spring"], spring: ["java"] })).toBeNull();
  });
 });
