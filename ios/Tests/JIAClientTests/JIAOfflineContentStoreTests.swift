@@ -46,6 +46,19 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertGreaterThan(store.storageUsageBytes, 0)
     }
 
+    func testStorageUsageIsReportedPerInstalledRelease() throws {
+        let content = #"{\"blocks\":[\"usage\"]}"#
+        for version in 1...2 {
+            let lesson = JIAReleasedLesson(slug: "usage-lesson", contentRevision: version, contentJson: content)
+            try store.activate(manifest(version: version, slug: lesson.slug, revision: version, content: content),
+                               lessons: [lesson.slug: lesson])
+        }
+
+        let usage = store.storageUsageByRelease
+        XCTAssertEqual(Set(usage.keys), Set([1, 2]))
+        XCTAssertTrue(usage.values.allSatisfy { $0 > 0 })
+    }
+
     func testChecksumFailureDoesNotSwitchActiveRelease() throws {
         let v1Json = #"{"blocks":["stable"]}"#
         let v1 = JIAReleasedLesson(slug: "stable-lesson", contentRevision: 1, contentJson: v1Json)
