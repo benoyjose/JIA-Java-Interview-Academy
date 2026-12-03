@@ -15,6 +15,12 @@ export function evaluatePublishReadiness(raw: string): PublishIssue[] {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) { issues.push({ path, message: "Block must be an object." }); return; }
     const block = entry as Block;
     if (typeof block.type !== "string" || !block.type.trim()) issues.push({ path: path + ".type", message: "Block type is required." });
+    if (["markdown", "callout", "section", "overview", "objectives", "explanation", "tradeoffs", "commonMistakes", "troubleshooting"].includes(String(block.type)) && (typeof block.body !== "string" || !block.body.trim()))
+      issues.push({ path: path + ".body", message: "This block requires non-empty body text." });
+    if (block.type === "interviewAnswer" && (!Array.isArray(block.body) || !block.body.some(item => typeof item === "string" && item.trim())))
+      issues.push({ path: path + ".body", message: "Interview answers require at least one non-empty answer point." });
+    if (block.type === "list" && (!Array.isArray(block.items) || block.items.length === 0 || !block.items.some(item => typeof item === "string" && item.trim())))
+      issues.push({ path: path + ".items", message: "Lists require at least one non-empty item." });
     if (block.type === "code" && (typeof block.source !== "string" || !block.source.trim() || typeof block.language !== "string" || !block.language.trim()))
       issues.push({ path, message: "Code blocks require both a language and source." });
     if (block.type === "resourceLink") {
