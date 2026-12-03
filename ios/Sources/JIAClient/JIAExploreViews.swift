@@ -16,6 +16,7 @@ public struct JIACategoryListView: View {
     @State private var categories: [JIACategory] = []
     @State private var loading = true
     @State private var errorMessage: String?
+    @State private var requestGeneration = JIARequestGeneration()
 
     public init(technology: JIATechnology, client: JIAAPIClient, session: JIAAuthSession, offlineStore: JIAOfflineContentStore, offlineActivityQueue: JIAOfflineActivityQueue) {
         self.technology = technology
@@ -46,13 +47,21 @@ public struct JIACategoryListView: View {
     }
 
     private func load() async {
+        let generation = requestGeneration.begin()
         loading = true
-        defer { loading = false }
+        defer {
+            if requestGeneration.isCurrent(generation) { loading = false }
+        }
         do {
-            categories = try await client.request(
+            let response: [JIACategory] = try await client.request(
                 "/api/v1/technologies/\(technology.slug)/categories")
+            guard requestGeneration.isCurrent(generation) else { return }
+            categories = response
             errorMessage = nil
-        } catch { errorMessage = error.localizedDescription }
+        } catch {
+            guard requestGeneration.isCurrent(generation) else { return }
+            errorMessage = error.localizedDescription
+        }
     }
 }
 
@@ -65,6 +74,7 @@ public struct JIALessonListView: View {
     @State private var lessons: [JIALessonSummary] = []
     @State private var loading = true
     @State private var errorMessage: String?
+    @State private var requestGeneration = JIARequestGeneration()
 
     public init(category: JIACategory, client: JIAAPIClient, session: JIAAuthSession, offlineStore: JIAOfflineContentStore, offlineActivityQueue: JIAOfflineActivityQueue) {
         self.category = category
@@ -101,13 +111,21 @@ public struct JIALessonListView: View {
     }
 
     private func load() async {
+        let generation = requestGeneration.begin()
         loading = true
-        defer { loading = false }
+        defer {
+            if requestGeneration.isCurrent(generation) { loading = false }
+        }
         do {
-            lessons = try await client.request(
+            let response: [JIALessonSummary] = try await client.request(
                 "/api/v1/categories/\(category.slug)/lessons")
+            guard requestGeneration.isCurrent(generation) else { return }
+            lessons = response
             errorMessage = nil
-        } catch { errorMessage = error.localizedDescription }
+        } catch {
+            guard requestGeneration.isCurrent(generation) else { return }
+            errorMessage = error.localizedDescription
+        }
     }
 }
 
