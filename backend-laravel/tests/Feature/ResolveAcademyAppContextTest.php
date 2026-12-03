@@ -100,6 +100,35 @@ final class ResolveAcademyAppContextTest extends TestCase
         self::assertSame(409, $response->getStatusCode());
     }
 
+    public function test_each_identity_header_is_required_when_any_identity_header_is_present(): void
+    {
+        $headers = [
+            ['X-Academy-App' => 'JIA_ANDROID', 'X-Academy-Platform' => 'android'],
+            ['X-Academy-App' => 'JIA_ANDROID', 'X-Academy-Application-Id' => 'com.jia.academy.app'],
+            ['X-Academy-Platform' => 'android', 'X-Academy-Application-Id' => 'com.jia.academy.app'],
+        ];
+
+        foreach ($headers as $identityHeaders) {
+            $request = Request::create('/api/v1/me/study-plan', 'GET');
+            foreach ($identityHeaders as $name => $value) {
+                $request->headers->set($name, $value);
+            }
+
+            self::assertSame(400, $this->runMiddleware($request)->getStatusCode());
+        }
+    }
+
+    public function test_malformed_client_academy_id_is_rejected_before_context_is_attached(): void
+    {
+        $request = $this->registeredRequest();
+        $request->headers->set('X-Academy-Id', 'not-a-uuid');
+
+        $response = $this->runMiddleware($request);
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('BAD_REQUEST', $response->getData()->code);
+    }
+
     private function insertApp(string $status): void
     {
         DB::table('academy_apps')->insert([
