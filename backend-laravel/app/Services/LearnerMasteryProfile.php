@@ -30,7 +30,7 @@ final class LearnerMasteryProfile
         $quizScore = 100 * $correct / $answered;
         $completionScore = $available === 0 ? 0 : 100 * $completed / $available;
         $score = (int) round($quizScore * 0.75 + $completionScore * 0.15 + $confidencePercent * 0.10);
-        $due = $last === null || $last->diff($now)->days >= 30;
+        $due = $last === null || $last <= $now->modify('-30 days');
         $band = $due && $score >= 70 ? 'REVIEW_DUE'
             : ($score >= 85 ? 'MASTERED' : ($score >= 60 ? 'PRACTICING' : 'DEVELOPING'));
 
