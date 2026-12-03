@@ -16,7 +16,7 @@ public struct JIAQueuedBookmark: Codable, Sendable, Equatable, Identifiable {
     public let bookmarked: Bool
     public let updatedAt: Int64
     /// Persisted idempotency key for the exact queued snapshot.
-    public let eventId: String? = nil
+    public var eventId: String? = nil
     public var id: String { lessonSlug }
 }
 
@@ -80,7 +80,7 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
         if state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
            state.progress[snapshot.lessonSlug]?.eventId == snapshot.eventId {
             state.progress.removeValue(forKey: snapshot.lessonSlug)
-            save(state)
+            _ = save(state)
         }
     }
 
