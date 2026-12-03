@@ -28,6 +28,14 @@ public class AcademyRequestContextResolver {
                     "Academy app identity headers must be supplied together");
         }
 
+        String normalizedAppCode = appCode.trim();
+        String normalizedPlatform = platform.trim().toUpperCase(java.util.Locale.ROOT);
+        String normalizedApplicationId = applicationId.trim();
+        if (!normalizedAppCode.matches("[A-Z][A-Z0-9_]{2,39}")
+                || !normalizedPlatform.matches("ANDROID|IOS") || normalizedApplicationId.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid academy app identity headers");
+        }
+
         List<AppIdentity> matches = jdbc.query("""
                 SELECT app.app_code, app.academy_id, app.platform, app.application_id,
                        app.status AS app_status, academy.status AS academy_status
@@ -38,7 +46,7 @@ public class AcademyRequestContextResolver {
                 rs.getObject("academy_id", UUID.class), rs.getString("platform"),
                 rs.getString("application_id"), rs.getString("app_status"),
                 rs.getString("academy_status")), appCode.trim(),
-                platform.trim().toUpperCase(java.util.Locale.ROOT), applicationId.trim());
+                normalizedPlatform, normalizedApplicationId);
 
         if (matches.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Registered academy app identity not found");

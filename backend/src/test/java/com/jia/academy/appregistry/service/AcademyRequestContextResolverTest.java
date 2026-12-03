@@ -28,6 +28,24 @@ class AcademyRequestContextResolverTest {
     }
 
     @Test
+    void rejectsMalformedIdentityBeforeDatabaseLookup() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        AcademyRequestContextResolver resolver = new AcademyRequestContextResolver(jdbc);
+
+        ResponseStatusException invalidAppCode = assertThrows(ResponseStatusException.class,
+                () -> resolver.resolve("../tenant", "ANDROID", "com.jia.app"));
+        ResponseStatusException invalidPlatform = assertThrows(ResponseStatusException.class,
+                () -> resolver.resolve("JIA_APP", "WEB", "com.jia.app"));
+        ResponseStatusException oversizedApplicationId = assertThrows(ResponseStatusException.class,
+                () -> resolver.resolve("JIA_APP", "ANDROID", "x".repeat(256)));
+
+        assertEquals(HttpStatus.BAD_REQUEST, invalidAppCode.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, invalidPlatform.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, oversizedApplicationId.getStatusCode());
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test
     void allowsCompletelyHeaderlessLegacyRequestDuringMigration() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         AcademyRequestContextResolver resolver = new AcademyRequestContextResolver(jdbc);
