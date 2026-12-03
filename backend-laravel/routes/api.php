@@ -30,7 +30,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/phone/otp', [PhoneOtpController::class, 'request'])->middleware('throttle:5,1');
     Route::post('/auth/phone/verify', [PhoneOtpController::class, 'verify'])->middleware('throttle:10,1');
 
-    Route::middleware(AuthenticateJiaToken::class)->group(function (): void {
+    Route::middleware([AuthenticateJiaToken::class, ResolveAcademyAppContext::class])->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/me/commitment', [LearnerCommitmentController::class, 'show']);
         Route::get('/me/reminder-preferences', [LearnerReminderPreferencesController::class, 'show']);
