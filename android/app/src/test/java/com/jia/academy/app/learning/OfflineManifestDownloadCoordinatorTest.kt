@@ -50,6 +50,25 @@ class OfflineManifestDownloadCoordinatorTest {
         assertEquals(1, fetches)
     }
 
+    @Test fun checksumDriftAtTheSameRevisionForcesAnIncrementalRedownload() = runBlocking {
+        val oldContent = """{"revision":"old"}"""
+        val newContent = """{"revision":"new"}"""
+        store.cacheLesson(lesson("same-revision", 3, oldContent))
+        val manifest = manifest("same-revision", 3, newContent)
+        var fetches = 0
+        val coordinator = OfflineManifestDownloadCoordinator(store) {
+            fetches++
+            lesson(it, 3, newContent)
+        }
+
+        val result = coordinator.download(manifest)
+
+        assertEquals(1, result.downloadedCount)
+        assertEquals(0, result.alreadyCurrentCount)
+        assertEquals(1, fetches)
+        assertEquals(newContent, store.cachedLesson("same-revision")?.contentJson)
+    }
+
     @Test fun aggregateDownloadedBytesCannotExceedConfiguredOfflineBudget() = runBlocking {
         val content = "12345678901234567890"
         val manifest = OfflineReleaseManifest.parse(JSONObject().apply {
