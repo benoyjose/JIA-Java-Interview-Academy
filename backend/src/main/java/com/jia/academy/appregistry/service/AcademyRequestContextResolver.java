@@ -40,8 +40,14 @@ public class AcademyRequestContextResolver {
                 rs.getString("academy_status")), appCode.trim(),
                 platform.trim().toUpperCase(java.util.Locale.ROOT), applicationId.trim());
 
-        AppIdentity identity = matches.stream().findFirst().orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Registered academy app identity not found"));
+        if (matches.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Registered academy app identity not found");
+        }
+        if (matches.size() > 1) {
+            // Registry identity must be unique; never select an arbitrary tenant when data is inconsistent.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Registered academy app identity is ambiguous");
+        }
+        AppIdentity identity = matches.get(0);
         if ("SUSPENDED".equals(identity.appStatus()) || "RETIRED".equals(identity.appStatus())
                 || !"ACTIVE".equals(identity.academyStatus())) {
             throw new ResponseStatusException(HttpStatus.GONE, "This academy application is not active");
