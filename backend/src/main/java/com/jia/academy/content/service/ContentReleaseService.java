@@ -42,7 +42,8 @@ public class ContentReleaseService {
         long version = jdbc.queryForObject(
                 "SELECT COALESCE(MAX(version), 0) + 1 FROM content_releases WHERE academy_id=?", Long.class, academyId);
         List<Item> items = jdbc.query("""
-                SELECT l.id,l.slug,l.title,r.revision_number,r.content_json::text AS content_json
+                SELECT l.id,l.slug,l.title,r.revision_number,r.content_json::text AS content_json,
+                       octet_length(convert_to(r.content_json::text, 'UTF8')) AS byte_size
                 FROM lessons l
                 JOIN categories c ON c.id=l.category_id
                 JOIN technologies t ON t.id=c.technology_id
@@ -51,7 +52,7 @@ public class ContentReleaseService {
                 ORDER BY l.slug
                 """, (rs, row) -> new Item(
                 rs.getObject("id", UUID.class), rs.getString("slug"), rs.getString("title"),
-                rs.getInt("revision_number"), checksum(rs.getString("content_json"))), academyId);
+                rs.getInt("revision_number"), checksum(rs.getString("content_json")), rs.getLong("byte_size")), academyId);
         try {
             String manifest = mapper.writeValueAsString(new Manifest(version, items));
             Instant createdAt = Instant.now();

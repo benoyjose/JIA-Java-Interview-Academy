@@ -164,6 +164,9 @@ class ContentReleaseAndAuthRateLimitPostgresTest {
         var release = releases.create(admin);
         var releasedItem = release.items().stream().filter(item -> item.slug().equals(slug)).findFirst().orElseThrow();
         assertThat(releasedItem.checksum()).hasSize(64);
+        assertThat(releasedItem.byteSize()).isPositive();
+        var downloaded = releases.lesson(release.version(), slug);
+        assertThat(releasedItem.byteSize()).isEqualTo(downloaded.contentJson().getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
         assertThat(releases.latest().version()).isEqualTo(release.version());
 
         authoring.updateDraft(editor, draft.id(), request(slug, "Version two"));

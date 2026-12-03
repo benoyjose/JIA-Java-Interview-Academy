@@ -2839,7 +2839,8 @@ components:
               slug: { type: string }
               title: { type: string }
               contentRevision: { type: integer, minimum: 1 }
-              checksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+              checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+              byteSize: { type: integer, minimum: 1, description: "Exact UTF-8 byte count of the lesson content payload; optional for legacy manifests." }
     Lesson:
       allOf:
         - $ref: '#/components/schemas/LessonSummary'

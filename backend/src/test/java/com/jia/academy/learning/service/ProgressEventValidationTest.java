@@ -10,6 +10,12 @@ import org.springframework.web.server.ResponseStatusException;
 class ProgressEventValidationTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
+    @Test void eventIdentityConflictExposesStableMachineReadableCode() {
+        var conflict = ProgressEventService.eventIdConflict("event body changed");
+        assertEquals(org.springframework.http.HttpStatus.CONFLICT, conflict.getStatusCode());
+        assertTrue(conflict.getReason().startsWith("PROGRESS_EVENT_ID_CONFLICT:"));
+    }
+
     @Test void batchSizeIsBoundedAndRejectsEmptyInput() {
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateBatchSize(null));
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateBatchSize(List.of()));
