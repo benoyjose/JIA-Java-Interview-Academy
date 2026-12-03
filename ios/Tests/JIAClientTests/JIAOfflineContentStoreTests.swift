@@ -147,6 +147,24 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("release-999").path))
     }
 
+    func testManifestRejectsDuplicateLessonSlugsBeforeActivatingRelease() throws {
+        let content = #"{"blocks":["duplicate"]}"#
+        let lesson = JIAReleasedLesson(slug: "duplicate-lesson", contentRevision: 1, contentJson: content)
+        let first = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: lesson.slug,
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content),
+            byteSize: Int64(content.utf8.count))
+        let duplicate = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: "Duplicate entry",
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content),
+            byteSize: Int64(content.utf8.count))
+        let release = JIAContentRelease(version: 9, createdAt: "now", items: [first, duplicate])
+
+        XCTAssertThrowsError(try store.activate(release, lessons: [lesson.slug: lesson])) { error in
+            XCTAssertEqual(error as? JIAOfflineContentError, .duplicateSlug(lesson.slug))
+        }
+        XCTAssertNil(store.activeReleaseVersion)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("staging-9").path))
+    }
+
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
