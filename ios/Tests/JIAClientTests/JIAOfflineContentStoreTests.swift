@@ -114,7 +114,7 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
-                checksum: JIAOfflineContentStore.sha256(content))
+                checksum: JIAOfflineContentStore.sha256(content), byteSize: Int64(content.utf8.count))
         ])
     }
 }
