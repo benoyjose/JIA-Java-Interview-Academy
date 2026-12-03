@@ -7,13 +7,28 @@ export type ContentReleaseSummary = {
   sizeLabel: string;
 };
 
-/** Show package size only when every manifest item reports a valid UTF-8 byte count. */
+/**
+ * Show package size only when every item has a valid byte count and the aggregate
+ * remains an exactly representable JavaScript integer.
+ */
 export function summarizeContentRelease(release: ContentRelease): ContentReleaseSummary {
   const sizes = release.items.map(item => item.byteSize);
   const hasCompleteSizes = sizes.every(size => Number.isSafeInteger(size) && (size ?? 0) > 0);
-  const totalBytes = hasCompleteSizes
-    ? sizes.reduce<number>((total, size) => total + (size as number), 0)
-    : null;
+  let totalBytes: number | null = null;
+
+  if (hasCompleteSizes) {
+    let total = 0;
+    for (const size of sizes) {
+      const next = total + (size as number);
+      if (!Number.isSafeInteger(next)) {
+        total = Number.NaN;
+        break;
+      }
+      total = next;
+    }
+    if (Number.isSafeInteger(total)) totalBytes = total;
+  }
+
   return {
     version: release.version,
     lessonCount: release.items.length,
