@@ -187,6 +187,22 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: unrelated.path))
     }
 
+    func testCannotRemoveActiveReleaseButCanRemoveInactiveRollbackRelease() throws {
+        let content = #"{"blocks":["removal"]}"#
+        for version in 1...2 {
+            let lesson = JIAReleasedLesson(slug: "removal-lesson", contentRevision: version, contentJson: content)
+            try store.activate(manifest(version: version, slug: lesson.slug, revision: version, content: content),
+                               lessons: [lesson.slug: lesson])
+        }
+
+        XCTAssertThrowsError(try store.removeCachedRelease(version: 2)) { error in
+            XCTAssertEqual(error as? JIAOfflineContentError, .cannotRemoveActiveRelease)
+        }
+        try store.removeCachedRelease(version: 1)
+        XCTAssertEqual(store.cachedReleaseVersions, [2])
+        XCTAssertEqual(store.activeReleaseVersion, 2)
+    }
+
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,

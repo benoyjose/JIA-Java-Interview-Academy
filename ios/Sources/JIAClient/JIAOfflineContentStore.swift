@@ -39,6 +39,7 @@ public enum JIAOfflineContentError: Error, Equatable {
     case invalidByteSize(String)
     case releaseTooLarge
     case duplicateSlug(String)
+    case cannotRemoveActiveRelease
 }
 
 /// A release is activated only after every lesson payload has passed its revision and checksum checks.
@@ -172,6 +173,20 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
                   version > 0 else { return nil }
             return (version, url)
         }
+    }
+
+    /// Removes one installed release without ever deleting the active release pointer target.
+    public func removeCachedRelease(version: Int) throws {
+        guard version > 0 else { throw JIAOfflineContentError.invalidReleaseVersion }
+        guard activeReleaseVersion != version else {
+            throw JIAOfflineContentError.cannotRemoveActiveRelease
+        }
+        let directory = root.appendingPathComponent("release-\(version)", isDirectory: true)
+        guard fileManager.fileExists(atPath: directory.path) else { return }
+        guard installedReleaseDirectories().contains(where: { $0.version == version }) else {
+            throw JIAOfflineContentError.invalidReleaseVersion
+        }
+        try fileManager.removeItem(at: directory)
     }
 
     public func cachedLesson(slug: String) -> JIAOfflineCachedLesson? {
