@@ -7,6 +7,7 @@ import { LessonContentWorkbench } from "./LessonContentWorkbench";
 import { BulkContentPublishing } from "../content/BulkContentPublishing";
 import { parseLessonDraftRecovery, serializeLessonDraftRecovery } from "./lessonDraftRecovery";
 import { mergePrerequisiteOptions, togglePrerequisiteSelection } from "./lessonPrerequisiteEditor";
+import { summarizeContentRelease } from "./contentReleaseSummary";
 
 const PAGE_SIZE = 25;
 const statuses: Array<LessonStatus | "ALL"> = ["ALL", "DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"];
@@ -70,7 +71,8 @@ export function LessonsPage() {
     setReleaseBusy(true); setError(""); setNotice("");
     try {
       const release: ContentRelease = await api.createContentRelease();
-      setNotice(`Content release v${release.version} published with ${release.items.length} lesson(s).`);
+      const summary = summarizeContentRelease(release);
+      setNotice(`Content release v${summary.version} published with ${summary.lessonCount} lesson(s); package size ${summary.sizeLabel}.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not publish content release.");
     } finally { setReleaseBusy(false); }
