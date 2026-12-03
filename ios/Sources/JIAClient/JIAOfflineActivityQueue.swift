@@ -185,9 +185,24 @@ public enum JIAProgressBatchReceiptParser {
 }
 
 @MainActor
+final class JIASyncRunGate {
+    private var active = false
+
+    func begin() -> Bool {
+        guard !active else { return false }
+        active = true
+        return true
+    }
+
+    func end() { active = false }
+}
+
+@MainActor
 public final class JIAOfflineActivitySyncService {
     private let client: JIAAPIClient
     private let queue: JIAOfflineActivityQueue
+    // Main-actor isolation does not prevent re-entry while an async request is suspended.
+    private let syncGate = JIASyncRunGate()
 
     public init(client: JIAAPIClient, queue: JIAOfflineActivityQueue) {
         self.client = client
@@ -197,6 +212,9 @@ public final class JIAOfflineActivitySyncService {
     public func syncPending(token: String) async -> (progress: Int, bookmarks: Int, failures: Int) {
         let progress = queue.pendingProgress()
         let bookmarks = queue.pendingBookmarks()
+        // Report deferred work as pending rather than returning a false successful sync.
+        guard syncGate.begin() else { return (0, 0, progress.count + bookmarks.count) }
+        defer { syncGate.end() }
         let events = progress.compactMap(Self.progressEvent) + bookmarks.compactMap(Self.bookmarkEvent)
         guard !events.isEmpty else { return (0, 0, 0) }
 

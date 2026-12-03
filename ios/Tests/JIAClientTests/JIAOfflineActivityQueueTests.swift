@@ -18,6 +18,16 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         super.tearDown()
     }
 
+    @MainActor
+    func testSyncRunGateRejectsOverlappingRunsAndCanBeReacquired() {
+        let gate = JIASyncRunGate()
+        XCTAssertTrue(gate.begin())
+        XCTAssertFalse(gate.begin())
+        gate.end()
+        XCTAssertTrue(gate.begin())
+        gate.end()
+    }
+
     func testQueuePersistsAndMergesProgressMonotonically() {
         queue.enqueueProgress(slug: "lesson-1", revision: 4, percent: 40,
             lastPosition: ["block": .number(3)])

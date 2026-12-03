@@ -38,13 +38,30 @@ final class JIAOfflineContentStoreTests: XCTestCase {
 
         let v2Json = #"{"blocks":["tampered"]}"#
         let v2 = JIAReleasedLesson(slug: v1.slug, contentRevision: 2, contentJson: v2Json)
-        let badManifest = manifest(version: 2, slug: v1.slug, revision: 2, content: "different payload")
+        let badItem = JIAContentReleaseItem(id: UUID(), slug: v1.slug, title: v1.slug,
+            contentRevision: 2, checksum: JIAOfflineContentStore.sha256("different payload"),
+            byteSize: Int64(v2Json.utf8.count))
+        let badManifest = JIAContentRelease(version: 2, createdAt: "now", items: [badItem])
 
         XCTAssertThrowsError(try store.activate(badManifest, lessons: [v1.slug: v2])) { error in
             XCTAssertEqual(error as? JIAOfflineContentError, .checksumMismatch(v1.slug))
         }
         XCTAssertEqual(store.activeReleaseVersion, 1)
         XCTAssertEqual(store.cachedLesson(slug: v1.slug)?.contentJson, v1Json)
+    }
+
+    func testDeclaredByteSizeMustMatchVerifiedLessonPayload() throws {
+        let content = #"{"schemaVersion":1,"blocks":[{"type":"text","text":"size"}]}"#
+        let lesson = JIAReleasedLesson(slug: "size-check", contentRevision: 1, contentJson: content)
+        let item = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: lesson.slug,
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content),
+            byteSize: Int64(content.utf8.count + 1))
+        let release = JIAContentRelease(version: 1, createdAt: "now", items: [item])
+
+        XCTAssertThrowsError(try store.activate(release, lessons: [lesson.slug: lesson])) { error in
+            XCTAssertEqual(error as? JIAOfflineContentError, .invalidByteSize(lesson.slug))
+        }
+        XCTAssertNil(store.activeReleaseVersion)
     }
 
     func testMissingPayloadOrRevisionMismatchLeavesPreviousReleaseActive() throws {
@@ -62,7 +79,7 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     func testReleaseRejectsUnsafeSlugsAndInvalidRevision() throws {
         let content = #"{"ok":true}"#
         let unsafe = JIAContentReleaseItem(id: UUID(), slug: "../escape", title: "Unsafe",
-            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content))
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content), byteSize: Int64(content.utf8.count))
         let release = JIAContentRelease(version: 1, createdAt: "now", items: [unsafe])
         let lesson = JIAReleasedLesson(slug: unsafe.slug, contentRevision: 1, contentJson: content)
 
@@ -100,7 +117,7 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
-                checksum: JIAOfflineContentStore.sha256(content))
+                checksum: JIAOfflineContentStore.sha256(content), byteSize: Int64(content.utf8.count))
         ])
     }
 }
