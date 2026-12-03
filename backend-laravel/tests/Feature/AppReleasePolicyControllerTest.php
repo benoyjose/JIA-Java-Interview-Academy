@@ -7,6 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
@@ -64,6 +65,19 @@ final class AppReleasePolicyControllerTest extends TestCase
         ]);
         $this->expectException(HttpException::class);
         $controller->show($wrongIdentity, 'JIA_ANDROID');
+    }
+
+    public function test_release_update_rejects_minimum_version_above_current_version(): void
+    {
+        $controller = new AppReleasePolicyController();
+        $request = Request::create('/api/v1/apps/JIA_ANDROID/release-policy', 'PUT', [
+            'status' => 'ACTIVE',
+            'minimumSupportedVersion' => '2.0.0',
+            'currentVersion' => '1.9.9',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $controller->update($request, 'JIA_ANDROID');
     }
 
     public function test_release_update_suspends_app_without_affecting_registry_lookup(): void
