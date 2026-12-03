@@ -86,3 +86,27 @@ export function getCurriculumLearningLevels(graph: Record<string, string[]>): st
   }
   return visited === remaining.size ? levels : null;
 }
+
+
+export type CurriculumSequenceRow = {
+  position: number;
+  level: number;
+  lessonId: string;
+  prerequisites: string[];
+};
+
+/** Produces deterministic export rows without mutating the source dependency graph. */
+export function getCurriculumSequenceRows(
+  graph: Record<string, string[]>
+): CurriculumSequenceRow[] | null {
+  const levels = getCurriculumLearningLevels(graph);
+  if (levels === null) return null;
+  return levels.flatMap((lessonIds, levelIndex) =>
+    lessonIds.map((lessonId) => ({
+      position: 0,
+      level: levelIndex + 1,
+      lessonId,
+      prerequisites: [...graph[lessonId]].sort(),
+    }))
+  ).map((row, index) => ({ ...row, position: index + 1 }));
+}
