@@ -26,8 +26,8 @@ data class OfflineDownloadSummary(
  */
 internal class OfflineManifestDownloadCoordinator(
     private val store: OfflineLearningStore,
-    private val loadLesson: suspend (slug: String) -> LessonDetail,
-    private val maximumTotalBytes: Long = OfflineReleaseManifest.MAX_TOTAL_BYTES
+    private val maximumTotalBytes: Long = OfflineReleaseManifest.MAX_TOTAL_BYTES,
+    private val loadLesson: suspend (slug: String) -> LessonDetail
 ) {
     init { require(maximumTotalBytes > 0L) { "Offline release storage budget must be positive" } }
     suspend fun download(
