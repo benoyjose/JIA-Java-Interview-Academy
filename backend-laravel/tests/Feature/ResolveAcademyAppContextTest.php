@@ -1,14 +1,14 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Http\Middleware\ResolveAcademyAppContext;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Symfony\Component\HttpFoundation\Response;
-use Tests\TestCase;
+use App\\Http\\Middleware\\ResolveAcademyAppContext;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Schema;
+use Symfony\\Component\\HttpFoundation\\Response;
+use Tests\\TestCase;
 
 final class ResolveAcademyAppContextTest extends TestCase
 {
@@ -98,6 +98,16 @@ final class ResolveAcademyAppContextTest extends TestCase
         $response = $this->runMiddleware($this->registeredRequest());
 
         self::assertSame(409, $response->getStatusCode());
+    }
+
+    public function test_active_app_is_rejected_when_its_academy_is_inactive(): void
+    {
+        DB::table('academies')->where('id', self::ACADEMY)->update(['status' => 'SUSPENDED']);
+
+        $response = $this->runMiddleware($this->registeredRequest());
+
+        self::assertSame(410, $response->getStatusCode());
+        self::assertSame('GONE', $response->getData()->code);
     }
 
     private function insertApp(string $status): void
