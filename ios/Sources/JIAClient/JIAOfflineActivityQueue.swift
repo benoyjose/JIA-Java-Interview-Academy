@@ -188,6 +188,8 @@ public enum JIAProgressBatchReceiptParser {
 public final class JIAOfflineActivitySyncService {
     private let client: JIAAPIClient
     private let queue: JIAOfflineActivityQueue
+    // Main-actor isolation does not prevent re-entry while an async request is suspended.
+    private var isSyncing = false
 
     public init(client: JIAAPIClient, queue: JIAOfflineActivityQueue) {
         self.client = client
@@ -195,6 +197,9 @@ public final class JIAOfflineActivitySyncService {
     }
 
     public func syncPending(token: String) async -> (progress: Int, bookmarks: Int, failures: Int) {
+        guard !isSyncing else { return (0, 0, 0) }
+        isSyncing = true
+        defer { isSyncing = false }
         let progress = queue.pendingProgress()
         let bookmarks = queue.pendingBookmarks()
         let events = progress.compactMap(Self.progressEvent) + bookmarks.compactMap(Self.bookmarkEvent)
