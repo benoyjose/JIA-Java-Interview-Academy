@@ -1,16 +1,21 @@
 package com.jia.academy.app.lesson
 
+import com.jia.academy.app.ComposeTestExecutionLock
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 
 class LessonContentRendererTest {
+    private val composeRule = createComposeRule()
+
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeTestRules = RuleChain.outerRule(ComposeTestExecutionLock.rule()).around(composeRule)
 
     @Test
     fun rendersRepresentativeLessonBlocksAndSafeFallbacks() {
