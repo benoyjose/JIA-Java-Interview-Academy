@@ -56,7 +56,7 @@ class OfflineManifestDownloadCoordinatorTest {
             put("version", 9)
             put("items", org.json.JSONArray().put(item("lesson-a", content)).put(item("lesson-b", content)))
         })
-        val coordinator = OfflineManifestDownloadCoordinator(store, { lesson(it, 1, content) }, maximumTotalBytes = 30L)
+        val coordinator = OfflineManifestDownloadCoordinator(store, maximumTotalBytes = 30L) { slug -> lesson(slug, 1, content) }
 
         assertThrows(IllegalArgumentException::class.java) { runBlocking { coordinator.download(manifest) } }
         assertEquals(0L, store.lastValidatedManifestVersion())
