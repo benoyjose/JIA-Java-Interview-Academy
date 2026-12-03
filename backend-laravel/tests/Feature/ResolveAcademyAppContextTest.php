@@ -129,6 +129,16 @@ final class ResolveAcademyAppContextTest extends TestCase
         self::assertSame('BAD_REQUEST', $response->getData()->code);
     }
 
+    public function test_active_app_is_rejected_when_its_academy_is_inactive(): void
+    {
+        DB::table('academies')->where('id', self::ACADEMY)->update(['status' => 'SUSPENDED']);
+
+        $response = $this->runMiddleware($this->registeredRequest());
+
+        self::assertSame(410, $response->getStatusCode());
+        self::assertSame('HTTP_ERROR', $response->getData()->code);
+    }
+
     private function insertApp(string $status): void
     {
         DB::table('academy_apps')->insert([
