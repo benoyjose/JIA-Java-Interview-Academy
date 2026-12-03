@@ -28,7 +28,8 @@ class ProgressSyncTransportTest {
     @Test
     fun responsePolicyDistinguishesAckConflictRetryAndPermanentFailure() {
         assertEquals(SyncResponseAction.ACKNOWLEDGE, ProgressSyncResponsePolicy.classify(204))
-        assertEquals(SyncResponseAction.REBASE, ProgressSyncResponsePolicy.classify(409))
+        assertEquals(SyncResponseAction.REJECT, ProgressSyncResponsePolicy.classify(409))
+        assertEquals(SyncResponseAction.REBASE, ProgressSyncResponsePolicy.classify(409, "CONTENT_REVISION_CONFLICT"))
         assertEquals(SyncResponseAction.RETRY, ProgressSyncResponsePolicy.classify(408))
         assertEquals(SyncResponseAction.RETRY, ProgressSyncResponsePolicy.classify(429))
         assertEquals(SyncResponseAction.RETRY, ProgressSyncResponsePolicy.classify(503))
@@ -67,7 +68,8 @@ class ProgressSyncTransportTest {
         assertEquals(BatchSyncResponseAction.ACKNOWLEDGE, ProgressBatchSyncResponsePolicy.classify(200))
         assertEquals(BatchSyncResponseAction.RETRY, ProgressBatchSyncResponsePolicy.classify(429))
         assertEquals(BatchSyncResponseAction.RETRY, ProgressBatchSyncResponsePolicy.classify(503))
-        assertEquals(BatchSyncResponseAction.REBASE, ProgressBatchSyncResponsePolicy.classify(409))
+        assertEquals(BatchSyncResponseAction.REJECT, ProgressBatchSyncResponsePolicy.classify(409))
+        assertEquals(BatchSyncResponseAction.REBASE, ProgressBatchSyncResponsePolicy.classify(409, "CONTENT_REVISION_CONFLICT"))
         assertEquals(BatchSyncResponseAction.REJECT, ProgressBatchSyncResponsePolicy.classify(422))
     }
 

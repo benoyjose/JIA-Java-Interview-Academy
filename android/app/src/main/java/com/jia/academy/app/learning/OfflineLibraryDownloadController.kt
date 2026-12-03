@@ -34,7 +34,7 @@ internal class OfflineLibraryDownloadController(
                 throw IllegalStateException("Offline release lookup was rejected (HTTP ${manifestResponse.status})")
         }
         val manifest = OfflineReleaseManifest.parse(JSONObject(manifestResponse.body))
-        val coordinator = OfflineManifestDownloadCoordinator(store) { slug ->
+        val coordinator = OfflineManifestDownloadCoordinator(store, loadLesson = { slug ->
             val encodedSlug = URLEncoder.encode(slug, Charsets.UTF_8.name())
             val response = withContext(Dispatchers.IO) {
                 transport.execute("$apiBase/content/releases/${manifest.version}/lessons/$encodedSlug",
@@ -56,7 +56,7 @@ internal class OfflineLibraryDownloadController(
                 json.optString("sourceType", "Unknown"),
                 json.optString("contentJson").takeIf(String::isNotBlank)
             )
-        }
+        })
         return withContext(Dispatchers.IO) { coordinator.download(manifest, onProgress) }
     }
 }

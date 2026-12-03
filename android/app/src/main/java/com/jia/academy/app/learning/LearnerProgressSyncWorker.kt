@@ -122,7 +122,7 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
                 status = retryResponse.first
                 responseBody = retryResponse.second
             }
-            when (ProgressBatchSyncResponsePolicy.classify(status)) {
+            when (ProgressBatchSyncResponsePolicy.classify(status, responseBody)) {
                 BatchSyncResponseAction.RETRY -> throw IOException("Progress event batch should be retried (HTTP $status)")
                 BatchSyncResponseAction.REJECT -> throw IllegalStateException("Progress event batch rejected with HTTP $status")
                 BatchSyncResponseAction.REBASE -> {

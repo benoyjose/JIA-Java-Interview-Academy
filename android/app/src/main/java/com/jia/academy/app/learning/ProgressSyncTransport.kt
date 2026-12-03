@@ -47,9 +47,10 @@ internal object ProgressSyncUnauthorizedPolicy {
 internal enum class SyncResponseAction { ACKNOWLEDGE, REBASE, RETRY, REJECT }
 
 internal object ProgressSyncResponsePolicy {
-    fun classify(status: Int): SyncResponseAction = when {
+    fun classify(status: Int, body: String? = null): SyncResponseAction = when {
         status in 200..299 -> SyncResponseAction.ACKNOWLEDGE
-        status == 409 -> SyncResponseAction.REBASE
+        status == 409 && body?.contains("CONTENT_REVISION_CONFLICT") == true -> SyncResponseAction.REBASE
+        status == 409 -> SyncResponseAction.REJECT
         status == 408 || status == 429 || status >= 500 -> SyncResponseAction.RETRY
         else -> SyncResponseAction.REJECT
     }
@@ -105,9 +106,10 @@ internal object ProgressBatchEventFactory {
 internal enum class BatchSyncResponseAction { ACKNOWLEDGE, REBASE, RETRY, REJECT }
 
 internal object ProgressBatchSyncResponsePolicy {
-    fun classify(status: Int): BatchSyncResponseAction = when {
+    fun classify(status: Int, body: String? = null): BatchSyncResponseAction = when {
         status in 200..299 -> BatchSyncResponseAction.ACKNOWLEDGE
-        status == 409 -> BatchSyncResponseAction.REBASE
+        status == 409 && body?.contains("CONTENT_REVISION_CONFLICT") == true -> BatchSyncResponseAction.REBASE
+        status == 409 -> BatchSyncResponseAction.REJECT
         status == 408 || status == 429 || status >= 500 -> BatchSyncResponseAction.RETRY
         else -> BatchSyncResponseAction.REJECT
     }
