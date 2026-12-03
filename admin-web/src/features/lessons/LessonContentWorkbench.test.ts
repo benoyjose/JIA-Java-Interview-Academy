@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLessonBlock, parseLessonBlocks, serializeLessonBlocks } from "./LessonContentWorkbench";
+import { createLessonBlock, moveLessonBlock, parseLessonBlocks, serializeLessonBlocks } from "./LessonContentWorkbench";
 
 describe("lesson content workbench model", () => {
   it("round-trips structured blocks without dropping advanced fields", () => {
@@ -14,6 +14,16 @@ describe("lesson content workbench model", () => {
     expect(() => parseLessonBlocks('[]')).toThrow("Document must be a JSON object");
     expect(() => parseLessonBlocks('{"schemaVersion":2,"blocks":[]}')).toThrow("schemaVersion 1");
     expect(() => parseLessonBlocks('{"schemaVersion":1,"blocks":[null]}')).toThrow("Every block");
+  });
+
+  it("reorders blocks without mutating the editor source and guards boundary moves", () => {
+    const blocks = [{ type: "overview" }, { type: "code" }, { type: "tradeoffs" }];
+    const moved = moveLessonBlock(blocks, 1, -1);
+    expect(moved.map(block => block.type)).toEqual(["code", "overview", "tradeoffs"]);
+    expect(blocks.map(block => block.type)).toEqual(["overview", "code", "tradeoffs"]);
+    expect(moveLessonBlock(blocks, 0, -1)).toBe(blocks);
+    expect(moveLessonBlock(blocks, 2, 1)).toBe(blocks);
+    expect(moveLessonBlock(blocks, 1, 0)).toEqual(blocks);
   });
 
   it("creates complete editable templates for each supported block type", () => {
