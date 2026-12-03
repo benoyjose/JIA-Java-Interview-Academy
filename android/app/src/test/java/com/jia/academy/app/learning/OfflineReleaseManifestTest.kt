@@ -26,6 +26,15 @@ class OfflineReleaseManifestTest {
         assertEquals(null, legacy.items.single().byteSize)
     }
 
+    @Test fun rejectsFractionalStringAndBooleanByteSizes() {
+        listOf(12.5, "1024", true).forEach { invalidSize ->
+            assertThrows(IllegalArgumentException::class.java) {
+                OfflineReleaseManifest.parse(JSONObject().put("version", 1)
+                    .put("items", JSONArray().put(validItem().put("byteSize", invalidSize))))
+            }
+        }
+    }
+
     @Test fun rejectsItemAndAggregateStorageLimits() {
         assertThrows(IllegalArgumentException::class.java) {
             OfflineReleaseManifest.parse(JSONObject().put("version", 1)
