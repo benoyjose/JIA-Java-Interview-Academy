@@ -46,3 +46,41 @@ export function buildCategoryTree(
   visit(null, 0);
   return rows;
 }
+
+
+export type TaxonomyIntegrity = { missingParentIds: string[]; cycleIds: string[]; duplicateSlugs: string[] };
+
+/** Finds hierarchy defects before editors rely on the displayed curriculum tree. */
+export function analyzeTaxonomyIntegrity(categories: CategoryItem[]): TaxonomyIntegrity {
+  const ids = new Set(categories.map(item => item.id));
+  const missingParentIds = [...new Set(categories.filter(item => item.parentId !== null && !ids.has(item.parentId)).map(item => item.id))].sort();
+  const slugGroups = new Map<string, string[]>();
+  for (const item of categories) {
+    const key = item.slug.trim().toLocaleLowerCase();
+    const group = slugGroups.get(key) ?? [];
+    group.push(item.id);
+    slugGroups.set(key, group);
+  }
+  const duplicateSlugs = [...slugGroups.values()].filter(group => group.length > 1).flat().sort();
+  const state = new Map<string, 0 | 1 | 2>();
+  const stack: string[] = [];
+  const cycleIds = new Set<string>();
+  const byId = new Map(categories.map(item => [item.id, item]));
+  function visit(id: string) {
+    const current = state.get(id) ?? 0;
+    if (current === 2) return;
+    if (current === 1) {
+      const start = stack.lastIndexOf(id);
+      for (const cycleId of stack.slice(start)) cycleIds.add(cycleId);
+      return;
+    }
+    state.set(id, 1);
+    stack.push(id);
+    const parentId = byId.get(id)?.parentId;
+    if (parentId && byId.has(parentId)) visit(parentId);
+    stack.pop();
+    state.set(id, 2);
+  }
+  for (const item of categories) visit(item.id);
+  return { missingParentIds, cycleIds: [...cycleIds].sort(), duplicateSlugs };
+}
