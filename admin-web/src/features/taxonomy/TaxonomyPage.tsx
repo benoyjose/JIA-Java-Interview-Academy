@@ -153,10 +153,10 @@ export function TaxonomyPage() {
             <th>Category</th><th>Slug</th><th>Content</th><th>Status</th><th>Actions</th>
           </tr></thead><tbody>{categoryRows.map(({ item, depth, hasChildren }) => <tr key={item.id}>
             <td><span style={{ display: "inline-flex", alignItems: "center", gap: ".35rem", paddingInlineStart: `${depth * 1.25}rem` }}>
-              {hasChildren && <button type="button" className="text-button" aria-label={`${collapsedCategoryIds.has(item.id) ? "Expand" : "Collapse"} ${item.name}`}
-                aria-expanded={!collapsedCategoryIds.has(item.id)}
+              {hasChildren && <button type="button" className="text-button" aria-label={`${categorySearch.trim() === "" && categoryStatus === "ALL" && collapsedCategoryIds.has(item.id) ? "Expand" : "Collapse"} ${item.name}`}
+                aria-expanded={categorySearch.trim() !== "" || categoryStatus !== "ALL" || !collapsedCategoryIds.has(item.id)}
                 disabled={categorySearch.trim() !== "" || categoryStatus !== "ALL"}
-                onClick={() => toggleCategoryBranch(item.id)}>{collapsedCategoryIds.has(item.id) ? "▸" : "▾"}</button>}
+                onClick={() => toggleCategoryBranch(item.id)}>{categorySearch.trim() === "" && categoryStatus === "ALL" && collapsedCategoryIds.has(item.id) ? "▸" : "▾"}</button>}
               <strong>{item.name}</strong></span></td><td><code>{item.slug}</code></td>
             <td>{item.lessonCount} lessons · {item.questionCount} questions</td><td>{item.status}</td>
             <td><button className="text-button" aria-label={`Edit category ${item.name}`} onClick={() => edit(item)} disabled={item.status === "ARCHIVED"}>Edit</button>
