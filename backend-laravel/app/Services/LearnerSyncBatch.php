@@ -47,7 +47,7 @@ final class LearnerSyncBatch
             if (!is_string($event['eventId']) || !preg_match('/^[0-9a-f-]{36}$/i', $event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
-            if (isset($seen[$event['eventId']]) && $seen[$event['eventId']] !== $event) {
+            if (isset($seen[$event['eventId']]) && self::canonicalize($seen[$event['eventId']]) !== self::canonicalize($event)) {
                 throw new ConflictHttpException('A batch reuses an event ID with different content.');
             }
             $seen[$event['eventId']] = $event;
@@ -124,5 +124,19 @@ final class LearnerSyncBatch
                 'acceptedCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'ACCEPTED')),
                 'duplicateCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'DUPLICATE'))];
         }, 3);
+    }
+
+    /** Canonical JSON semantics: object-key order is irrelevant, list order is preserved. */
+    private static function canonicalize(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = self::canonicalize($item);
+            }
+        }
+        if (!array_is_list($value)) {
+            ksort($value, SORT_STRING);
+        }
+        return $value;
     }
 }
