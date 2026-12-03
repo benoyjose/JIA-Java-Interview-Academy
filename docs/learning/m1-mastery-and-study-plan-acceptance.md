@@ -39,7 +39,7 @@ Return plan version, generated timestamp, algorithm/curriculum versions, persist
 ## Delivery checklist
 - Domain model and OpenAPI documented, including plan curriculum fingerprint and mastery model version.
 - Spring Boot projection/service and integration tests are authoritative.
-- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states. Cached plans are account/budget scoped and show their last refresh time.
+- Android consumes reason-coded plans, lets learners edit daily and weekly goals separately from notification enablement, selects available study time, displays prerequisite unlocks and review due dates, retains plan/model/fingerprint metadata, and presents loading/empty/stale/error states. Each lesson task reports whether its content is present in the verified local cache, with a non-blocking connect/download explanation when it is not. Cached plans are account/budget scoped and show their last refresh time.
 - Spring Boot exposes canonical daily/weekly commitment progress with timezone-aware streaks and an idempotent session ledger; Laravel mirrors the compatibility contract.
 - Admin lesson editing provides prerequisite management; the API enforces academy scope, audit logging and cycle safety.
 - Laravel mirrors shared API behavior only; no second production writer.

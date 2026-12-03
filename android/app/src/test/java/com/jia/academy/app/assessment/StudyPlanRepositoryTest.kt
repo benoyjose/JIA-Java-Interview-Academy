@@ -2,6 +2,8 @@ package com.jia.academy.app.assessment
 
 import android.content.Context
 import kotlinx.coroutines.runBlocking
+import com.jia.academy.app.catalogue.LessonDetail
+import com.jia.academy.app.learning.OfflineLearningStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -54,11 +56,47 @@ class StudyPlanRepositoryTest {
         assertThrows(IOException::class.java) {
             runBlocking { repository.load("https://academy.example", 30) }
         }
+        assertThrows(IOException::class.java) {
+            runBlocking { repository.load("https://academy.example", 30) }
+        }
 
         status = 401
         assertThrows(IllegalStateException::class.java) {
             runBlocking { repository.load("https://academy.example", 60) }
         }
+        }
+    }
+
+    @Test
+    fun eachLessonRecommendationReportsVerifiedLocalAvailability() {
+        runBlocking {
+            val store = OfflineLearningStore(context)
+            try {
+                store.cacheLesson(LessonDetail(
+                    id = "lesson-1",
+                    slug = "java-basics",
+                    title = "Java basics",
+                    summary = null,
+                    difficulty = "BEGINNER",
+                    contentRevision = 1,
+                    sourceType = "ADMIN_AUTHORED",
+                    contentJson = """{"blocks":[]}"""
+                ))
+            } finally {
+                store.close()
+            }
+            val taskPayload = payload.replace(
+                "\"tasks\":[]",
+                "\"tasks\":[{\"kind\":\"START_LESSON\",\"title\":\"Java basics\",\"lessonSlug\":\"java-basics\",\"minutes\":10,\"reason\":\"Start here\"},{\"kind\":\"START_LESSON\",\"title\":\"Streams\",\"lessonSlug\":\"java-streams\",\"minutes\":10,\"reason\":\"Next\"}]"
+            )
+            val repository = StudyPlanRepository(
+                context,
+                { "test-token" to "learner-a" },
+                { url -> FakeConnection(url, { 200 }, taskPayload) }
+            )
+            val plan = repository.load("https://academy.example", 60)
+            assertEquals(true, plan.tasks[0].offlineAvailable)
+            assertEquals(false, plan.tasks[1].offlineAvailable)
         }
     }
 

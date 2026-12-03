@@ -48,7 +48,7 @@ public class StudyPlanService {
 
     /** Allocate a bounded daily plan with a stable order for equal-priority candidates. */
     public List<Task> allocate(List<Task> candidates, int dailyMinutes) {
-        int budget = Math.max(10, Math.min(180, dailyMinutes));
+        int budget = Math.max(5, Math.min(180, dailyMinutes));
         List<Task> sorted = new ArrayList<>(candidates);
         sorted.sort(PLAN_ORDER);
         List<Task> plan = new ArrayList<>();

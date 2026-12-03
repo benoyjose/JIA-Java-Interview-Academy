@@ -356,6 +356,11 @@ class LearningServiceAcademyIsolationPostgresTest {
         assertThat(limited.get("weeklyGoalDays")).isEqualTo(4);
         assertThat(limited.get("dailyMinutes")).isEqualTo(20);
 
+        jdbc.update("UPDATE learner_reminder_preferences SET daily_goal_minutes=5 WHERE user_id=?",
+                goalLearner.id());
+        var fiveMinutePlan = controller.show(goalLearner, null, 60);
+        assertThat(fiveMinutePlan.get("dailyMinutes")).isEqualTo(5);
+
         jdbc.update("UPDATE learner_reminder_preferences SET daily_goal_minutes=0 WHERE user_id=?",
                 goalLearner.id());
         var uncapped = controller.show(goalLearner, null, 60);
