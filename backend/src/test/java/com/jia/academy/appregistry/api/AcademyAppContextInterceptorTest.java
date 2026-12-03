@@ -95,6 +95,22 @@ class AcademyAppContextInterceptorTest {
                 .preHandle(request, mock(HttpServletResponse.class), new Object()));
     }
 
+    @Test
+    void fallsBackToRequestUriWhenServletPathIsBlankForAdminRoot() {
+        AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
+        when(resolver.resolve(null, null, null)).thenReturn(null);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getServletPath()).thenReturn("");
+        when(request.getRequestURI()).thenReturn("/api/v1/admin");
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> new AcademyAppContextInterceptor(resolver)
+                        .preHandle(request, mock(HttpServletResponse.class), new Object()));
+
+        assertEquals(400, exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("registered academy-app identity"));
+    }
+
     private static void assertMissingContextRejected(String path) {
         AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
         when(resolver.resolve(null, null, null)).thenReturn(null);
