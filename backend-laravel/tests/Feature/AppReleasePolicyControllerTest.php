@@ -96,4 +96,45 @@ final class AppReleasePolicyControllerTest extends TestCase
             'applicationId' => 'com.jia.academy.app',
         ]), 'JIA_ANDROID');
     }
+
+    public function test_installed_version_maps_to_update_available_and_current_states(): void
+    {
+        $controller = new AppReleasePolicyController();
+
+        $behind = Request::create('/policy', 'GET', [
+            'platform' => 'ANDROID',
+            'applicationId' => 'com.jia.academy.app',
+            'installedVersion' => '1.3.0',
+        ]);
+        self::assertSame('UPDATE_AVAILABLE',
+            $controller->show($behind, 'JIA_ANDROID')->getData()->updateStatus);
+
+        $current = Request::create('/policy', 'GET', [
+            'platform' => 'ANDROID',
+            'applicationId' => 'com.jia.academy.app',
+            'installedVersion' => '1.4.0',
+        ]);
+        self::assertSame('CURRENT',
+            $controller->show($current, 'JIA_ANDROID')->getData()->updateStatus);
+
+        $unknown = Request::create('/policy', 'GET', [
+            'platform' => 'ANDROID',
+            'applicationId' => 'com.jia.academy.app',
+        ]);
+        self::assertSame('CURRENT',
+            $controller->show($unknown, 'JIA_ANDROID')->getData()->updateStatus);
+    }
+
+    public function test_release_policy_rejects_malformed_installed_version(): void
+    {
+        $controller = new AppReleasePolicyController();
+        $request = Request::create('/policy', 'GET', [
+            'platform' => 'ANDROID',
+            'applicationId' => 'com.jia.academy.app',
+            'installedVersion' => '1.4',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $controller->show($request, 'JIA_ANDROID');
+    }
 }
