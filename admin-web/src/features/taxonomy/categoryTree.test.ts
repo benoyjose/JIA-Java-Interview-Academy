@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CategoryItem } from "../../api/types";
-import { buildCategoryTree } from "./categoryTree";
+import { analyzeTaxonomyIntegrity, buildCategoryTree } from "./categoryTree";
 
 const item = (id: string, name: string, parentId: string | null, sortOrder = 0, status = "ACTIVE"): CategoryItem => ({
   id, name, parentId, parentSlug: null, technologyId: "t", technologySlug: "java",
@@ -47,5 +47,26 @@ describe("buildCategoryTree", () => {
     const categories = [item("root", "Java", null), item("child", "Collections", "root")];
     const rows = buildCategoryTree(categories, "collections", "ALL", new Set(["root"]));
     expect(rows.map(row => row.item.id)).toEqual(["root", "child"]);
+  });
+});
+
+
+describe("analyzeTaxonomyIntegrity", () => {
+  it("reports missing parents, parent cycles and duplicate slugs deterministically", () => {
+    const categories = [
+      { ...item("orphan", "Orphan", "missing") },
+      { ...item("cycle-a", "Cycle A", "cycle-b") },
+      { ...item("cycle-b", "Cycle B", "cycle-a") },
+      { ...item("dup-a", "Duplicate A", null), slug: "same-slug" },
+      { ...item("dup-b", "Duplicate B", null), slug: "same-slug" },
+    ];
+    expect(analyzeTaxonomyIntegrity(categories)).toEqual({
+      missingParentIds: ["orphan"], cycleIds: ["cycle-a", "cycle-b"], duplicateSlugs: ["dup-a", "dup-b"],
+    });
+  });
+
+  it("returns no warnings for a valid hierarchy", () => {
+    expect(analyzeTaxonomyIntegrity([item("root", "Java", null), item("child", "Streams", "root")]))
+      .toEqual({ missingParentIds: [], cycleIds: [], duplicateSlugs: [] });
   });
 });
