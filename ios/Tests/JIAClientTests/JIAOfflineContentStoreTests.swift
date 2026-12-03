@@ -147,6 +147,28 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("release-999").path))
     }
 
+    func testPruningPreservesStagingBackupAndUnrelatedDirectories() throws {
+        let content = #"{"blocks":["retention"]}"#
+        for version in 1...3 {
+            let lesson = JIAReleasedLesson(slug: "retention-lesson", contentRevision: version, contentJson: content)
+            try store.activate(manifest(version: version, slug: lesson.slug, revision: version, content: content),
+                               lessons: [lesson.slug: lesson])
+        }
+
+        let staging = root.appendingPathComponent("staging", isDirectory: true)
+        let backup = root.appendingPathComponent("backup", isDirectory: true)
+        let unrelated = root.appendingPathComponent("notes", isDirectory: true)
+        for directory in [staging, backup, unrelated] {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+
+        XCTAssertEqual(store.pruneRetiredReleases(maximumPrevious: 0), [2])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("release-3").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: staging.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backup.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: unrelated.path))
+    }
+
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
