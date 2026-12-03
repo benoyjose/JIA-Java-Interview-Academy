@@ -1,14 +1,14 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Http\\Middleware\\ResolveAcademyAppContext;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
-use Symfony\\Component\\HttpFoundation\\Response;
-use Tests\\TestCase;
+use App\Http\Middleware\ResolveAcademyAppContext;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\TestCase;
 
 final class ResolveAcademyAppContextTest extends TestCase
 {
@@ -38,7 +38,6 @@ final class ResolveAcademyAppContextTest extends TestCase
     public function test_headerless_admin_request_requires_registered_identity(): void
     {
         $response = $this->runMiddleware(Request::create('/api/v1/admin/questions/import', 'POST'));
-
         self::assertSame(400, $response->getStatusCode());
         self::assertSame('BAD_REQUEST', $response->getData()->code);
     }
@@ -47,25 +46,20 @@ final class ResolveAcademyAppContextTest extends TestCase
     {
         $request = Request::create('/api/v1/me/study-plan', 'GET');
         $request->headers->set('X-Academy-App', 'JIA_ANDROID');
-
         $response = $this->runMiddleware($request);
-
         self::assertSame(400, $response->getStatusCode());
     }
 
     public function test_headerless_legacy_learner_request_remains_compatible(): void
     {
         $response = $this->runMiddleware(Request::create('/api/v1/me/study-plan', 'GET'));
-
         self::assertSame(200, $response->getStatusCode());
         self::assertNull($response->getData()->context);
     }
 
     public function test_valid_identity_attaches_only_server_resolved_academy_context(): void
     {
-        $request = $this->registeredRequest();
-        $response = $this->runMiddleware($request);
-
+        $response = $this->runMiddleware($this->registeredRequest());
         self::assertSame(200, $response->getStatusCode());
         self::assertSame(self::ACADEMY, $response->getData()->context->academyId);
         self::assertSame('JIA_ANDROID', $response->getData()->context->appCode);
@@ -75,9 +69,7 @@ final class ResolveAcademyAppContextTest extends TestCase
     {
         $request = $this->registeredRequest();
         $request->headers->set('X-Academy-Id', '50000000-0000-0000-0000-000000000099');
-
         $response = $this->runMiddleware($request);
-
         self::assertSame(403, $response->getStatusCode());
         self::assertSame('FORBIDDEN', $response->getData()->code);
     }
@@ -85,27 +77,19 @@ final class ResolveAcademyAppContextTest extends TestCase
     public function test_suspended_app_is_rejected(): void
     {
         DB::table('academy_apps')->where('app_code', 'JIA_ANDROID')->update(['status' => 'SUSPENDED']);
-
-        $response = $this->runMiddleware($this->registeredRequest());
-
-        self::assertSame(410, $response->getStatusCode());
+        self::assertSame(410, $this->runMiddleware($this->registeredRequest())->getStatusCode());
     }
 
     public function test_planned_app_is_not_treated_as_active(): void
     {
         DB::table('academy_apps')->where('app_code', 'JIA_ANDROID')->update(['status' => 'PLANNED']);
-
-        $response = $this->runMiddleware($this->registeredRequest());
-
-        self::assertSame(409, $response->getStatusCode());
+        self::assertSame(409, $this->runMiddleware($this->registeredRequest())->getStatusCode());
     }
 
     public function test_active_app_is_rejected_when_its_academy_is_inactive(): void
     {
         DB::table('academies')->where('id', self::ACADEMY)->update(['status' => 'SUSPENDED']);
-
         $response = $this->runMiddleware($this->registeredRequest());
-
         self::assertSame(410, $response->getStatusCode());
         self::assertSame('GONE', $response->getData()->code);
     }
