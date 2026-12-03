@@ -55,3 +55,34 @@ export function getCurriculumSequence(graph: Record<string, string[]>): string[]
   }
   return sequence.length === Object.keys(graph).length ? sequence : null;
 }
+
+
+/** Groups lessons into parallel learning levels, with every prerequisite in an earlier level. */
+export function getCurriculumLearningLevels(graph: Record<string, string[]>): string[][] | null {
+  if (validateCurriculumDependencies(graph).length > 0) return null;
+  const remaining = new Map(Object.entries(graph).map(([id, prerequisites]) => [id, prerequisites.length]));
+  const dependents = new Map<string, string[]>();
+  for (const [lessonId, prerequisites] of Object.entries(graph)) {
+    for (const prerequisite of prerequisites) {
+      dependents.set(prerequisite, [...(dependents.get(prerequisite) ?? []), lessonId]);
+    }
+  }
+  let ready = [...remaining].filter(([, count]) => count === 0).map(([id]) => id).sort();
+  const levels: string[][] = [];
+  let visited = 0;
+  while (ready.length > 0) {
+    const level = ready;
+    levels.push(level);
+    visited += level.length;
+    const next = new Set<string>();
+    for (const completed of level) {
+      for (const dependent of dependents.get(completed) ?? []) {
+        const count = remaining.get(dependent)! - 1;
+        remaining.set(dependent, count);
+        if (count === 0) next.add(dependent);
+      }
+    }
+    ready = [...next].sort();
+  }
+  return visited === remaining.size ? levels : null;
+}
