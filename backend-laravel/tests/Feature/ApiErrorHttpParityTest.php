@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Tests\TestCase;
 
 final class ApiErrorHttpParityTest extends TestCase
@@ -38,6 +39,10 @@ final class ApiErrorHttpParityTest extends TestCase
         Route::get('/api/__parity/forbidden', function () {
             return response()->json(['ok' => true]);
         })->middleware(RequireJiaPermission::class.':test:permission');
+
+        Route::post('/api/__parity/conflict', function () {
+            throw new ConflictHttpException('Private conflict detail');
+        });
 
         Route::get('/api/__parity/unexpected', function () {
             throw new \RuntimeException('database password must never leak');
@@ -86,6 +91,17 @@ final class ApiErrorHttpParityTest extends TestCase
         $this->getJson('/api/__parity/does-not-exist')
             ->assertNotFound()
             ->assertJsonPath('code', 'NOT_FOUND');
+    }
+
+    public function test_conflict_returns_shared_409_envelope_without_internal_details(): void
+    {
+        $this->postJson('/api/__parity/conflict')
+            ->assertStatus(409)
+            ->assertExactJson([
+                'code' => 'CONFLICT',
+                'message' => 'The request conflicts with the current resource state.',
+            ])
+            ->assertDontSee('Private conflict detail');
     }
 
     public function test_unexpected_exception_hides_internal_details(): void
