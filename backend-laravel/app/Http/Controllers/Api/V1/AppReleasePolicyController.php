@@ -17,8 +17,9 @@ class AppReleasePolicyController
             'installedVersion' => ['nullable', 'regex:/^[0-9]{1,5}(\.[0-9]{1,5}){2}$/'],
         ]);
         $app = $this->find($appCode);
-        if ($app->platform !== $request->string('platform')->toString()
-            || $app->application_id !== $request->string('applicationId')->toString()) {
+        $platform = strtoupper(trim($request->string('platform')->toString()));
+        $applicationId = trim($request->string('applicationId')->toString());
+        if ($app->platform !== $platform || $app->application_id !== $applicationId) {
             abort(404, 'Registered app identity not found');
         }
         if (in_array($app->status, ['SUSPENDED', 'RETIRED'], true)) {
