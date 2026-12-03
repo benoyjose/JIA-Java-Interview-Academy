@@ -86,7 +86,7 @@ class StudyPlanUiAcceptanceTest {
         }
 
         composeRule.onNodeWithText("20 min plan · no daily goal · 4 days/week · 60 min available").assertIsDisplayed()
-        composeRule.onNodeWithText("Complete Java Basics · 15 min").assertIsDisplayed()
+        composeRule.onNodeWithText("1. Complete Java Basics · 15 min").assertIsDisplayed()
         composeRule.onNodeWithText("Required before streams").assertIsDisplayed()
         composeRule.onNodeWithText("Unlocks: streams, collections").assertIsDisplayed()
         composeRule.onNodeWithText("Due: 2026-12-03").assertIsDisplayed()
