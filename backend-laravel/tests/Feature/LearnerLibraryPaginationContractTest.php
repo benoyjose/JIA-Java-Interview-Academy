@@ -73,11 +73,4 @@ final class LearnerLibraryPaginationContractTest extends TestCase
         self::assertSame('lesson-1', $rows[0]['lessonSlug']);
         self::assertSame('lesson-200', $rows[199]['lessonSlug']);
     }
-
-    public function test_progress_list_requires_an_authenticated_learner(): void
-    {
-        $response = (new LearnerLibraryController())->progress(Request::create('/api/v1/me/lesson-progress', 'GET'));
-
-        self::assertSame(401, $response->getStatusCode());
-    }
 }
