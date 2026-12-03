@@ -38,7 +38,10 @@ final class JIAOfflineContentStoreTests: XCTestCase {
 
         let v2Json = #"{"blocks":["tampered"]}"#
         let v2 = JIAReleasedLesson(slug: v1.slug, contentRevision: 2, contentJson: v2Json)
-        let badManifest = manifest(version: 2, slug: v1.slug, revision: 2, content: "different payload")
+        let badItem = JIAContentReleaseItem(id: UUID(), slug: v1.slug, title: v1.slug,
+            contentRevision: 2, checksum: JIAOfflineContentStore.sha256("different payload"),
+            byteSize: Int64(v2Json.utf8.count))
+        let badManifest = JIAContentRelease(version: 2, createdAt: "now", items: [badItem])
 
         XCTAssertThrowsError(try store.activate(badManifest, lessons: [v1.slug: v2])) { error in
             XCTAssertEqual(error as? JIAOfflineContentError, .checksumMismatch(v1.slug))
