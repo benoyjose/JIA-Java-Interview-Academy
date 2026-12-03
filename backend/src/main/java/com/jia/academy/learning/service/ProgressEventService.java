@@ -119,7 +119,7 @@ public class ProgressEventService {
                     .stream().findFirst().orElse(null);
             if (identical == null) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "Event ID was already used with a different event body");
+                        "PROGRESS_EVENT_ID_CONFLICT: Event ID was already used with a different event body");
             }
         } else {
             // Ledger insertion and learner-facing projection share this transaction.
@@ -274,7 +274,7 @@ public class ProgressEventService {
             EventRequest prior = seen.putIfAbsent(request.eventId(), request);
             if (prior != null && !sameEventBody(prior, request)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "A batch reused an event ID with different event content");
+                        "PROGRESS_EVENT_ID_CONFLICT: A batch reused an event ID with different event content");
             }
         }
     }
