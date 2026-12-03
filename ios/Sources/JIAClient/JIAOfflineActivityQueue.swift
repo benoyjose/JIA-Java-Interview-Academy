@@ -197,11 +197,12 @@ public final class JIAOfflineActivitySyncService {
     }
 
     public func syncPending(token: String) async -> (progress: Int, bookmarks: Int, failures: Int) {
-        guard !isSyncing else { return (0, 0, 0) }
-        isSyncing = true
-        defer { isSyncing = false }
         let progress = queue.pendingProgress()
         let bookmarks = queue.pendingBookmarks()
+        // Report deferred work as pending rather than returning a false successful sync.
+        guard !isSyncing else { return (0, 0, progress.count + bookmarks.count) }
+        isSyncing = true
+        defer { isSyncing = false }
         let events = progress.compactMap(Self.progressEvent) + bookmarks.compactMap(Self.bookmarkEvent)
         guard !events.isEmpty else { return (0, 0, 0) }
 
