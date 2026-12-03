@@ -101,6 +101,46 @@ final class LearnerPrivacyControllerTest extends TestCase
             ['user_id'=>self::USER,'lesson_id'=>'70000000-0000-0000-0000-000000000001','created_at'=>now()],
             ['user_id'=>self::OTHER,'lesson_id'=>'70000000-0000-0000-0000-000000000002','created_at'=>now()],
         ]);
+        DB::table('quiz_attempts')->insert([
+            ['id'=>'75000000-0000-0000-0000-000000000001','user_id'=>self::USER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'technology_id'=>null,'category_id'=>null,'difficulty'=>'BEGINNER','mode'=>'PRACTICE','status'=>'SUBMITTED',
+                'question_count'=>1,'correct_count'=>1,'score_percent'=>100,'started_at'=>now(),'submitted_at'=>now(),'duration_seconds'=>30],
+            ['id'=>'75000000-0000-0000-0000-000000000002','user_id'=>self::OTHER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'technology_id'=>null,'category_id'=>null,'difficulty'=>'BEGINNER','mode'=>'PRACTICE','status'=>'SUBMITTED',
+                'question_count'=>1,'correct_count'=>0,'score_percent'=>0,'started_at'=>now(),'submitted_at'=>now(),'duration_seconds'=>45],
+        ]);
+        DB::table('quiz_attempt_answers')->insert([
+            ['attempt_id'=>'75000000-0000-0000-0000-000000000001','position'=>0,'response_json'=>'{"selected":"A"}',
+                'is_correct'=>true,'marks_awarded'=>1,'time_spent_ms'=>30000,'answered_at'=>now()],
+            ['attempt_id'=>'75000000-0000-0000-0000-000000000002','position'=>0,'response_json'=>'{"selected":"B"}',
+                'is_correct'=>false,'marks_awarded'=>0,'time_spent_ms'=>45000,'answered_at'=>now()],
+        ]);
+        DB::table('learner_revision_schedules')->insert([
+            ['user_id'=>self::USER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'lesson_id'=>'70000000-0000-0000-0000-000000000001','stage'=>2,'due_at'=>now()->addDay(),
+                'last_completed_at'=>now(),'updated_at'=>now()],
+            ['user_id'=>self::OTHER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'lesson_id'=>'70000000-0000-0000-0000-000000000002','stage'=>1,'due_at'=>now()->addDay(),
+                'last_completed_at'=>null,'updated_at'=>now()],
+        ]);
+        DB::table('learner_notification_preferences')->insert([
+            ['user_id'=>self::USER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'reminders_enabled'=>true,'push_enabled'=>false,'quiet_start'=>'22:00','quiet_end'=>'07:00',
+                'timezone'=>'Asia/Kolkata','updated_at'=>now()],
+            ['user_id'=>self::OTHER,'academy_id'=>'50000000-0000-0000-0000-000000000001',
+                'reminders_enabled'=>false,'push_enabled'=>false,'quiet_start'=>null,'quiet_end'=>null,
+                'timezone'=>'UTC','updated_at'=>now()],
+        ]);
+        DB::table('learner_notifications')->insert([
+            ['id'=>'76000000-0000-0000-0000-000000000001','user_id'=>self::USER,
+                'academy_id'=>'50000000-0000-0000-0000-000000000001','notification_type'=>'STUDY_REMINDER',
+                'title'=>'Study reminder','message'=>'Your planned session is ready','payload'=>'{}',
+                'status'=>'SENT','scheduled_at'=>now(),'sent_at'=>now(),'created_at'=>now()],
+            ['id'=>'76000000-0000-0000-0000-000000000002','user_id'=>self::OTHER,
+                'academy_id'=>'50000000-0000-0000-0000-000000000001','notification_type'=>'STUDY_REMINDER',
+                'title'=>'Other reminder','message'=>'Private notification','payload'=>'{}',
+                'status'=>'SENT','scheduled_at'=>now(),'sent_at'=>now(),'created_at'=>now()],
+        ]);
     }
 
     public function test_export_is_scoped_to_authenticated_user_and_never_returns_password_hash(): void
@@ -122,6 +162,16 @@ final class LearnerPrivacyControllerTest extends TestCase
         $this->assertSame('2026-12-02', $payload['dailyCommitments'][0]['local_date']);
         $this->assertCount(1, $payload['commitmentSessions']);
         $this->assertSame('74000000-0000-0000-0000-000000000001', $payload['commitmentSessions'][0]['session_id']);
+        $this->assertCount(1, $payload['quizAttempts']);
+        $this->assertSame('75000000-0000-0000-0000-000000000001', $payload['quizAttempts'][0]['id']);
+        $this->assertCount(1, $payload['quizResponses']);
+        $this->assertSame('75000000-0000-0000-0000-000000000001', $payload['quizResponses'][0]['attempt_id']);
+        $this->assertCount(1, $payload['revisionSchedule']);
+        $this->assertSame(2, $payload['revisionSchedule'][0]['stage']);
+        $this->assertCount(1, $payload['notificationPreferences']);
+        $this->assertSame('Asia/Kolkata', $payload['notificationPreferences'][0]['timezone']);
+        $this->assertCount(1, $payload['notifications']);
+        $this->assertSame('76000000-0000-0000-0000-000000000001', $payload['notifications'][0]['id']);
     }
 
     public function test_export_requires_authenticated_jia_principal(): void
