@@ -181,7 +181,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         guard activeReleaseVersion != version else {
             throw JIAOfflineContentError.cannotRemoveActiveRelease
         }
-        let directory = root.appendingPathComponent("release-\\(version)", isDirectory: true)
+        let directory = root.appendingPathComponent("release-\(version)", isDirectory: true)
         guard fileManager.fileExists(atPath: directory.path) else { return }
         guard installedReleaseDirectories().contains(where: { $0.version == version }) else {
             throw JIAOfflineContentError.invalidReleaseVersion
