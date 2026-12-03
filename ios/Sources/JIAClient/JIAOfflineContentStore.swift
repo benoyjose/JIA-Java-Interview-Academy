@@ -59,8 +59,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
 
     /// Installed release versions, ordered oldest to newest for library-management UI.
     public var cachedReleaseVersions: [Int] {
-        guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
-        return installedReleaseDirectories().map(\.version).sorted()
+        installedReleaseDirectories().map(\.version).sorted()
     }
 
     /// Total on-disk bytes owned by the offline content store, including release metadata.
@@ -150,7 +149,6 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
     /// Only release-version directories are considered; staging and backup folders are untouched.
     @discardableResult
     public func pruneRetiredReleases(maximumPrevious: Int = 1) -> [Int] {
-        guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
         let installed = installedReleaseDirectories()
         let active = activeReleaseVersion
         let remove = JIAOfflineReleaseRetention.releasesToRemove(versions: installed.map(\.version),
