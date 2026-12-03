@@ -47,6 +47,20 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertEqual(store.cachedLesson(slug: v1.slug)?.contentJson, v1Json)
     }
 
+    func testDeclaredByteSizeMustMatchVerifiedLessonPayload() throws {
+        let content = #"{"schemaVersion":1,"blocks":[{"type":"text","text":"size"}]}"#
+        let lesson = JIAReleasedLesson(slug: "size-check", contentRevision: 1, contentJson: content)
+        let item = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: lesson.slug,
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content),
+            byteSize: Int64(content.utf8.count + 1))
+        let release = JIAContentRelease(version: 1, createdAt: "now", items: [item])
+
+        XCTAssertThrowsError(try store.activate(release, lessons: [lesson.slug: lesson])) { error in
+            XCTAssertEqual(error as? JIAOfflineContentError, .invalidByteSize(lesson.slug))
+        }
+        XCTAssertNil(store.activeReleaseVersion)
+    }
+
     func testMissingPayloadOrRevisionMismatchLeavesPreviousReleaseActive() throws {
         let content = #"{"blocks":["known-good"]}"#
         let item = JIAReleasedLesson(slug: "lesson-x", contentRevision: 1, contentJson: content)
@@ -62,7 +76,7 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     func testReleaseRejectsUnsafeSlugsAndInvalidRevision() throws {
         let content = #"{"ok":true}"#
         let unsafe = JIAContentReleaseItem(id: UUID(), slug: "../escape", title: "Unsafe",
-            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content))
+            contentRevision: 1, checksum: JIAOfflineContentStore.sha256(content), byteSize: Int64(content.utf8.count))
         let release = JIAContentRelease(version: 1, createdAt: "now", items: [unsafe])
         let lesson = JIAReleasedLesson(slug: unsafe.slug, contentRevision: 1, contentJson: content)
 
