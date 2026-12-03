@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { CategoryItem, TechnologyItem } from "../../api/types";
-import { buildCategoryTree } from "./categoryTree";
+import { analyzeTaxonomyIntegrity, buildCategoryTree } from "./categoryTree";
 import { summarizeTaxonomy } from "./taxonomySummary";
 
 const empty = { technologySlug: "", parentId: "", slug: "", name: "", sortOrder: "0" };
@@ -40,6 +40,7 @@ export function TaxonomyPage() {
   const visible = categories.filter(item => item.technologySlug === technology);
   const categoryRows = buildCategoryTree(visible, categorySearch, categoryStatus, collapsedCategoryIds);
   const summary = summarizeTaxonomy(visible);
+  const integrity = analyzeTaxonomyIntegrity(visible);
   const parents = visible.filter(item => item.id !== editingId && item.status !== "ARCHIVED");
 
   function toggleCategoryBranch(categoryId: string) {
@@ -137,6 +138,8 @@ export function TaxonomyPage() {
     <div className="editor-layout">
       <div className="panel" aria-busy={loading}>
         <div className="panel-heading"><h2 id="taxonomy-categories-heading">Categories</h2><span className="muted">{categoryRows.length} shown · {visible.length} total</span></div>
+        {(integrity.missingParentIds.length > 0 || integrity.cycleIds.length > 0 || integrity.duplicateSlugs.length > 0) &&
+          <div className="notice error" role="alert">Taxonomy integrity needs attention: {integrity.missingParentIds.length} missing parent reference(s), {integrity.cycleIds.length} category cycle member(s), {integrity.duplicateSlugs.length} duplicate slug record(s).</div>}
         <p className="muted" role="status" aria-live="polite">
           {summary.totalCategories} categories · {summary.activeCategories} active · {summary.archivedCategories} archived
           · {summary.lessonCount} lessons · {summary.questionCount} questions · {summary.emptyCategories} empty categories
