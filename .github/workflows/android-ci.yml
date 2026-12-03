@@ -47,7 +47,7 @@ jobs:
       - name: Install compile SDK
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platforms;android-28"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platforms;android-35"
 
       - name: Run Android unit tests
         run: gradle -p android :app:testDebugUnitTest --no-daemon
@@ -121,12 +121,12 @@ jobs:
       - name: Run Compose UI tests on isolated emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 28
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          cores: 2
-          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048"
+          cores: 4
+          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096"
           emulator-boot-timeout: 900
           disable-animations: false
           script: gradle -p android :app:connectedDebugAndroidTest --no-daemon --info
