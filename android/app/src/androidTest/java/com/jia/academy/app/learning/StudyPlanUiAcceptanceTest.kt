@@ -3,11 +3,12 @@ package com.jia.academy.app.learning
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
 import org.junit.Test
+import com.jia.academy.app.testing.ComposeHostActivity
 import com.jia.academy.app.assessment.JiaStudyPlan
 import com.jia.academy.app.assessment.JiaStudyPlanTask
 import com.jia.academy.app.assessment.OfflineStudyPlanNotice
@@ -15,7 +16,7 @@ import com.jia.academy.app.assessment.StudyPlanScreen
 
 class StudyPlanUiAcceptanceTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComposeHostActivity>()
 
     @Test
     fun learnerCanSeeAvailableTimeDailyGoalAndWeeklyTargetControls() {
