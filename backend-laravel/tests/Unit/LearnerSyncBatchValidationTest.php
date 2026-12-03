@@ -25,6 +25,39 @@ final class LearnerSyncBatchValidationTest extends TestCase
         (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$first, $second]);
     }
 
+    public function test_progress_event_requires_valid_revision_percentage_and_position(): void
+    {
+        $base = ['eventId' => '7a000000-0000-0000-0000-000000000010', 'kind' => 'PROGRESS',
+            'lessonSlug' => 'java-streams', 'updatedAt' => 100];
+        foreach ([
+            [...$base, 'contentRevision' => 0, 'progressPercent' => 20],
+            [...$base, 'contentRevision' => 1, 'progressPercent' => -1],
+            [...$base, 'contentRevision' => 1, 'progressPercent' => 101],
+            [...$base, 'contentRevision' => 1, 'progressPercent' => 20, 'lastPosition' => 'not-an-object'],
+        ] as $invalid) {
+            try {
+                (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$invalid]);
+                $this->fail('Invalid progress payload should be rejected before database access.');
+            } catch (UnprocessableEntityHttpException) {
+                $this->assertTrue(true);
+            }
+        }
+    }
+
+    public function test_bookmark_event_requires_boolean_intent_and_positive_timestamp(): void
+    {
+        $base = ['eventId' => '7a000000-0000-0000-0000-000000000011', 'kind' => 'BOOKMARK',
+            'lessonSlug' => 'java-streams', 'updatedAt' => 100, 'bookmarked' => true];
+        foreach ([ [...$base, 'bookmarked' => 'false'], [...$base, 'updatedAt' => 0] ] as $invalid) {
+            try {
+                (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$invalid]);
+                $this->fail('Invalid bookmark payload should be rejected before database access.');
+            } catch (UnprocessableEntityHttpException) {
+                $this->assertTrue(true);
+            }
+        }
+    }
+
     public function test_invalid_kind_and_missing_identity_are_rejected_without_writes(): void
     {
         $this->expectException(UnprocessableEntityHttpException::class);
