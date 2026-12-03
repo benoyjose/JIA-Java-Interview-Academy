@@ -129,24 +129,9 @@ jobs:
           emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096"
           emulator-boot-timeout: 900
           disable-animations: false
-          script: |
-            for attempt in $(seq 1 60); do
-              api_level="$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\\r' || true)"
-              boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
-              if [[ "$api_level" =~ ^[0-9]+$ && "$boot_completed" == "1" ]]; then
-                echo "Emulator ready: API $api_level"
-                break
-              fi
-              echo "Waiting for emulator properties (attempt $attempt/60)"
-              sleep 5
-            done
-            if [[ ! "$api_level" =~ ^[0-9]+$ || "$boot_completed" != "1" ]]; then
-              adb devices -l
-              adb shell getprop ro.build.version.sdk || true
-              adb shell getprop sys.boot_completed || true
-              exit 1
-            fi
-            gradle -p android :app:connectedDebugAndroidTest --no-daemon --info
+          # The emulator-runner action waits for the configured AVD to boot.
+          # Keep this command single-line: the action invokes its script through sh -c.
+          script: gradle -p android :app:connectedDebugAndroidTest --no-daemon --info
 
       - name: Upload instrumentation diagnostics
         if: always()
