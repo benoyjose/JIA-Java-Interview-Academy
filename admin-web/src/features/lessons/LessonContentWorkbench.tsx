@@ -24,6 +24,16 @@ export function parseLessonBlocks(raw: string): LessonBlockRecord[] {
   return value.blocks as LessonBlockRecord[];
 }
 
+/** Return a reordered copy; invalid moves leave the original array untouched. */
+export function moveLessonBlock(blocks: LessonBlockRecord[], index: number, delta: number): LessonBlockRecord[] {
+  const target = index + delta;
+  if (!Number.isInteger(index) || !Number.isInteger(delta) ||
+      index < 0 || index >= blocks.length || target < 0 || target >= blocks.length) return blocks;
+  const reordered = [...blocks];
+  [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+  return reordered;
+}
+
 export function serializeLessonBlocks(blocks: LessonBlockRecord[]): string {
   return JSON.stringify({ schemaVersion: 1, blocks }, null, 2);
 }
@@ -57,10 +67,7 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
     onChange(serializeLessonBlocks(parseLessonBlocks(value).filter((_, i) => i !== index)));
   }
   function moveBlock(index: number, delta: number) {
-    const blocks = parseLessonBlocks(value);
-    const target = index + delta;
-    if (target < 0 || target >= blocks.length) return;
-    [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
+    const blocks = moveLessonBlock(parseLessonBlocks(value), index, delta);
     onChange(serializeLessonBlocks(blocks));
   }
 
