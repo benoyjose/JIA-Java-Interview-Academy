@@ -40,7 +40,7 @@ export type PageResult<T> = {
 export type ContentRelease = {
   version: number;
   createdAt: string;
-  items: Array<{ id: string; slug: string; title: string; contentRevision: number; checksum: string }>;
+  items: Array<{ id: string; slug: string; title: string; contentRevision: number; checksum: string; byteSize?: number | null }>;
 };
 
 export type TechnologyItem = { id: string; slug: string; name: string; description: string | null; sortOrder: number; status: string };
