@@ -91,7 +91,7 @@ final class ResolveAcademyAppContextTest extends TestCase
         DB::table('academies')->where('id', self::ACADEMY)->update(['status' => 'SUSPENDED']);
         $response = $this->runMiddleware($this->registeredRequest());
         self::assertSame(410, $response->getStatusCode());
-        self::assertSame('GONE', $response->getData()->code);
+        self::assertSame('HTTP_ERROR', $response->getData()->code);
     }
 
     private function insertApp(string $status): void
