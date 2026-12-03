@@ -116,7 +116,7 @@ jobs:
       - name: Install compile SDK
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platforms;android-28"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platforms;android-28" "emulator" "system-images;android-35;google_apis;x86_64"
 
       - name: Run Compose UI tests on isolated emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -129,6 +129,8 @@ jobs:
           emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096"
           emulator-boot-timeout: 900
           disable-animations: false
+          # The emulator-runner action waits for the configured AVD to boot.
+          # Keep this command single-line: the action invokes its script through sh -c.
           script: gradle -p android :app:connectedDebugAndroidTest --no-daemon --info
 
       - name: Upload instrumentation diagnostics
