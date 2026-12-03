@@ -26,8 +26,10 @@ data class OfflineDownloadSummary(
  */
 internal class OfflineManifestDownloadCoordinator(
     private val store: OfflineLearningStore,
-    private val loadLesson: suspend (slug: String) -> LessonDetail
+    private val loadLesson: suspend (slug: String) -> LessonDetail,
+    private val maximumTotalBytes: Long = OfflineReleaseManifest.MAX_TOTAL_BYTES
 ) {
+    init { require(maximumTotalBytes > 0L) { "Offline release storage budget must be positive" } }
     suspend fun download(
         manifest: OfflineReleaseManifest,
         onProgress: (OfflineDownloadProgress) -> Unit = {}
@@ -35,12 +37,22 @@ internal class OfflineManifestDownloadCoordinator(
         store.requireManifestVersionNotOlder(manifest.version)
         var downloaded = 0
         var current = 0
+        var totalBytes = 0L
+        val cachedInfo = store.cachedLessonLibrary().associateBy { it.slug }
         manifest.items.forEachIndexed { index, item ->
             currentCoroutineContext().ensureActive()
             onProgress(OfflineDownloadProgress(manifest.version, index, manifest.items.size, item.slug))
             val cached = store.cachedLesson(item.slug)
             if (cached != null && cached.contentRevision == item.contentRevision &&
                 store.hasCachedLesson(item.slug, item.checksum)) {
+                val cachedBytes = cachedInfo[item.slug]?.contentBytes
+                    ?: cached.contentJson?.toByteArray(StandardCharsets.UTF_8)?.size?.toLong()
+                    ?: throw IllegalStateException("Cached lesson size is unavailable for ${item.slug}")
+                item.byteSize?.let { expected -> require(cachedBytes == expected) {
+                    "Cached lesson byte size does not match manifest for ${item.slug}"
+                } }
+                totalBytes = Math.addExact(totalBytes, cachedBytes)
+                require(totalBytes <= maximumTotalBytes) { "Offline release exceeds the configured storage budget" }
                 current++
             } else {
                 val lesson = loadLesson(item.slug)
@@ -62,6 +74,8 @@ internal class OfflineManifestDownloadCoordinator(
                 require(OfflineContentChecksum.sha256(content).equals(item.checksum, ignoreCase = true)) {
                     "Downloaded lesson checksum does not match manifest for ${item.slug}"
                 }
+                totalBytes = Math.addExact(totalBytes, actualBytes)
+                require(totalBytes <= maximumTotalBytes) { "Offline release exceeds the configured storage budget" }
                 currentCoroutineContext().ensureActive()
                 store.cacheLesson(lesson, item.checksum)
                 downloaded++
