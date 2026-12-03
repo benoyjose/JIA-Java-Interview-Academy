@@ -27,7 +27,7 @@ final class LearnerSyncBatchValidationTest extends TestCase
 
     public function test_canonical_event_representation_sorts_nested_object_keys_but_preserves_list_order(): void
     {
-        $method = new \\ReflectionMethod(LearnerSyncBatch::class, 'canonicalize');
+        $method = new \ReflectionMethod(LearnerSyncBatch::class, 'canonicalize');
         $first = ['payload' => ['z' => 1, 'nested' => ['y' => 2, 'a' => 3]], 'items' => [1, 2]];
         $reordered = ['items' => [1, 2], 'payload' => ['nested' => ['a' => 3, 'y' => 2], 'z' => 1]];
         $this->assertSame($method->invoke(null, $first), $method->invoke(null, $reordered));
