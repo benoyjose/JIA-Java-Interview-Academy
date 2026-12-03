@@ -26,6 +26,24 @@ final class LearnerSyncBatch
             if (!in_array($event['kind'], ['PROGRESS', 'BOOKMARK'], true)) {
                 throw new UnprocessableEntityHttpException('Unsupported offline event kind.');
             }
+            $updatedAt = filter_var($event['updatedAt'], FILTER_VALIDATE_INT);
+            if ($updatedAt === false || $updatedAt < 1) {
+                throw new UnprocessableEntityHttpException('updatedAt must be a positive Unix-millisecond timestamp.');
+            }
+            if ($event['kind'] === 'PROGRESS') {
+                $revision = filter_var($event['contentRevision'] ?? null, FILTER_VALIDATE_INT);
+                $percent = filter_var($event['progressPercent'] ?? null, FILTER_VALIDATE_FLOAT);
+                if ($revision === false || $revision < 1 || $percent === false
+                    || !is_finite((float) $percent) || $percent < 0 || $percent > 100) {
+                    throw new UnprocessableEntityHttpException('Progress events require a positive contentRevision and progressPercent from 0 to 100.');
+                }
+                if (array_key_exists('lastPosition', $event)
+                    && $event['lastPosition'] !== null && !is_array($event['lastPosition'])) {
+                    throw new UnprocessableEntityHttpException('lastPosition must be an object or null.');
+                }
+            } elseif (!is_bool($event['bookmarked'] ?? null)) {
+                throw new UnprocessableEntityHttpException('Bookmark events require a boolean bookmarked value.');
+            }
             if (!is_string($event['eventId']) || !preg_match('/^[0-9a-f-]{36}$/i', $event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
