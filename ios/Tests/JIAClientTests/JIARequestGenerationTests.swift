@@ -20,6 +20,16 @@ final class JIARequestGenerationTests: XCTestCase {
         XCTAssertFalse(gate.isCurrent(token))
     }
 
+    func testNewRequestAfterViewInvalidationBecomesCurrent() {
+        var gate = JIARequestGeneration()
+        let abandoned = gate.begin()
+        gate.invalidate()
+        let reopened = gate.begin()
+
+        XCTAssertFalse(gate.isCurrent(abandoned))
+        XCTAssertTrue(gate.isCurrent(reopened))
+    }
+
     func testGenerationCanBeUsedAcrossSuccessfulRefreshes() {
         var gate = JIARequestGeneration()
         let first = gate.begin()
