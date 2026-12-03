@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\ResolveAcademyAppContext;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\TestCase;
+
+final class ResolveAcademyAppContextTest extends TestCase
+{
+    private const ACADEMY = '50000000-0000-0000-0000-000000000001';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('academy_apps');
+        Schema::dropIfExists('academies');
+        Schema::create('academies', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->string('status', 20);
+        });
+        Schema::create('academy_apps', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('academy_id');
+            $table->string('app_code', 40);
+            $table->string('platform', 12);
+            $table->string('application_id', 255);
+            $table->string('status', 20);
+        });
+        DB::table('academies')->insert(['id' => self::ACADEMY, 'status' => 'ACTIVE']);
+        $this->insertApp('ACTIVE');
+    }
+
+    public function test_headerless_admin_request_requires_registered_identity(): void
+    {
+        $response = $this->runMiddleware(Request::create('/api/v1/admin/questions/import', 'POST'));
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('BAD_REQUEST', $response->getData()->code);
+    }
+
+    public function test_partial_identity_headers_are_rejected_on_non_admin_routes_too(): void
+    {
+        $request = Request::create('/api/v1/me/study-plan', 'GET');
+        $request->headers->set('X-Academy-App', 'JIA_ANDROID');
+
+        $response = $this->runMiddleware($request);
+
+        self::assertSame(400, $response->getStatusCode());
+    }
+
+    public function test_headerless_legacy_learner_request_remains_compatible(): void
+    {
+        $response = $this->runMiddleware(Request::create('/api/v1/me/study-plan', 'GET'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertNull($response->getData()->context);
+    }
+
+    public function test_valid_identity_attaches_only_server_resolved_academy_context(): void
+    {
+        $request = $this->registeredRequest();
+        $response = $this->runMiddleware($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(self::ACADEMY, $response->getData()->context->academyId);
+        self::assertSame('JIA_ANDROID', $response->getData()->context->appCode);
+    }
+
+    public function test_client_cannot_override_registered_academy_id(): void
+    {
+        $request = $this->registeredRequest();
+        $request->headers->set('X-Academy-Id', '50000000-0000-0000-0000-000000000099');
+
+        $response = $this->runMiddleware($request);
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame('FORBIDDEN', $response->getData()->code);
+    }
+
+    public function test_suspended_app_is_rejected(): void
+    {
+        DB::table('academy_apps')->where('app_code', 'JIA_ANDROID')->update(['status' => 'SUSPENDED']);
+
+        $response = $this->runMiddleware($this->registeredRequest());
+
+        self::assertSame(410, $response->getStatusCode());
+    }
+
+    public function test_planned_app_is_not_treated_as_active(): void
+    {
+        DB::table('academy_apps')->where('app_code', 'JIA_ANDROID')->update(['status' => 'PLANNED']);
+
+        $response = $this->runMiddleware($this->registeredRequest());
+
+        self::assertSame(409, $response->getStatusCode());
+    }
+
+    private function insertApp(string $status): void
+    {
+        DB::table('academy_apps')->insert([
+            'id' => '60000000-0000-0000-0000-000000000001',
+            'academy_id' => self::ACADEMY,
+            'app_code' => 'JIA_ANDROID',
+            'platform' => 'ANDROID',
+            'application_id' => 'com.jia.academy.app',
+            'status' => $status,
+        ]);
+    }
+
+    private function registeredRequest(): Request
+    {
+        $request = Request::create('/api/v1/admin/questions/import', 'POST');
+        $request->headers->set('X-Academy-App', 'JIA_ANDROID');
+        $request->headers->set('X-Academy-Platform', 'android');
+        $request->headers->set('X-Academy-Application-Id', 'com.jia.academy.app');
+        return $request;
+    }
+
+    private function runMiddleware(Request $request): Response
+    {
+        return app(ResolveAcademyAppContext::class)->handle(
+            $request,
+            static fn (Request $nextRequest): Response => response()->json([
+                'context' => $nextRequest->attributes->get('jia_academy_context'),
+            ])
+        );
+    }
+}

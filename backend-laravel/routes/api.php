@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\LessonImportController;
 use App\Http\Controllers\Api\V1\QuestionImportController;
 use App\Http\Controllers\Api\V1\AppReleasePolicyController;
 use App\Http\Middleware\AuthenticateJiaToken;
+use App\Http\Middleware\ResolveAcademyAppContext;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -30,7 +31,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/phone/otp', [PhoneOtpController::class, 'request'])->middleware('throttle:5,1');
     Route::post('/auth/phone/verify', [PhoneOtpController::class, 'verify'])->middleware('throttle:10,1');
 
-    Route::middleware(AuthenticateJiaToken::class)->group(function (): void {
+    Route::middleware([AuthenticateJiaToken::class, ResolveAcademyAppContext::class])->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/me/commitment', [LearnerCommitmentController::class, 'show']);
         Route::get('/me/reminder-preferences', [LearnerReminderPreferencesController::class, 'show']);
