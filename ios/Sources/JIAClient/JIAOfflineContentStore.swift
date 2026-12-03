@@ -57,6 +57,30 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         self.fileManager = fileManager
     }
 
+    /// Installed release versions, ordered oldest to newest for library-management UI.
+    public var cachedReleaseVersions: [Int] {
+        guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
+        return urls.compactMap { url -> Int? in
+            let name = url.lastPathComponent
+            guard name.hasPrefix("release-") else { return nil }
+            return Int(name.dropFirst("release-".count))
+        }.sorted()
+    }
+
+    /// Total on-disk bytes owned by the offline content store, including release metadata.
+    public var storageUsageBytes: Int64 {
+        guard let enumerator = fileManager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else { return 0 }
+        var total: Int64 = 0
+        while let url = enumerator.nextObject() as? URL {
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                  values.isRegularFile == true, let size = values.fileSize, size > 0 else { continue }
+            let (next, overflow) = total.addingReportingOverflow(Int64(size))
+            if overflow { return Int64.max }
+            total = next
+        }
+        return total
+    }
+
     public var activeReleaseVersion: Int? {
         guard let data = try? Data(contentsOf: root.appendingPathComponent("active-release.json")),
               let pointer = try? decoder.decode(ActiveRelease.self, from: data) else { return nil }
