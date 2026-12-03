@@ -98,6 +98,43 @@ class ProgressEventValidationTest {
         assertDoesNotThrow(() -> ProgressEventService.validateBatchEventIdentity(List.of(event, event)));
     }
 
+    @Test void eventIdentityCoversEveryProjectionField() throws Exception {
+        UUID id = UUID.randomUUID();
+        var time = java.time.Instant.parse("2026-12-03T10:00:00Z");
+        var payload = mapper.readTree("{\"contentRevision\":2,\"progressPercent\":40}");
+        var original = new ProgressEventService.EventRequest(id, "LESSON_STARTED", time, "streams", payload);
+        var conflicts = List.of(
+                new ProgressEventService.EventRequest(id, "LESSON_COMPLETED", time, "streams", payload),
+                new ProgressEventService.EventRequest(id, "LESSON_STARTED", time.plusSeconds(1), "streams", payload),
+                new ProgressEventService.EventRequest(id, "LESSON_STARTED", time, "collections", payload),
+                new ProgressEventService.EventRequest(id, "LESSON_STARTED", time, "streams",
+                        mapper.readTree("{\"contentRevision\":2,\"progressPercent\":41}"))
+        );
+        for (var conflict : conflicts) {
+            assertThrows(ResponseStatusException.class,
+                    () -> ProgressEventService.validateBatchEventIdentity(List.of(original, conflict)));
+        }
+    }
+
+    @Test void eventIdentityUsesTheSameCaseAndWhitespaceNormalizationAsPersistence() throws Exception {
+        UUID id = UUID.randomUUID();
+        var time = java.time.Instant.parse("2026-12-03T10:00:00Z");
+        var payload = mapper.readTree("{\"contentRevision\":2,\"progressPercent\":40}");
+        var first = new ProgressEventService.EventRequest(id, " lesson_started ", time, "streams", payload);
+        var retry = new ProgressEventService.EventRequest(id, "LESSON_STARTED", time, "streams", payload);
+        assertDoesNotThrow(() -> ProgressEventService.validateBatchEventIdentity(List.of(first, retry)));
+    }
+
+    @Test void eventIdentityTreatsJsonObjectKeyOrderAsEquivalent() throws Exception {
+        UUID id = UUID.randomUUID();
+        var time = java.time.Instant.parse("2026-12-03T10:00:00Z");
+        var first = new ProgressEventService.EventRequest(id, "QUESTION_ANSWERED", time,
+                "streams", mapper.readTree("{\"answer\":\"A\",\"elapsedMs\":1200}"));
+        var replay = new ProgressEventService.EventRequest(id, "QUESTION_ANSWERED", time,
+                "streams", mapper.readTree("{\"elapsedMs\":1200,\"answer\":\"A\"}"));
+        assertDoesNotThrow(() -> ProgressEventService.validateBatchEventIdentity(List.of(first, replay)));
+    }
+
     @Test void projectionPositionOrderingIsStableForOutOfOrderAndEqualTimestampEvents() {
         // Contract: projection uses the latest event-time tuple, with UUID as a deterministic tie-break.
         assertTrue(ProgressEventService.isProjectionEventNewer(

@@ -280,10 +280,16 @@ public class ProgressEventService {
     }
 
     private static boolean sameEventBody(EventRequest first, EventRequest second) {
-        return java.util.Objects.equals(first.eventType(), second.eventType())
+        // append() canonicalizes event type before persistence, so batch preflight must
+        // compare the same normalized value or equivalent retries can be rejected.
+        return java.util.Objects.equals(normalizeEventType(first.eventType()), normalizeEventType(second.eventType()))
                 && java.util.Objects.equals(first.occurredAt(), second.occurredAt())
                 && java.util.Objects.equals(first.lessonSlug(), second.lessonSlug())
                 && java.util.Objects.equals(first.payload(), second.payload());
+    }
+
+    private static String normalizeEventType(String eventType) {
+        return eventType == null ? null : eventType.trim().toUpperCase(java.util.Locale.ROOT);
     }
 
     static void validateBatchSize(java.util.List<EventRequest> requests) {
