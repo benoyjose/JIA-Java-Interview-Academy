@@ -60,11 +60,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
     /// Installed release versions, ordered oldest to newest for library-management UI.
     public var cachedReleaseVersions: [Int] {
         guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
-        return urls.compactMap { url -> Int? in
-            let name = url.lastPathComponent
-            guard name.hasPrefix("release-") else { return nil }
-            return Int(name.dropFirst("release-".count))
-        }.sorted()
+        return installedReleaseDirectories().map(\.version).sorted()
     }
 
     /// Total on-disk bytes owned by the offline content store, including release metadata.
@@ -155,18 +151,29 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
     @discardableResult
     public func pruneRetiredReleases(maximumPrevious: Int = 1) -> [Int] {
         guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
-        let versions = urls.compactMap { url -> Int? in
-            let name = url.lastPathComponent
-            guard name.hasPrefix("release-") else { return nil }
-            return Int(name.dropFirst("release-".count))
-        }
+        let installed = installedReleaseDirectories()
         let active = activeReleaseVersion
-        let remove = JIAOfflineReleaseRetention.releasesToRemove(versions: versions,
+        let remove = JIAOfflineReleaseRetention.releasesToRemove(versions: installed.map(\.version),
             activeVersion: active, maximumPrevious: maximumPrevious)
-        for version in remove {
-            try? fileManager.removeItem(at: root.appendingPathComponent("release-\(version)", isDirectory: true))
+        for release in installed where remove.contains(release.version) {
+            try? fileManager.removeItem(at: release.url)
         }
         return remove.sorted()
+    }
+
+    private func installedReleaseDirectories() -> [(version: Int, url: URL)] {
+        guard let urls = try? fileManager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]) else {
+            return []
+        }
+        return urls.compactMap { url -> (version: Int, url: URL)? in
+            guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey]),
+                  values.isDirectory == true else { return nil }
+            let name = url.lastPathComponent
+            guard name.hasPrefix("release-"),
+                  let version = Int(name.dropFirst("release-".count)),
+                  version > 0 else { return nil }
+            return (version, url)
+        }
     }
 
     public func cachedLesson(slug: String) -> JIAOfflineCachedLesson? {
