@@ -188,7 +188,7 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     }
 
     func testCannotRemoveActiveReleaseButCanRemoveInactiveRollbackRelease() throws {
-        let content = #"{\"blocks\":[\"removal\"]}"#
+        let content = #"{"blocks":["removal"]}"#
         for version in 1...2 {
             let lesson = JIAReleasedLesson(slug: "removal-lesson", contentRevision: version, contentJson: content)
             try store.activate(manifest(version: version, slug: lesson.slug, revision: version, content: content),
