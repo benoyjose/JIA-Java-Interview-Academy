@@ -53,6 +53,7 @@ public class ContentReleaseService {
                 """, (rs, row) -> new Item(
                 rs.getObject("id", UUID.class), rs.getString("slug"), rs.getString("title"),
                 rs.getInt("revision_number"), checksum(rs.getString("content_json")), rs.getLong("byte_size")), academyId);
+        ContentReleaseManifestPolicy.validate(items);
         try {
             String manifest = mapper.writeValueAsString(new Manifest(version, items));
             Instant createdAt = Instant.now();
@@ -150,6 +151,7 @@ public class ContentReleaseService {
                                             CurrentUser user, UUID academyId) {
         try {
             Manifest manifest = mapper.readValue(json, Manifest.class);
+            ContentReleaseManifestPolicy.validate(manifest.items());
             return new ContentReleaseResponse(version, createdAt,
                     filterEntitledItems(manifest.items(), user, academyId));
         } catch (Exception ex) {
