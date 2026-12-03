@@ -7,7 +7,7 @@ public struct JIAQueuedProgress: Codable, Sendable, Equatable, Identifiable {
     public let lastPosition: [String: JIAJSONValue]
     public let updatedAt: Int64
     /// Persisted idempotency key for the exact queued snapshot.
-    public let eventId: String? = nil
+    public var eventId: String? = nil
     public var id: String { lessonSlug }
 }
 
@@ -231,7 +231,7 @@ public final class JIAOfflineActivitySyncService {
 
     private static func progressEvent(_ item: JIAQueuedProgress) -> BatchEvent? {
         guard let eventId = item.eventId else { return nil }
-        var payload: [String: JIAJSONValue] = [
+        let payload: [String: JIAJSONValue] = [
             "contentRevision": .number(Double(item.contentRevision)),
             "progressPercent": .number(item.progressPercent),
             "lastPosition": .object(item.lastPosition)
