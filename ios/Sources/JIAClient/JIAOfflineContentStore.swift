@@ -13,6 +13,7 @@ public struct JIAContentReleaseItem: Codable, Sendable, Equatable, Identifiable 
     public let title: String
     public let contentRevision: Int
     public let checksum: String
+    public let byteSize: Int64?
 }
 
 public struct JIAReleasedLesson: Codable, Sendable, Equatable {
@@ -35,10 +36,16 @@ public enum JIAOfflineContentError: Error, Equatable {
     case revisionMismatch(String)
     case checksumMismatch(String)
     case corruptManifest
+    case invalidByteSize(String)
+    case releaseTooLarge
+    case duplicateSlug(String)
 }
 
 /// A release is activated only after every lesson payload has passed its revision and checksum checks.
 public final class JIAOfflineContentStore: @unchecked Sendable {
+    public static let maximumItemBytes: Int64 = 5 * 1024 * 1024
+    public static let maximumReleaseBytes: Int64 = 50 * 1024 * 1024
+    public static let maximumManifestItems = 1_000
     private let root: URL
     private let fileManager: FileManager
     private let encoder = JSONEncoder()
@@ -58,6 +65,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
 
     public func activate(_ release: JIAContentRelease, lessons: [String: JIAReleasedLesson]) throws {
         guard release.version > 0 else { throw JIAOfflineContentError.invalidReleaseVersion }
+        guard release.items.count <= Self.maximumManifestItems else { throw JIAOfflineContentError.corruptManifest }
         try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
         let staging = root.appendingPathComponent("staging-\(release.version)", isDirectory: true)
         let destination = root.appendingPathComponent("release-\(release.version)", isDirectory: true)
@@ -65,12 +73,25 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
 
         do {
+            var seenSlugs = Set<String>()
+            var totalBytes: Int64 = 0
             for item in release.items {
                 guard isSafeSlug(item.slug) else { throw JIAOfflineContentError.invalidSlug(item.slug) }
+                guard seenSlugs.insert(item.slug).inserted else { throw JIAOfflineContentError.duplicateSlug(item.slug) }
                 guard let lesson = lessons[item.slug] else { throw JIAOfflineContentError.missingLesson(item.slug) }
                 guard lesson.slug == item.slug, lesson.contentRevision == item.contentRevision else {
                     throw JIAOfflineContentError.revisionMismatch(item.slug)
                 }
+                let byteSize = Int64(lesson.contentJson.utf8.count)
+                guard byteSize > 0, byteSize <= Self.maximumItemBytes,
+                      item.byteSize.map({ $0 == byteSize }) ?? true else {
+                    throw JIAOfflineContentError.invalidByteSize(item.slug)
+                }
+                let (nextTotal, overflow) = totalBytes.addingReportingOverflow(byteSize)
+                guard !overflow, nextTotal <= Self.maximumReleaseBytes else {
+                    throw JIAOfflineContentError.releaseTooLarge
+                }
+                totalBytes = nextTotal
                 let checksum = Self.sha256(lesson.contentJson)
                 guard checksum.caseInsensitiveCompare(item.checksum) == .orderedSame else {
                     throw JIAOfflineContentError.checksumMismatch(item.slug)
@@ -140,9 +161,11 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         SHA256.hash(data: Data(content.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    private func isSafeSlug(_ slug: String) -> Bool {
+    public static func isSafeLessonSlug(_ slug: String) -> Bool {
         !slug.isEmpty && slug.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil
     }
+
+    private func isSafeSlug(_ slug: String) -> Bool { Self.isSafeLessonSlug(slug) }
 
     private struct ActiveRelease: Codable { let version: Int }
 }
@@ -160,20 +183,48 @@ public final class JIAOfflineSyncService {
     }
 
     public func syncLatestRelease() async throws -> Bool {
+        try Task.checkCancellation()
         let release: JIAContentRelease = try await client.request("/api/v1/content/releases/latest")
+        guard release.version > 0, release.items.count <= JIAOfflineContentStore.maximumManifestItems else {
+            throw JIAOfflineContentError.corruptManifest
+        }
+        guard Set(release.items.map(\.slug)).count == release.items.count else {
+            throw JIAOfflineContentError.corruptManifest
+        }
         if let active = store.activeReleaseVersion, active >= release.version {
             statusMessage = "Offline content is already current (release \(active))."
             progress = 1
             return false
         }
         var lessons: [String: JIAReleasedLesson] = [:]
+        var totalBytes: Int64 = 0
         let total = max(release.items.count, 1)
         for (index, item) in release.items.enumerated() {
+            try Task.checkCancellation()
+            guard JIAOfflineContentStore.isSafeLessonSlug(item.slug) else {
+                throw JIAOfflineContentError.invalidSlug(item.slug)
+            }
+            let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+            guard let encodedSlug = item.slug.addingPercentEncoding(withAllowedCharacters: allowed) else {
+                throw JIAOfflineContentError.invalidSlug(item.slug)
+            }
             let lesson: JIAReleasedLesson = try await client.request(
-                "/api/v1/content/releases/\(release.version)/lessons/\(item.slug)")
+                "/api/v1/content/releases/\(release.version)/lessons/\(encodedSlug)")
+            try Task.checkCancellation()
+            let byteSize = Int64(lesson.contentJson.utf8.count)
+            guard byteSize > 0, byteSize <= JIAOfflineContentStore.maximumItemBytes,
+                  item.byteSize.map({ $0 == byteSize }) ?? true else {
+                throw JIAOfflineContentError.invalidByteSize(item.slug)
+            }
+            let (nextTotal, overflow) = totalBytes.addingReportingOverflow(byteSize)
+            guard !overflow, nextTotal <= JIAOfflineContentStore.maximumReleaseBytes else {
+                throw JIAOfflineContentError.releaseTooLarge
+            }
+            totalBytes = nextTotal
             lessons[item.slug] = lesson
             progress = Double(index + 1) / Double(total)
         }
+        try Task.checkCancellation()
         try store.activate(release, lessons: lessons)
         statusMessage = "Offline release \(release.version) is ready."
         return true
