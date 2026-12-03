@@ -137,4 +137,33 @@ class AcademyAppContextInterceptorTest {
         when(request.getMethod()).thenReturn(method);
         return request;
     }
+    @Test
+    void rejectsMalformedClientAcademyIdBeforeAttachingResolvedContext() {
+        AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
+        when(resolver.resolve("JIA", "ANDROID", "com.example.jia"))
+                .thenReturn(new AcademyRequestContext("JIA", ACADEMY, "ANDROID", "com.example.jia"));
+        HttpServletRequest request = registeredRequest("GET", "/api/v1/admin/questions");
+        when(request.getHeader("X-Academy-Id")).thenReturn("not-a-uuid");
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> new AcademyAppContextInterceptor(resolver)
+                        .preHandle(request, mock(HttpServletResponse.class), new Object()));
+
+        assertEquals(400, exception.getStatusCode().value());
+        verify(request, never()).setAttribute(anyString(), any());
+    }
+
+    @Test
+    void acceptsMatchingClientAcademyIdAndAttachesServerResolvedContext() {
+        AcademyRequestContextResolver resolver = mock(AcademyRequestContextResolver.class);
+        AcademyRequestContext context =
+                new AcademyRequestContext("JIA", ACADEMY, "ANDROID", "com.example.jia");
+        when(resolver.resolve("JIA", "ANDROID", "com.example.jia")).thenReturn(context);
+        HttpServletRequest request = registeredRequest("GET", "/api/v1/admin/questions");
+        when(request.getHeader("X-Academy-Id")).thenReturn(ACADEMY.toString());
+
+        assertTrue(new AcademyAppContextInterceptor(resolver)
+                .preHandle(request, mock(HttpServletResponse.class), new Object()));
+        verify(request).setAttribute(AcademyAppContextInterceptor.REQUEST_CONTEXT_ATTRIBUTE, context);
+    }
 }
