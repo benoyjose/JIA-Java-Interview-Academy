@@ -118,8 +118,7 @@ public class ProgressEventService {
                     request.eventId(), type, java.sql.Timestamp.from(request.occurredAt()), lessonId, json)
                     .stream().findFirst().orElse(null);
             if (identical == null) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "PROGRESS_EVENT_ID_CONFLICT: Event ID was already used with a different event body");
+                throw eventIdConflict("Event ID was already used with a different event body");
             }
         } else {
             // Ledger insertion and learner-facing projection share this transaction.
@@ -273,8 +272,7 @@ public class ProgressEventService {
         for (EventRequest request : requests) {
             EventRequest prior = seen.putIfAbsent(request.eventId(), request);
             if (prior != null && !sameEventBody(prior, request)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "PROGRESS_EVENT_ID_CONFLICT: A batch reused an event ID with different event content");
+                throw eventIdConflict("A batch reused an event ID with different event content");
             }
         }
     }
@@ -290,6 +288,10 @@ public class ProgressEventService {
 
     private static String normalizeEventType(String eventType) {
         return eventType == null ? null : eventType.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    static ResponseStatusException eventIdConflict(String detail) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "PROGRESS_EVENT_ID_CONFLICT: " + detail);
     }
 
     static void validateBatchSize(java.util.List<EventRequest> requests) {
