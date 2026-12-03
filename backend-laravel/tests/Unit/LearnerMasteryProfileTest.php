@@ -34,6 +34,15 @@ final class LearnerMasteryProfileTest extends TestCase
         self::assertFalse($r['reviewDue']);
     }
 
+    public function test_future_dated_evidence_is_not_marked_stale(): void
+    {
+        $r = (new LearnerMasteryProfile())->evaluate(
+            19, 20, 8, 10, new DateTimeImmutable('2026-11-25'), new DateTimeImmutable('2026-11-24'), 90
+        );
+        self::assertFalse($r['reviewDue']);
+        self::assertSame('MASTERED', $r['band']);
+    }
+
     public function test_confidence_outside_supported_range_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
