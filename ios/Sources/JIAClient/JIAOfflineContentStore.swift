@@ -77,6 +77,27 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         return total
     }
 
+    /// Disk usage for each installed release, excluding the active pointer and unrelated files.
+    public var storageUsageByRelease: [Int: Int64] {
+        var usage: [Int: Int64] = [:]
+        for release in installedReleaseDirectories() {
+            guard let enumerator = fileManager.enumerator(
+                at: release.url,
+                includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]
+            ) else { continue }
+            var total: Int64 = 0
+            while let url = enumerator.nextObject() as? URL {
+                guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                      values.isRegularFile == true, let size = values.fileSize, size > 0 else { continue }
+                let (next, overflow) = total.addingReportingOverflow(Int64(size))
+                total = overflow ? Int64.max : next
+                if overflow { break }
+            }
+            usage[release.version] = total
+        }
+        return usage
+    }
+
     public var activeReleaseVersion: Int? {
         guard let data = try? Data(contentsOf: root.appendingPathComponent("active-release.json")),
               let pointer = try? decoder.decode(ActiveRelease.self, from: data) else { return nil }
