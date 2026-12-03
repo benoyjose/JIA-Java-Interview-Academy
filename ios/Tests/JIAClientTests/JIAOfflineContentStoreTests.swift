@@ -130,6 +130,23 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertEqual(store.activeReleaseVersion, 3)
     }
 
+    func testReleaseInventoryIgnoresFilesAndInvalidDirectoryNames() throws {
+        let content = #"{\"blocks\":[\"inventory\"]}"#
+        let lesson = JIAReleasedLesson(slug: "inventory-lesson", contentRevision: 7, contentJson: content)
+        try store.activate(manifest(version: 7, slug: lesson.slug, revision: 7, content: content),
+                           lessons: [lesson.slug: lesson])
+
+        try Data("not a release directory".utf8).write(to: root.appendingPathComponent("release-999"))
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("release-0", isDirectory: true),
+                                                withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("release-invalid", isDirectory: true),
+                                                withIntermediateDirectories: true)
+
+        XCTAssertEqual(store.cachedReleaseVersions, [7])
+        XCTAssertEqual(store.pruneRetiredReleases(maximumPrevious: 0), [])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("release-999").path))
+    }
+
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
