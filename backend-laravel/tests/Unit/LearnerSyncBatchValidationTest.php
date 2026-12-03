@@ -25,6 +25,17 @@ final class LearnerSyncBatchValidationTest extends TestCase
         (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$first, $second]);
     }
 
+    public function test_canonical_event_representation_sorts_nested_object_keys_but_preserves_list_order(): void
+    {
+        $method = new \ReflectionMethod(LearnerSyncBatch::class, 'canonicalize');
+        $first = ['payload' => ['z' => 1, 'nested' => ['y' => 2, 'a' => 3]], 'items' => [1, 2]];
+        $reordered = ['items' => [1, 2], 'payload' => ['nested' => ['a' => 3, 'y' => 2], 'z' => 1]];
+        $this->assertSame($method->invoke(null, $first), $method->invoke(null, $reordered));
+
+        $reorderedList = ['items' => [2, 1], 'payload' => ['nested' => ['a' => 3, 'y' => 2], 'z' => 1]];
+        $this->assertNotSame($method->invoke(null, $first), $method->invoke(null, $reorderedList));
+    }
+
     public function test_progress_event_requires_valid_revision_percentage_and_position(): void
     {
         $base = ['eventId' => '7a000000-0000-0000-0000-000000000010', 'kind' => 'PROGRESS',

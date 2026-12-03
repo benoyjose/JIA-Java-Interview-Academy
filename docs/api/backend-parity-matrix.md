@@ -9,7 +9,7 @@
 | Catalogue/content | OpenAPI; #217 | Primary endpoint behavior | Compatibility mapping required | Response, pagination, publication visibility | Audit |
 | Assessment/practice | #218 | Primary lifecycle | Compatibility mapping required | Scoring, attempt state, error semantics | Audit |
 | Progress event ingestion | #189/#244 | Single-event/idempotency work exists; batch/projection completion outstanding | Receipt/schema compatibility | Shared event fixtures; retry/conflict cases | In progress |
-| Offline content/versioning | #219 | Manifest/version contract | No independent writer; shared read semantics | Manifest/checksum/error fixtures | In progress |
+| Offline content/versioning | #219 | Immutable academy-scoped manifests, entitlement-filtered reads, SHA-256 and UTF-8 byte-size metadata | No release-manifest/download handlers; intentionally deferred | Android/iOS checksum, revision, byte-size, rollback and cancellation tests | Spring-first; no Laravel writer |
 | Entitlements/billing | #220 | Server-authoritative entitlement | Compatibility/read semantics only unless designated | Replay, refund, expiry and academy isolation | Gap |
 | Learner export/deletion | #195, PR #353 contract | Implement and test contract | Match request/state/error semantics | Ownership, redaction, deletion retry | Contract defined |
 | Reminders/goals | #222 | Scheduling/preferences parity | Quiet-hours slice; delivery lifecycle pending | Timezone/DST, opt-out, token lifecycle | In progress |
