@@ -50,6 +50,19 @@ class OfflineManifestDownloadCoordinatorTest {
         assertEquals(1, fetches)
     }
 
+    @Test fun aggregateDownloadedBytesCannotExceedConfiguredOfflineBudget() = runBlocking {
+        val content = "12345678901234567890"
+        val manifest = OfflineReleaseManifest.parse(JSONObject().apply {
+            put("version", 9)
+            put("items", org.json.JSONArray().put(item("lesson-a", content)).put(item("lesson-b", content)))
+        })
+        val coordinator = OfflineManifestDownloadCoordinator(store, { lesson(it, 1, content) }, maximumTotalBytes = 30L)
+
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { coordinator.download(manifest) } }
+        assertEquals(0L, store.lastValidatedManifestVersion())
+        assertEquals(listOf("lesson-a"), store.cachedLessonLibrary().map { it.slug })
+    }
+
     @Test fun checksumMismatchPreservesPreviousCachedRevision() = runBlocking {
         val oldContent = """{"revision":"old"}"""
         store.cacheLesson(lesson("unit-lesson", 2, oldContent))
