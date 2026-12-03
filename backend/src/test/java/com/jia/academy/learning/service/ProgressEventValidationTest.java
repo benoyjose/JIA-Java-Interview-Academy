@@ -116,6 +116,15 @@ class ProgressEventValidationTest {
         }
     }
 
+    @Test void eventIdentityUsesTheSameCaseAndWhitespaceNormalizationAsPersistence() throws Exception {
+        UUID id = UUID.randomUUID();
+        var time = java.time.Instant.parse("2026-12-03T10:00:00Z");
+        var payload = mapper.readTree("{\"contentRevision\":2,\"progressPercent\":40}");
+        var first = new ProgressEventService.EventRequest(id, " lesson_started ", time, "streams", payload);
+        var retry = new ProgressEventService.EventRequest(id, "LESSON_STARTED", time, "streams", payload);
+        assertDoesNotThrow(() -> ProgressEventService.validateBatchEventIdentity(List.of(first, retry)));
+    }
+
     @Test void eventIdentityTreatsJsonObjectKeyOrderAsEquivalent() throws Exception {
         UUID id = UUID.randomUUID();
         var time = java.time.Instant.parse("2026-12-03T10:00:00Z");
