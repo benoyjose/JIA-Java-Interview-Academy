@@ -76,4 +76,50 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         XCTAssertEqual(huge.maximumPendingItems, 100_000)
     }
 
+    func testEventIdsRemainStableAcrossRestartAndChangeWithSnapshotMutation() throws {
+        queue.enqueueProgress(slug: "lesson-batch", revision: 2, percent: 20, lastPosition: [:])
+        let first = try XCTUnwrap(queue.pendingProgress().first)
+        let firstId = try XCTUnwrap(first.eventId)
+
+        let reopened = JIAOfflineActivityQueue(fileURL: fileURL)
+        XCTAssertEqual(reopened.pendingProgress().first?.eventId, firstId)
+
+        reopened.enqueueProgress(slug: "lesson-batch", revision: 2, percent: 40, lastPosition: [:])
+        let updated = try XCTUnwrap(reopened.pendingProgress().first)
+        XCTAssertNotEqual(updated.eventId, firstId)
+        reopened.acknowledge(first)
+        XCTAssertEqual(reopened.pendingProgress().first?.eventId, updated.eventId)
+    }
+
+    func testBatchReceiptParserRequiresExactAcceptedAndDuplicateReceiptSet() throws {
+        let data = """
+        {"acceptedCount":1,"duplicateCount":1,"events":[
+          {"eventId":"event-a","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00.000Z"},
+          {"eventId":"event-b","status":"DUPLICATE","occurredAt":"2026-12-03T10:00:01Z"}
+        ]}
+        """.data(using: .utf8)!
+
+        let acknowledged = try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: data, expectedEventIds: ["event-a", "event-b"])
+        XCTAssertEqual(acknowledged, Set(["event-a", "event-b"]))
+    }
+
+    func testBatchReceiptParserRejectsPartialOrUnexpectedReceipts() {
+        let partial = """
+        {"acceptedCount":1,"duplicateCount":0,"events":[
+          {"eventId":"event-a","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00Z"}
+        ]}
+        """.data(using: .utf8)!
+        XCTAssertThrowsError(try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: partial, expectedEventIds: ["event-a", "event-b"]))
+
+        let unexpected = """
+        {"acceptedCount":1,"duplicateCount":0,"events":[
+          {"eventId":"other","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00Z"}
+        ]}
+        """.data(using: .utf8)!
+        XCTAssertThrowsError(try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: unexpected, expectedEventIds: ["event-a"]))
+    }
+
 }

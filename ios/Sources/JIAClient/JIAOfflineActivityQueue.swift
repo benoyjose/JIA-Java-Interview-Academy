@@ -6,6 +6,8 @@ public struct JIAQueuedProgress: Codable, Sendable, Equatable, Identifiable {
     public let progressPercent: Double
     public let lastPosition: [String: JIAJSONValue]
     public let updatedAt: Int64
+    /// Persisted idempotency key for the exact queued snapshot.
+    public var eventId: String? = nil
     public var id: String { lessonSlug }
 }
 
@@ -13,6 +15,8 @@ public struct JIAQueuedBookmark: Codable, Sendable, Equatable, Identifiable {
     public let lessonSlug: String
     public let bookmarked: Bool
     public let updatedAt: Int64
+    /// Persisted idempotency key for the exact queued snapshot.
+    public var eventId: String? = nil
     public var id: String { lessonSlug }
 }
 
@@ -46,7 +50,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
             contentRevision: max(revision, current?.contentRevision ?? revision),
             progressPercent: max(percent, current?.progressPercent ?? percent),
             lastPosition: isNewerRevision ? lastPosition : (current?.lastPosition ?? lastPosition),
-            updatedAt: max(now(), (current?.updatedAt ?? 0) + 1)
+            updatedAt: max(now(), (current?.updatedAt ?? 0) + 1),
+            eventId: UUID().uuidString.lowercased()
         )
         return save(state)
     }
@@ -57,7 +62,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
         let current = state.bookmarks[slug]
         guard current != nil || state.progress.count + state.bookmarks.count < maximumPendingItems else { return false }
         state.bookmarks[slug] = JIAQueuedBookmark(lessonSlug: slug, bookmarked: bookmarked,
-            updatedAt: max(now(), (current?.updatedAt ?? 0) + 1))
+            updatedAt: max(now(), (current?.updatedAt ?? 0) + 1),
+            eventId: UUID().uuidString.lowercased())
         return save(state)
     }
 
@@ -71,15 +77,17 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
 
     public func acknowledge(_ snapshot: JIAQueuedProgress) {
         var state = load()
-        if state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt {
+        if state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
+           state.progress[snapshot.lessonSlug]?.eventId == snapshot.eventId {
             state.progress.removeValue(forKey: snapshot.lessonSlug)
-            save(state)
+            _ = save(state)
         }
     }
 
     public func acknowledge(_ snapshot: JIAQueuedBookmark) {
         var state = load()
-        if state.bookmarks[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt {
+        if state.bookmarks[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
+           state.bookmarks[snapshot.lessonSlug]?.eventId == snapshot.eventId {
             state.bookmarks.removeValue(forKey: snapshot.lessonSlug)
             save(state)
         }
@@ -89,7 +97,24 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
 
     private func load() -> QueueState {
         guard let data = try? Data(contentsOf: fileURL),
-              let state = try? decoder.decode(QueueState.self, from: data) else { return QueueState() }
+              var state = try? decoder.decode(QueueState.self, from: data) else { return QueueState() }
+        // One-time migration for queue files written before stable event IDs existed.
+        // Persist generated IDs immediately so a process restart cannot change a retry body.
+        var migrated = false
+        for (slug, item) in Array(state.progress) where item.eventId == nil {
+            state.progress[slug] = JIAQueuedProgress(
+                lessonSlug: item.lessonSlug, contentRevision: item.contentRevision,
+                progressPercent: item.progressPercent, lastPosition: item.lastPosition,
+                updatedAt: item.updatedAt, eventId: UUID().uuidString.lowercased())
+            migrated = true
+        }
+        for (slug, item) in Array(state.bookmarks) where item.eventId == nil {
+            state.bookmarks[slug] = JIAQueuedBookmark(
+                lessonSlug: item.lessonSlug, bookmarked: item.bookmarked,
+                updatedAt: item.updatedAt, eventId: UUID().uuidString.lowercased())
+            migrated = true
+        }
+        if migrated { _ = save(state) }
         return state
     }
 
@@ -109,6 +134,56 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     }
 }
 
+public enum JIAProgressBatchReceiptParser {
+    public enum ReceiptError: Error, Equatable {
+        case invalidEnvelope
+        case incompleteReceipts
+        case unexpectedEvent
+        case invalidStatus
+        case invalidTimestamp
+    }
+
+    /// Accepts only a complete, exact receipt set. Partial or malformed responses must
+    /// leave every submitted local snapshot queued for a safe retry.
+    public static func acknowledgedEventIds(from data: Data, expectedEventIds: [String]) throws -> Set<String> {
+        guard !expectedEventIds.isEmpty, expectedEventIds.count <= 100,
+              Set(expectedEventIds).count == expectedEventIds.count,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let acceptedCount = root["acceptedCount"] as? Int,
+              let duplicateCount = root["duplicateCount"] as? Int,
+              let events = root["events"] as? [[String: Any]],
+              acceptedCount >= 0, duplicateCount >= 0,
+              acceptedCount + duplicateCount == events.count,
+              events.count == expectedEventIds.count else {
+            throw ReceiptError.invalidEnvelope
+        }
+
+        let expected = Set(expectedEventIds)
+        var acknowledged = Set<String>()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let standard = ISO8601DateFormatter()
+        standard.formatOptions = [.withInternetDateTime]
+
+        for event in events {
+            guard let eventId = event["eventId"] as? String, expected.contains(eventId),
+                  acknowledged.insert(eventId).inserted else {
+                throw ReceiptError.unexpectedEvent
+            }
+            guard let status = event["status"] as? String,
+                  status == "ACCEPTED" || status == "DUPLICATE" else {
+                throw ReceiptError.invalidStatus
+            }
+            guard let timestamp = event["occurredAt"] as? String,
+                  fractional.date(from: timestamp) != nil || standard.date(from: timestamp) != nil else {
+                throw ReceiptError.invalidTimestamp
+            }
+        }
+        guard acknowledged == expected else { throw ReceiptError.incompleteReceipts }
+        return acknowledged
+    }
+}
+
 @MainActor
 public final class JIAOfflineActivitySyncService {
     private let client: JIAAPIClient
@@ -120,33 +195,82 @@ public final class JIAOfflineActivitySyncService {
     }
 
     public func syncPending(token: String) async -> (progress: Int, bookmarks: Int, failures: Int) {
+        let progress = queue.pendingProgress()
+        let bookmarks = queue.pendingBookmarks()
+        let events = progress.compactMap(Self.progressEvent) + bookmarks.compactMap(Self.bookmarkEvent)
+        guard !events.isEmpty else { return (0, 0, 0) }
+
         var progressCount = 0
         var bookmarkCount = 0
         var failures = 0
-        for item in queue.pendingProgress() {
+        for batch in stride(from: 0, to: events.count, by: 100).map({ Array(events[$0..<min($0 + 100, events.count)]) }) {
             do {
-                let body = try JSONEncoder().encode(ProgressPayload(contentRevision: item.contentRevision,
-                    progressPercent: item.progressPercent, lastPosition: item.lastPosition))
-                _ = try await client.perform("/api/v1/me/lesson-progress/\(item.lessonSlug)",
-                    token: token, method: "PUT", body: body)
-                queue.acknowledge(item)
-                progressCount += 1
-            } catch { failures += 1 }
-        }
-        for item in queue.pendingBookmarks() {
-            do {
-                _ = try await client.perform("/api/v1/me/bookmarks/\(item.lessonSlug)",
-                    token: token, method: item.bookmarked ? "PUT" : "DELETE")
-                queue.acknowledge(item)
-                bookmarkCount += 1
-            } catch { failures += 1 }
+                let body = try JSONEncoder().encode(BatchRequest(events: batch))
+                let response = try await client.perform("/api/v1/me/progress-events/batch",
+                    token: token, method: "POST", body: body)
+                let eventIds = batch.map(\.eventId)
+                let acknowledged = try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+                    from: response, expectedEventIds: eventIds)
+                // Parse and validate the complete receipt set before acknowledging any row.
+                for event in batch where acknowledged.contains(event.eventId) {
+                    if let snapshot = event.progressSnapshot {
+                        queue.acknowledge(snapshot)
+                        progressCount += 1
+                    }
+                    if let snapshot = event.bookmarkSnapshot {
+                        queue.acknowledge(snapshot)
+                        bookmarkCount += 1
+                    }
+                }
+            } catch {
+                failures += batch.count
+            }
         }
         return (progressCount, bookmarkCount, failures)
     }
 
-    private struct ProgressPayload: Encodable {
-        let contentRevision: Int
-        let progressPercent: Double
-        let lastPosition: [String: JIAJSONValue]
+    private static func progressEvent(_ item: JIAQueuedProgress) -> BatchEvent? {
+        guard let eventId = item.eventId else { return nil }
+        let payload: [String: JIAJSONValue] = [
+            "contentRevision": .number(Double(item.contentRevision)),
+            "progressPercent": .number(item.progressPercent),
+            "lastPosition": .object(item.lastPosition)
+        ]
+        let type = item.progressPercent >= 100 ? "LESSON_COMPLETED" : "LESSON_STARTED"
+        return BatchEvent(eventId: eventId, eventType: type,
+            occurredAt: timestamp(item.updatedAt), lessonSlug: item.lessonSlug,
+            payload: payload, progressSnapshot: item, bookmarkSnapshot: nil)
+    }
+
+    private static func bookmarkEvent(_ item: JIAQueuedBookmark) -> BatchEvent? {
+        guard let eventId = item.eventId else { return nil }
+        return BatchEvent(eventId: eventId, eventType: "BOOKMARK_CHANGED",
+            occurredAt: timestamp(item.updatedAt), lessonSlug: item.lessonSlug,
+            payload: ["bookmarked": .bool(item.bookmarked)],
+            progressSnapshot: nil, bookmarkSnapshot: item)
+    }
+
+    private static func timestamp(_ milliseconds: Int64) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: Date(timeIntervalSince1970: Double(milliseconds) / 1_000))
+    }
+
+    private struct BatchRequest: Encodable {
+        let events: [BatchEvent]
+    }
+
+    private struct BatchEvent: Encodable {
+        let eventId: String
+        let eventType: String
+        let occurredAt: String
+        let lessonSlug: String
+        let payload: [String: JIAJSONValue]
+        let progressSnapshot: JIAQueuedProgress?
+        let bookmarkSnapshot: JIAQueuedBookmark?
+
+        enum CodingKeys: String, CodingKey {
+            case eventId, eventType, occurredAt, lessonSlug, payload
+        }
     }
 }
