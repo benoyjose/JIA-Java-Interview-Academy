@@ -22,7 +22,7 @@
 | Academy app identity / tenant isolation | Registered app context and academy-owned resources | `AcademyAppContextInterceptor`, `LearnerAcademyContext`, academy-scoped services | No equivalent registered-app context enforcement demonstrated | Spring-first; Laravel tenant enforcement remains a documented gap; #221/#226 |
 | Editorial authoring, review, release | `/admin/lessons*`, review and publication | `backend/src/main/java/com/jia/academy/content` | Lesson import routes exist; full workflow equivalence not established | Spring-first; #187/#190 |
 | Subscription entitlement | Purchase verification and entitlement lifecycle | Contract and implementation evidence to be reviewed | No parity claim | Spring-first; #220 |
-| Offline content manifests | Versioned package/download lifecycle | Contract and client reconciliation evidence to be reviewed | No parity claim | Spring-first; #219 |
+| Offline content manifests | `GET /content/releases/latest`, `GET /content/releases/{version}`, `GET /content/releases/{version}/lessons/{slug}` | Spring Boot creates immutable academy-scoped manifests with SHA-256 and exact UTF-8 `byteSize`; entitlement-filtered manifest and lesson reads | No release-manifest or immutable package-download handlers; intentionally deferred | Spring-first; #219. Mobile clients must use the canonical Spring API; do not add a Laravel writer or imply parity until shared read/entitlement tests are implemented |
 
 ## Release review rules
 
