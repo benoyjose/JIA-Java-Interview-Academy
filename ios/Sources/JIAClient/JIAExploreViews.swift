@@ -44,6 +44,7 @@ public struct JIACategoryListView: View {
         .navigationTitle(technology.name)
         .task { await load() }
         .refreshable { await load() }
+        .onDisappear { requestGeneration.invalidate() }
     }
 
     private func load() async {
