@@ -58,6 +58,10 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         } catch (error: RuntimeException) {
             store.recordSyncFailure(error.message ?: "Synchronization failed")
             Result.retry()
+        } finally {
+            // Room holds SQLite resources for the lifetime of this worker invocation.
+            // Always release them on success, retry, permanent rejection, and cancellation.
+            runCatching { store.close() }
         }
     }
 
