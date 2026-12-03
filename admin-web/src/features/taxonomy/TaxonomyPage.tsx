@@ -12,6 +12,7 @@ export function TaxonomyPage() {
   const [technology, setTechnology] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
   const [categoryStatus, setCategoryStatus] = useState("ALL");
+  const [collapsedCategoryIds, setCollapsedCategoryIds] = useState<Set<string>>(() => new Set());
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,9 +38,18 @@ export function TaxonomyPage() {
 
   useEffect(() => { void load(); }, []);
   const visible = categories.filter(item => item.technologySlug === technology);
-  const categoryRows = buildCategoryTree(visible, categorySearch, categoryStatus);
+  const categoryRows = buildCategoryTree(visible, categorySearch, categoryStatus, collapsedCategoryIds);
   const summary = summarizeTaxonomy(visible);
   const parents = visible.filter(item => item.id !== editingId && item.status !== "ARCHIVED");
+
+  function toggleCategoryBranch(categoryId: string) {
+    setCollapsedCategoryIds(current => {
+      const next = new Set(current);
+      if (next.has(categoryId)) next.delete(categoryId);
+      else next.add(categoryId);
+      return next;
+    });
+  }
 
   function edit(item: CategoryItem) {
     setEditingId(item.id);
@@ -141,8 +151,13 @@ export function TaxonomyPage() {
           categoryRows.length === 0 ? <p className="muted">No categories match these filters.</p> :
           <div className="table-wrap"><table className="data-table"><thead><tr>
             <th>Category</th><th>Slug</th><th>Content</th><th>Status</th><th>Actions</th>
-          </tr></thead><tbody>{categoryRows.map(({ item, depth }) => <tr key={item.id}>
-            <td><strong style={{ paddingInlineStart: `${depth * 1.25}rem` }}>{depth > 0 ? "↳ " : ""}{item.name}</strong></td><td><code>{item.slug}</code></td>
+          </tr></thead><tbody>{categoryRows.map(({ item, depth, hasChildren }) => <tr key={item.id}>
+            <td><span style={{ display: "inline-flex", alignItems: "center", gap: ".35rem", paddingInlineStart: `${depth * 1.25}rem` }}>
+              {hasChildren && <button type="button" className="text-button" aria-label={`${categorySearch.trim() === "" && categoryStatus === "ALL" && collapsedCategoryIds.has(item.id) ? "Expand" : "Collapse"} ${item.name}`}
+                aria-expanded={categorySearch.trim() !== "" || categoryStatus !== "ALL" || !collapsedCategoryIds.has(item.id)}
+                disabled={categorySearch.trim() !== "" || categoryStatus !== "ALL"}
+                onClick={() => toggleCategoryBranch(item.id)}>{categorySearch.trim() === "" && categoryStatus === "ALL" && collapsedCategoryIds.has(item.id) ? "▸" : "▾"}</button>}
+              <strong>{item.name}</strong></span></td><td><code>{item.slug}</code></td>
             <td>{item.lessonCount} lessons · {item.questionCount} questions</td><td>{item.status}</td>
             <td><button className="text-button" aria-label={`Edit category ${item.name}`} onClick={() => edit(item)} disabled={item.status === "ARCHIVED"}>Edit</button>
               <button className="text-button danger-text" aria-label={`Archive category ${item.name}`} onClick={() => void archive(item)} disabled={item.status === "ARCHIVED"}>Archive</button></td>

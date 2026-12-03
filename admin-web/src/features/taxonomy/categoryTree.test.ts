@@ -29,4 +29,23 @@ describe("buildCategoryTree", () => {
     const rows = buildCategoryTree([item("parent", "Java", null), item("child", "Archived", "parent", 0, "ARCHIVED")], "", "ARCHIVED");
     expect(rows.map(row => row.item.id)).toEqual(["parent", "child"]);
   });
+
+  it("collapses descendants while retaining the parent row", () => {
+    const categories = [
+      item("root", "Java", null),
+      item("child", "Collections", "root"),
+      item("grandchild", "HashMap", "child"),
+      item("sibling", "Spring", null),
+    ];
+    const rows = buildCategoryTree(categories, "", "ALL", new Set(["root"]));
+    expect(rows.map(row => row.item.id)).toEqual(["root", "sibling"]);
+    expect(rows[0].hasChildren).toBe(true);
+    expect(rows[1].hasChildren).toBe(false);
+  });
+
+  it("ignores collapsed state while filters need to reveal matching descendants", () => {
+    const categories = [item("root", "Java", null), item("child", "Collections", "root")];
+    const rows = buildCategoryTree(categories, "collections", "ALL", new Set(["root"]));
+    expect(rows.map(row => row.item.id)).toEqual(["root", "child"]);
+  });
 });

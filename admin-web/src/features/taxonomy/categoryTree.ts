@@ -1,12 +1,13 @@
 import type { CategoryItem } from "../../api/types";
 
-export type CategoryTreeRow = { item: CategoryItem; depth: number };
+export type CategoryTreeRow = { item: CategoryItem; depth: number; hasChildren: boolean };
 
 /** Sorts categories into a stable parent-first tree and retains ancestor context for filters. */
 export function buildCategoryTree(
   categories: CategoryItem[],
   searchText = "",
   status = "ALL",
+  collapsedIds: ReadonlySet<string> = new Set(),
 ): CategoryTreeRow[] {
   const query = searchText.trim().toLocaleLowerCase();
   const byId = new Map(categories.map(item => [item.id, item]));
@@ -36,8 +37,9 @@ export function buildCategoryTree(
   function visit(parentId: string | null, depth: number) {
     for (const item of children.get(parentId) ?? []) {
       if (included.has(item.id)) {
-        rows.push({ item, depth });
-        visit(item.id, depth + 1);
+        rows.push({ item, depth, hasChildren: (children.get(item.id)?.length ?? 0) > 0 });
+        // Active filters always reveal matching descendants and their ancestor context.
+        if (query || status !== "ALL" || !collapsedIds.has(item.id)) visit(item.id, depth + 1);
       }
     }
   }
