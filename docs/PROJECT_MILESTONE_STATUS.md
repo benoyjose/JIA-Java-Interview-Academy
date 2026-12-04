@@ -2,19 +2,33 @@
 
 _Last updated: 2026-12-04_
 
-## 20-PR parallel wave — active setup (2026-12-04)
+## 20-PR parallel wave — active (2026-12-04)
 
-Target: 20 independent PRs, four per application (Java/Spring Boot, Laravel compatibility, Admin web, Android, iOS). The wave is intended to improve parallel delivery while preserving isolated file scopes and platform CI. The first five test-hardening slices are open; this is **5/20 PRs opened (25% of the PR-count target)**, not 25% M2 completion.
+Target: 20 independent PRs, four per application (Java/Spring Boot, Laravel compatibility, Admin web, Android, iOS), with isolated file scopes and platform CI. The first wave (#503–#507) is fully merged. The second wave (#508–#512) is open with CI running. Current count: **10/20 PRs opened (50%) and 5/20 merged (25%)**. These are PR-count metrics, not M2 completion.
+
+### Wave 1 — merged (#503–#507)
+
+| Application | PR | Scope | Merge commit |
+|---|---:|---|---|
+| Java / Spring Boot | [#503](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/503) | Mastery evidence without a demonstration timestamp must be review-due | `9a06540f595b61de965dfec70e03b9b5b5a7329f` |
+| Laravel compatibility | [#504](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/504) | Reject out-of-range daily goal before persistence | `83cde1052a663a26697ce2d20c1fead5c7b6f2d1` |
+| Admin web | [#505](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/505) | Reject future-dated lesson draft recovery payloads | `8ee4d940d49cbe17ac16d03ee3563abea4098283` |
+| Android | [#506](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/506) | Same-revision checksum mismatch schedules offline refresh; Maven-host mitigation avoids the repeated Robolectric HTTP 429 | `1500e8fde71bf3d715a6290e725bdc923616533c` |
+| iOS | [#507](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/507) | Invalid reminder hour/minute values never schedule | `5ad387fe2b57ad1ef25dfbe5e8d85cf712047460` |
+
+All five wave-1 PRs passed their applicable required workflows on the latest heads before squash merge.
+
+### Wave 2 — active (#508–#512)
 
 | Application | PR | Scope | Current state |
 |---|---:|---|---|
-| Java / Spring Boot | [#503](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/503) | Mastery evidence without a demonstration timestamp must be review-due | Open; backend/container workflows running |
-| Laravel compatibility | [#504](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/504) | Reject out-of-range daily goal before persistence | Open; Laravel API CI running |
-| Admin web | [#505](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/505) | Reject future-dated lesson draft recovery payloads | Open; Admin/container workflows running |
-| Android | [#506](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/506) | Same-revision checksum mismatch schedules offline refresh | Open; initial unit-test run failed on Robolectric Android-framework artifact retrieval; canonical Maven-host mitigation committed as `0fcb5d94e29da7b8493a04dec92851141a42d171`; updated Android CI runs in progress |
-| iOS | [#507](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/507) | Invalid reminder hour/minute values never schedule | Open; iOS Client CI running |
+| Java / Spring Boot | [#508](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/508) | Progress-history cursor encoding, pagination identity and malformed-cursor HTTP 400 coverage | Open; backend/container workflows running |
+| Laravel compatibility | [#509](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/509) | Canonical UUID syntax validation for offline sync event IDs | Open; Laravel API CI running |
+| Admin web | [#510](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/510) | Require diagram source and descriptive HTTPS resource-link labels before publication | Open; Admin/container workflows running |
+| Android | [#511](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/511) | Honor coroutine cancellation immediately after download progress callbacks | Open; Android App CI running |
+| iOS | [#512](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/512) | Reuse only checksum/revision/size-verified cached lessons across release updates | Open; iOS Client CI queued/running |
 
-All five are regression-test-only slices; no production feature completion is claimed. PRs #503–#505 and #507 have successful applicable CI runs; #506 remains unmerged while the updated Android checks validate the Maven-host mitigation. Merge only after the applicable CI passes. The prior open Android restart/academy-binding PR #501 passed Android App CI and was squash-merged as `575d9f10407f5dbf359b3c17d11187ae726e044c`. The remaining 15 PRs in the 20-PR target have not yet been opened.
+Do not count wave-2 PRs as complete until their latest-head required workflows pass and they are merged. The remaining 10 PRs in the 20-PR target have not yet been opened.
 
 ## Verified delivery progress
 
@@ -24,9 +38,9 @@ All five are regression-test-only slices; no production feature completion is cl
 | M2 offline progress-reconciliation increment (#483–#487) | 5 merged PRs | 5 PRs | **100%** |
 | M2 offline content/CMS hardening batch (#478–#482) | 5 merged PRs | 5 PRs | **100%** |
 | M2 explicit atomic-batch contract increment (#493–#497) | 5 merged PRs | 5 PRs | **100%** |
-| M2 #244 recovery-hardening increment (#498–#502) | 4 merged PRs | 5 PRs | **80%** |
+| M2 #244 recovery-hardening increment (#498–#502) | 5 merged PRs | 5 PRs | **100%** |
 | Open-issue audit | 16 issues inspected | 16 open issues returned | **100% audited** |
-| Open implementation PRs in latest increment (#498–#502) | 1 | 5 batch PRs | **1 outstanding** |
+| Open implementation PRs in latest increment (#498–#502) | 0 | 5 batch PRs | **0 outstanding** |
 
 The 100% figures above are batch/audit completion figures, not full issue or milestone completion. The five PRs in the latest offline-progress batch passed their applicable GitHub Actions workflows on the PR heads and were squash-merged:
 - Java #483 — merge commit `8ed61e71b3e65544ed7f28644609e9e4e439dc65`
@@ -51,7 +65,7 @@ The increment does not complete #244. Process-death recovery, queue/account/acad
 
 ## Active implementation increment — #244 recovery hardening (#498–#502)
 
-This five-application increment adds regression evidence for transaction rollback, concurrent duplicate delivery, UUID identity normalization, non-retryable conflicts, and process-restart queue recovery. Four PRs have passed their applicable CI workflows and are merged; Android #501 remains open while Android build and instrumentation workflows complete. **80%** is this increment's PR completion only, not overall M2 or issue #244 completion.
+This five-application increment adds regression evidence for transaction rollback, concurrent duplicate delivery, UUID identity normalization, non-retryable conflicts, and process-restart queue recovery. All five PRs have passed their applicable CI workflows and are merged. **100%** is this increment's PR completion only, not overall M2 or issue #244 completion.
 
 | Application | PR | Scope | Status |
 |---|---:|---|---|
