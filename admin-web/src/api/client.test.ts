@@ -189,12 +189,22 @@ describe("admin API client", () => {
     expect(sessionValues.has("jia.admin.refresh-token")).toBe(false);
     expect(dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
   });
+  it("exposes bounded Retry-After metadata for a throttled API request", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(new Response(
+      JSON.stringify({ code: "RATE_LIMITED", message: "Try again later." }),
+      { status: 429, headers: { "Content-Type": "application/json", "Retry-After": "12" } },
+    )));
+    await expect(api.me()).rejects.toMatchObject({ status: 429, code: "RATE_LIMITED", retryable: true, retryAfterMs: 12_000 });
+  });
+
   it("classifies transient API failures as retryable but leaves conflicts for reconciliation", async () => {
     const { ApiError } = await import("./client");
     expect(new ApiError("network", 0).retryable).toBe(true);
     expect(new ApiError("timeout", 408).retryable).toBe(true);
     expect(new ApiError("throttled", 429).retryable).toBe(true);
     expect(new ApiError("server", 503).retryable).toBe(true);
+    expect(new ApiError("server", 503, undefined, 900_000).retryAfterMs).toBe(300_000);
+    expect(new ApiError("conflict", 409, undefined, 5_000).retryAfterMs).toBeUndefined();
     expect(new ApiError("conflict", 409, "PROGRESS_EVENT_ID_CONFLICT").retryable).toBe(false);
     expect(new ApiError("invalid", 422).retryable).toBe(false);
   });
