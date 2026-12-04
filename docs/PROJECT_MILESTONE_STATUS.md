@@ -170,3 +170,26 @@ PRs #478–#482 passed their required workflows and were squash-merged on 2026-1
 3. Count an issue as complete only when every acceptance criterion has verified implementation/test evidence.
 4. Count a milestone as complete only when all issues assigned to that milestone and its acceptance criteria are closed/verified.
 5. Keep audit coverage, batch completion, issue completion, repository-wide issue closure and milestone completion as separate metrics.
+
+
+## Completed implementation increment — wave 2 offline reconciliation and client recovery (#508–#512)
+
+All five application PRs were green on their latest heads and squash-merged. This is 5/5 PRs (100% wave completion), not overall M2 or issue #244 completion.
+
+| Application | PR | Verified scope | Merge commit |
+|---|---:|---|---|
+| Java / Spring Boot | [#508](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/508) | Progress-history cursor encoding, pagination identity and malformed-cursor regression coverage | `5325d84250708b4369d3edb4a6dade8d13d98589` |
+| Laravel compatibility | [#509](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/509) | Canonical UUID syntax validation for offline sync event IDs | `744f70416b638ed5ad41e2dab36a05c226e1a5f9` |
+| Admin web | [#510](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/510) | Diagram source and descriptive HTTPS resource-link label publication gates | `18c4413eee00b895983553cdfe095f2f3cb140da` |
+| Android | [#511](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/511) | Stops offline download immediately when a progress callback cancels its coroutine | `c277b33ac47d24845e7b8fec7773b0c5abf95127` |
+| iOS | [#512](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/512) | Reuses verified cached lessons only when manifest identity, revision, checksum and byte size match | `0c152d3664f3d2f4e7a2501c84870d928ce6bca4` |
+
+Android build/lint and emulator instrumentation both completed successfully before merge. Laravel remains compatibility-only; Spring Boot remains the sole production writer. The merged changes improve bounded behavior and regression evidence but do not satisfy all #244 acceptance criteria.
+
+## Current 20-PR execution target
+
+- PRs merged: **10/20 (50%)**.
+- PRs opened: **10/20 (50%)**.
+- PRs still to create: **10/20 (50%)**.
+- Each application currently has two PRs in this 20-PR execution target; the next two waves will add two more per application.
+- These percentages measure the scoped PR execution target only. They are not an M2 completion percentage, and issue #244 remains open until its complete acceptance criteria are evidenced.
