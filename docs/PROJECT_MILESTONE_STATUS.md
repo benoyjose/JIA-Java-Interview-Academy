@@ -253,3 +253,12 @@ The Java, Laravel compatibility and iOS PRs passed required checks and were squa
 Admin #520's web unit tests pass after correcting its formula-export expectation; container image build is still running. Android #521 unit tests passed; lint, APK builds and emulator instrumentation remain in progress. Do not merge #520 or #521 until all required checks are green on their latest heads.
 
 Current scoped target: **18/20 merged (90%), 20/20 opened, 2 open**. This remains PR execution progress, not an M2 completion claim.
+
+
+### Wave 4 additional merge — Admin #520
+
+Admin web PR [#520](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/520) passed its corrected unit-test suite, image builds and staging-compose validation, then squash-merged as `3ba355a6c7d69d4adf65b8d9c5ab39214c14c800`.
+
+Android [#521](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/521) remains the only open PR in the 20-PR target. Unit tests and lint have passed; debug APK assembly and emulator instrumentation are still running. Hold merge until release APK assembly and instrumentation also complete successfully.
+
+Current target: **19/20 merged (95%); 1 open (#521)**. No claim that M2 or issue #244 is complete.
