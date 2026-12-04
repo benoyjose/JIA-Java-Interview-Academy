@@ -34,6 +34,21 @@ class ProgressEventValidationTest {
         assertDoesNotThrow(() -> ProgressEventService.validateBatchSize(List.of(request)));
     }
 
+    @Test void aggregateBatchPayloadBytesAreBoundedBeforeDatabaseWork() throws Exception {
+        var requests = new java.util.ArrayList<ProgressEventService.EventRequest>();
+        for (int index = 0; index < 33; index++) {
+            var payload = mapper.createObjectNode().put("value", "x".repeat(8_192));
+            requests.add(new ProgressEventService.EventRequest(UUID.randomUUID(), "QUESTION_ANSWERED",
+                    java.time.Instant.now(), null, payload));
+        }
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateBatchPayloadBytes(requests));
+
+        var small = new ProgressEventService.EventRequest(UUID.randomUUID(), "QUESTION_ANSWERED",
+                java.time.Instant.now(), null, mapper.createObjectNode().put("value", "ok"));
+        assertDoesNotThrow(() -> ProgressEventService.validateBatchPayloadBytes(List.of(small)));
+    }
+
     @Test void explicitAcademyMustBelongToAuthenticatedLearner() {
         UUID member = UUID.randomUUID();
         UUID other = UUID.randomUUID();
