@@ -34,6 +34,7 @@ android {
         versionName = jiaVersionName
         resValue("string", "app_name", jiaDisplayName)
         buildConfigField("String", "JIA_APP_CODE", "\"$jiaAppCode\"")
+        buildConfigField("boolean", "JIA_APP_IDENTITY_ENABLED", jiaAppIdentityEnabled.toString())
         buildConfigField("String", "JIA_API_BASE_URL", "\"${jiaApiBaseUrl.get()}\"")
         buildConfigField("String", "JIA_GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
     }
