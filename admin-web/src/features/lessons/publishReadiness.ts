@@ -28,8 +28,12 @@ export function evaluatePublishReadiness(raw: string): PublishIssue[] {
     if (block.type === "resourceLink") {
       if (typeof block.label !== "string" || !block.label.trim())
         issues.push({ path: path + ".label", message: "Resource links require a descriptive label." });
-      try { const url = new URL(String(block.url)); if (url.protocol !== "https:") throw new Error(); }
-      catch { issues.push({ path: path + ".url", message: "Resource links must use a valid HTTPS URL." }); }
+      try {
+        const url = new URL(String(block.url));
+        const host = url.hostname.toLowerCase();
+        if (url.protocol !== "https:" || !host || url.username || url.password
+            || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) throw new Error();
+      } catch { issues.push({ path: path + ".url", message: "Resource links must use a public HTTPS URL without embedded credentials." }); }
     }
   });
   return issues;
