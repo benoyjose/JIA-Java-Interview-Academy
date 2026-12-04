@@ -34,7 +34,7 @@ final class LearnerProgressEventLedger
         $bytes = 0;
         foreach ($events as $event) {
             $event = $this->validateEvent($event);
-            $payloadBytes = strlen(json_encode($event['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $payloadBytes = strlen(json_encode($event['payload'] === [] ? (object) [] : $event['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             if ($payloadBytes > self::MAX_EVENT_PAYLOAD_BYTES) {
                 throw new UnprocessableEntityHttpException('Event payload must be an object up to 8 KiB.');
             }
@@ -88,7 +88,7 @@ final class LearnerProgressEventLedger
         }
 
         $payload = $this->canonicalize($event['payload']);
-        $payloadJson = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $payloadJson = json_encode($payload === [] ? (object) [] : $payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $occurredAt = $event['occurredAt'];
         $inserted = DB::table('learner_progress_events')->insertOrIgnore([
             'event_id' => $event['eventId'], 'user_id' => $userId, 'academy_code' => $academyId,
