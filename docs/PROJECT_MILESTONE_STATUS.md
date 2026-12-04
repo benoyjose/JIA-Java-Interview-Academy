@@ -313,3 +313,17 @@ The following PRs passed their required checks and were squash-merged:
 Replacement PRs [#549](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/549) and [#550](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/550) restore Java to four active PRs; [#551](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/551) and [#552](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/552) restore Laravel to four active PRs. Thus four open M3 PRs per application are maintained.
 
 CI fixes: Java mastery snapshot [#530](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/530) had one incorrect weighted-average test expectation (actual rounded result 62); the assertion was corrected and CI rerun. Admin mastery dashboard [#537](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/537) had strict TypeScript inference/indexing errors; explicit risk typing and a typed rank map were added and CI rerun. These PRs remain unmerged pending green CI.
+
+
+### M3 additional merges and capacity replacements
+
+Additional required-check-green PRs merged:
+- Java mastery snapshot [#530](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/530) — `3f49ae453e41d0848a473cfcbcb70384bf715ee2` (after correcting the weighted-score test expectation)
+- Laravel progress receipt ledger [#535](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/535) — `a53c8d78d3ad8c82e902a9a869a520f41443430a`
+- Admin content release readiness [#536](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/536) — `ccdf9a44d151ad933d9a59ec14d81d977432b888`
+- Laravel learning plan analytics [#548](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/548) — `f06a93a5dd444074f89db5bf4fded1e03f3257ec`
+- iOS attempt journal merge [#544](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/544) — `fbbb7064614216e2c481c3f8678bbee0ffaf1dc8`
+
+Replacement PRs: Java [#555](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/555), Laravel [#556](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/556), and iOS [#557](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/557). Active PR count remains four per application: Java #531/#549/#550/#555; Laravel #551/#552/#553/#556; Admin #537/#538/#539/#554; Android #540–#543; iOS #545–#547/#557.
+
+Admin mastery dashboard #537's TypeScript errors were corrected; its type-check passed on the latest head. Android and remaining iOS checks are still running or queued. Do not merge any PR until all required workflows on the latest head are green.
