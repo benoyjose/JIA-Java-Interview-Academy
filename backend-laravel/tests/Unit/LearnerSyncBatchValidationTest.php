@@ -125,9 +125,9 @@ final class LearnerSyncBatchValidationTest extends TestCase
             'duplicateCount' => 0,
         ];
 
-        \\Illuminate\\Support\\Facades\\DB::shouldReceive('transaction')
+        \Illuminate\Support\Facades\DB::shouldReceive('transaction')
             ->once()
-            ->with(\\Mockery::type(\\Closure::class), 3)
+            ->with(\Mockery::type(\Closure::class), 3)
             ->andReturn($expected);
 
         $result = (new LearnerSyncBatch())->apply(
@@ -142,7 +142,7 @@ final class LearnerSyncBatchValidationTest extends TestCase
 
     public function test_invalid_batch_is_rejected_before_opening_the_database_transaction(): void
     {
-        \\Illuminate\\Support\\Facades\\DB::shouldReceive('transaction')->never();
+        \Illuminate\Support\Facades\DB::shouldReceive('transaction')->never();
 
         try {
             (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [[
