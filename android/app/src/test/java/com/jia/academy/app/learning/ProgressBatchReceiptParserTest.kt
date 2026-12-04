@@ -8,7 +8,7 @@ class ProgressBatchReceiptParserTest {
     @Test
     fun acknowledgesAcceptedAndDuplicateReceiptsByExactEventId() {
         val receipts = ProgressBatchReceiptParser.parse(
-            """{"acceptedCount":1,"duplicateCount":1,"events":[
+            """{"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":1,"events":[
               {"eventId":"e-1","status":"ACCEPTED","occurredAt":"2026-11-23T10:00:00Z"},
               {"eventId":"e-2","status":"DUPLICATE","occurredAt":"2026-11-23T10:00:01Z"}]}""",
             listOf("e-1", "e-2")
@@ -16,6 +16,18 @@ class ProgressBatchReceiptParserTest {
         assertEquals(listOf("e-1", "e-2"), receipts.map { it.eventId })
         assertEquals(ProgressReceiptDisposition.ACCEPTED, receipts[0].disposition)
         assertEquals(ProgressReceiptDisposition.DUPLICATE, receipts[1].disposition)
+    }
+
+    @Test
+    fun rejectsMissingOrUnknownAtomicityBeforeAcknowledgingAnything() {
+        val body = """{"acceptedCount":0,"duplicateCount":0,"events":[]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(body, listOf("e-1"))
+        }
+        val unknown = """{"atomicity":"PARTIAL","acceptedCount":0,"duplicateCount":0,"events":[]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(unknown, listOf("e-1"))
+        }
     }
 
     @Test
