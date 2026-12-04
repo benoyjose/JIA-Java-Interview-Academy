@@ -741,4 +741,84 @@ class LearningServiceAcademyIsolationPostgresTest {
                 .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value())
                         .isEqualTo(404));
     }
+
+    @Test
+    void progressBatchRollsBackLedgerAndProjectionWhenAnyEventIsRejected() throws Exception {
+        CurrentUser eventLearner = createLearner("batch-rollback");
+        String slug = createPublishedLesson("batch-rollback");
+        try {
+            ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+            UUID acceptedFirst = UUID.randomUUID();
+            UUID rejectedSecond = UUID.randomUUID();
+            var payload = new ObjectMapper().readTree("""
+                    {"contentRevision":1,"progressPercent":55,"lastPosition":{"seconds":55}}
+                    """);
+            var batch = List.of(
+                    new ProgressEventService.EventRequest(acceptedFirst, "LESSON_STARTED",
+                            Instant.now().minusSeconds(30), slug, payload),
+                    new ProgressEventService.EventRequest(rejectedSecond, "LESSON_STARTED",
+                            Instant.now().minusSeconds(20), "missing-published-lesson", payload));
+
+            var transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
+            assertThatThrownBy(() -> transaction.execute(status ->
+                    events.appendBatch(eventLearner, JIA_ID, batch)))
+                    .isInstanceOf(ResponseStatusException.class);
+
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_progress_events
+                    WHERE user_id=? AND academy_code=?
+                    """, Integer.class, eventLearner.id(), JIA_ID.toString())).isZero();
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_lesson_progress p
+                    JOIN lessons l ON l.id=p.lesson_id
+                    WHERE p.user_id=? AND l.slug=?
+                    """, Integer.class, eventLearner.id(), slug)).isZero();
+        } finally {
+            deletePublishedLesson(slug);
+        }
+    }
+
+    @Test
+    void concurrentIdenticalProgressDeliveryCreatesOneLedgerRowAndOneDuplicateReceipt() throws Exception {
+        CurrentUser eventLearner = createLearner("concurrent-progress");
+        String slug = createPublishedLesson("concurrent-progress");
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+            UUID eventId = UUID.randomUUID();
+            Instant occurredAt = Instant.now().minusSeconds(10);
+            var payload = new ObjectMapper().readTree("""
+                    {"contentRevision":1,"progressPercent":65,"lastPosition":{"seconds":65}}
+                    """);
+            var request = new ProgressEventService.EventRequest(
+                    eventId, "LESSON_STARTED", occurredAt, slug, payload);
+            var start = new CountDownLatch(1);
+            var transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
+            var first = executor.submit(() -> {
+                start.await();
+                return transaction.execute(status -> events.append(eventLearner, JIA_ID, request)).status();
+            });
+            var second = executor.submit(() -> {
+                start.await();
+                return transaction.execute(status -> events.append(eventLearner, JIA_ID, request)).status();
+            });
+            start.countDown();
+
+            assertThat(List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder("ACCEPTED", "DUPLICATE");
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_progress_events
+                    WHERE user_id=? AND academy_code=? AND event_id=?
+                    """, Integer.class, eventLearner.id(), JIA_ID.toString(), eventId)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM learner_lesson_progress p
+                    JOIN lessons l ON l.id=p.lesson_id
+                    WHERE p.user_id=? AND l.slug=?
+                    """, Integer.class, eventLearner.id(), slug)).isEqualTo(1);
+        } finally {
+            executor.shutdownNow();
+            deletePublishedLesson(slug);
+        }
+    }
+
 }
