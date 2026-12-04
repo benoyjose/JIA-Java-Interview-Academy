@@ -46,4 +46,11 @@ class MasteryRuleEngineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new MasteryRuleEngine.Evidence(0, 1, 4, 3, 50, now));
     }
+
+    @Test void missingDemonstrationTimestampRequiresReviewEvenForHighScore() {
+        var result = engine.evaluate(new MasteryRuleEngine.Evidence(10, 10, 9, 10, 90, null), now);
+        assertEquals(MasteryRuleEngine.Band.REVIEW_DUE, result.band());
+        assertTrue(result.reviewDue());
+        assertEquals(MasteryRuleEngine.MODEL_VERSION, result.modelVersion());
+    }
 }
