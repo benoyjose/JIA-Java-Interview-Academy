@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {eligibleBulkPublishItems} from "./BulkContentPublishing";
+import {eligibleBulkPublishItems, publishApprovedLessons} from "./BulkContentPublishing";
 import type {DraftLesson} from "./BulkContentPublishing";
 describe("eligibleBulkPublishItems",()=>{
  it("only includes approved lessons",()=>{
@@ -10,4 +10,26 @@ describe("eligibleBulkPublishItems",()=>{
   const items=Array.from({length:125},(_,i):DraftLesson=>({id:String(i),title:"lesson",status:"APPROVED",version:1}));
   expect(eligibleBulkPublishItems(items)).toHaveLength(100);
  });
+
+ it("publishes in bounded parallel batches and isolates individual failures",async()=>{
+  const items=Array.from({length:9},(_,i):DraftLesson=>({id:String(i),title:"lesson",status:"APPROVED",version:i+1}));
+  let active=0;let maximum=0;
+  const outcome=await publishApprovedLessons(items,async(id,version)=>{
+   expect(version).toBe(Number(id)+1);
+   active++;maximum=Math.max(maximum,active);
+   await new Promise(resolve=>setTimeout(resolve,2));
+   active--;
+   if(id==="3"||id==="7")throw new Error("stale revision");
+  },3);
+  expect(maximum).toBeLessThanOrEqual(3);
+  expect(outcome.published).toEqual(["0","1","2","4","5","6","8"]);
+  expect(outcome.failed).toEqual([{id:"3",message:"stale revision"},{id:"7",message:"stale revision"}]);
+ });
+ it("clamps unsafe concurrency values to a safe single worker",async()=>{
+  const items=Array.from({length:2},(_,i):DraftLesson=>({id:String(i),title:"lesson",status:"APPROVED",version:1}));
+  let active=0;let maximum=0;
+  await publishApprovedLessons(items,async()=>{active++;maximum=Math.max(maximum,active);active--;},0);
+  expect(maximum).toBe(1);
+ });
+
 });
