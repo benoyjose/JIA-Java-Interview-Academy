@@ -328,10 +328,17 @@ public class ProgressEventService {
     static void validatePayload(JsonNode payload) {
         if (payload == null || payload.isNull()) return;
         if (!payload.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event payload must be an object");
-        validateNode(payload);
+        validateNode(payload, 0, new int[] {0});
     }
 
-    private static void validateNode(JsonNode node) {
+    private static final int MAX_EVENT_PAYLOAD_DEPTH = 16;
+    private static final int MAX_EVENT_PAYLOAD_NODES = 1_000;
+
+    private static void validateNode(JsonNode node, int depth, int[] nodeCount) {
+        if (depth > MAX_EVENT_PAYLOAD_DEPTH || ++nodeCount[0] > MAX_EVENT_PAYLOAD_NODES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Event payload exceeds the supported nesting or node-count limit");
+        }
         if (node.isObject()) {
             var fields = node.fields();
             while (fields.hasNext()) {
@@ -343,10 +350,10 @@ public class ProgressEventService {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "Event payload contains a prohibited sensitive or authoritative field");
                 }
-                validateNode(field.getValue());
+                validateNode(field.getValue(), depth + 1, nodeCount);
             }
         } else if (node.isArray()) {
-            node.forEach(ProgressEventService::validateNode);
+            node.forEach(child -> validateNode(child, depth + 1, nodeCount));
         }
     }
 

@@ -57,6 +57,17 @@ class ProgressEventValidationTest {
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validatePayload(token));
     }
 
+    @Test void rejectsExcessivelyNestedOrWidePayloadsBeforePersistence() throws Exception {
+        String nestedJson = "{\"value\":".repeat(18) + "0" + "}".repeat(18);
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validatePayload(mapper.readTree(nestedJson)));
+
+        var wide = mapper.createObjectNode();
+        var values = wide.putArray("values");
+        for (int index = 0; index < 1_001; index++) values.add(index);
+        assertThrows(ResponseStatusException.class, () -> ProgressEventService.validatePayload(wide));
+    }
+
     @Test void acceptsSmallNonSensitiveEventMetadata() throws Exception {
         var payload = mapper.readTree("{\"section\":\"collections\",\"elapsedMs\":4500}");
         assertDoesNotThrow(() -> ProgressEventService.validatePayload(payload));
