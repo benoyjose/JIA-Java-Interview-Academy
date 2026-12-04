@@ -8,7 +8,9 @@ export type EditorialCriterion = {
 
 const text = (value: unknown): string => typeof value === "string" ? value.trim() : "";
 const hasBody = (block: EditorialBlock): boolean =>
-  text(block.body).length > 0 || (Array.isArray(block.items) && block.items.some(item => text(item).length > 0));
+  text(block.body).length > 0
+    || (Array.isArray(block.body) && block.body.some(item => text(item).length > 0))
+    || (Array.isArray(block.items) && block.items.some(item => text(item).length > 0));
 
 /**
  * Editorial preflight for authors. This is a review aid, not publication approval:
