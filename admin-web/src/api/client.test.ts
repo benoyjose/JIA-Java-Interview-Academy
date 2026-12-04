@@ -10,23 +10,7 @@ beforeEach(() => {
     removeItem: (key: string) => { sessionValues.delete(key); },
   }, dispatchEvent: vi.fn() });
 
-  it("clears both credentials and emits session-expired when refresh rotation is rejected", async () => {
-    storeSession("expired-access", "revoked-refresh");
-    const dispatchEvent = vi.fn();
-    (window as unknown as { dispatchEvent: typeof dispatchEvent }).dispatchEvent = dispatchEvent;
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async input => {
-      if (String(input).endsWith("/auth/refresh")) {
-        return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
-      }
-      return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
-    });
-    vi.stubGlobal("fetch", fetchMock);
 
-    await expect(api.me()).rejects.toMatchObject({ status: 401 });
-    expect(getStoredToken()).toBeNull();
-    expect(sessionValues.has("jia.admin.refresh-token")).toBe(false);
-    expect(dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
-  });
 
 });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -187,4 +171,22 @@ describe("admin API client", () => {
     expect(dispatchEventMock).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
   });
 
+
+  it("clears both credentials and emits session-expired when refresh rotation is rejected", async () => {
+    storeSession("expired-access", "revoked-refresh");
+    const dispatchEvent = vi.fn();
+    (window as unknown as { dispatchEvent: typeof dispatchEvent }).dispatchEvent = dispatchEvent;
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async input => {
+      if (String(input).endsWith("/auth/refresh")) {
+        return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
+      }
+      return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(api.me()).rejects.toMatchObject({ status: 401 });
+    expect(getStoredToken()).toBeNull();
+    expect(sessionValues.has("jia.admin.refresh-token")).toBe(false);
+    expect(dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
+  });
 });
