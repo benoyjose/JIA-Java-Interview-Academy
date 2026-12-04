@@ -9,6 +9,7 @@ _Last updated: 2026-12-04_
 | M2 mastery/review implementation batch (#463–#467) | 5 merged PRs | 5 PRs | **100%** |
 | M2 offline progress-reconciliation increment (#483–#487) | 5 merged PRs | 5 PRs | **100%** |
 | M2 offline content/CMS hardening batch (#478–#482) | 5 merged PRs | 5 PRs | **100%** |
+| M2 explicit atomic-batch contract increment (#493–#497) | 3 merged PRs | 5 PRs | **60%** |
 | Open-issue audit | 16 issues inspected | 16 open issues returned | **100% audited** |
 | Open implementation PRs after this batch | 0 | 5 batch PRs | **0 outstanding** |
 
@@ -18,6 +19,20 @@ The 100% figures above are batch/audit completion figures, not full issue or mil
 - Admin #485 — merge commit `7f842130b02760f06205b49f29d0782f140d99ba`
 - Android #486 — merge commit `de6fc44c7ef288449e4ddfe59cbe56f8fd20999a`
 - iOS #487 — merge commit `b1be6c74cde30efa5d50964a2b21229b29e758f2`
+
+## Active implementation increment — explicit atomic batch contract (#493–#497)
+
+This five-application increment makes the batch transaction boundary explicit and improves retry diagnostics. Three PRs are merged; two remain open while Android CI completes. The **60%** figure is this increment's PR completion only, not overall M2 completion.
+
+| Application | PR | Scope | Status |
+|---|---:|---|---|
+| Java / Spring Boot | [#493](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/493) | Adds `atomicity: ALL_OR_NOTHING` to the batch receipt and canonical OpenAPI schema | Open; backend, OpenAPI, Laravel, container image and staging checks passed; Android CI still running |
+| Laravel compatibility | [#494](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/494) | Declares all-or-nothing behavior on the compatibility sync response | Merged; Laravel API CI passed |
+| Admin web | [#495](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/495) | Preserves bounded `Retry-After` guidance for transient API errors | Merged; Admin Web CI, container image and staging checks passed |
+| Android | [#496](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/496) | Requires explicit atomicity before queue acknowledgement | Open; Android unit tests passed; lint, release build and emulator checks still running |
+| iOS | [#497](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/497) | Requires explicit atomicity before queue acknowledgement | Merged; iOS Client CI passed |
+
+The increment does not complete #244. Process-death recovery, queue/account/academy isolation evidence, and PostgreSQL rollback/concurrent-duplicate integration tests remain outstanding. Laravel remains compatibility-only; Spring Boot is the sole production writer.
 
 ## M2 issue audit and five-application mapping
 
