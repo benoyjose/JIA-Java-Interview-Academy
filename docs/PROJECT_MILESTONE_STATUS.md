@@ -29,21 +29,19 @@ The M2 batch above covers the Java API, Laravel compatibility API, Admin dashboa
 
 ## Next implementation focus
 
-Continue with issue [#221](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/221): enforce registered academy-app context across API and admin operations. The current server middleware/interceptor validates registered app identity and rejects conflicting client academy IDs, but the issue explicitly remains open for end-to-end academy-scoped data access, authorization, client identity propagation, and admin mutation coverage.
+Continue with issue [#244](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244): finish offline learner progress reconciliation and conflict recovery. The current work extends immutable event identity checks, academy-app queue partitioning, concurrent queue safety, and admin session recovery coverage.
 
-
-
-## Active implementation batch — issue #221
+## Active implementation batch — offline reconciliation (#244)
 
 The following five application PRs are open and in validation:
 
 | Application | PR | Current slice |
 |---|---:|---|
-| Java / Spring Boot | [#468](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/468) | Registered WEB platform support and migration |
-| Laravel | [#469](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/469) | WEB identity parity and ambiguous registration rejection |
-| Admin web | [#470](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/470) | Configured WEB identity propagation |
-| Android | [#471](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/471) | Gated registered app identity propagation |
-| iOS | [#472](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/472) | Configurable registered identity in the shared API client |
+| Java / Spring Boot | [#473](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/473) | Immutable event identity regression coverage |
+| Laravel | [#474](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/474) | Receipt identity conflict regression coverage |
+| Admin web | [#475](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/475) | Rejected refresh rotation and session cleanup coverage |
+| Android | [#476](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/476) | Offline queue partitioning by academy app |
+| iOS | [#477](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/477) | Serialized offline queue mutations |
 
 This batch is **in progress and not counted as completed** until all five PRs pass required checks on their latest heads and are merged. The previously reported M2 mastery/review batch remains 100% complete; the overall M2 milestone percentage remains unquantified until milestone issue ownership and acceptance criteria are mapped explicitly.
 
