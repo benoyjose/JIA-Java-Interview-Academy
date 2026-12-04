@@ -77,4 +77,21 @@ final class LearnerSyncBatchValidationTest extends TestCase
                 'lessonSlug' => 'java-streams', 'updatedAt' => 1],
         ]);
     }
+    public function test_same_event_id_cannot_be_reused_for_another_lesson_or_timestamp(): void
+    {
+        $eventId = '7a000000-0000-0000-0000-000000000021';
+        $base = ['eventId' => $eventId, 'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 100, 'contentRevision' => 1, 'progressPercent' => 20];
+        foreach ([
+            [...$base, 'lessonSlug' => 'java-collections'],
+            [...$base, 'updatedAt' => 101],
+        ] as $conflict) {
+            try {
+                (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$base, $conflict]);
+                $this->fail('An event ID must identify one immutable event body.');
+            } catch (ConflictHttpException) {
+                $this->assertTrue(true);
+            }
+        }
+    }
 }
