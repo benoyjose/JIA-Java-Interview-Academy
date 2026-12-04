@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import "./lesson-content-workbench.css";
+import { evaluateEditorialReadiness } from "./editorialReadiness";
 
 export type LessonBlockRecord = Record<string, unknown> & { type: string; title?: string };
 
@@ -52,6 +53,7 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
     try { return { blocks: parseLessonBlocks(value), error: "" }; }
     catch (error) { return { blocks: [] as LessonBlockRecord[], error: error instanceof Error ? error.message : "Invalid document" }; }
   }, [value]);
+  const editorialReadiness = useMemo(() => evaluateEditorialReadiness(parsed.blocks), [parsed.blocks]);
 
   function changeBlock(index: number, patch: Partial<LessonBlockRecord>) {
     const blocks = parseLessonBlocks(value).map((block, i) => i === index ? { ...block, ...patch } : block);
@@ -80,6 +82,16 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
   return <div className="content-workbench">
     <div className="workbench-toolbar"><span><strong>Lesson blocks</strong> <small>{parsed.blocks.length}/250</small></span>
       <button type="button" className="text-button" onClick={() => setRawMode(true)}>Edit raw JSON</button></div>
+    <section className="editorial-readiness" aria-label="Editorial readiness">
+      <h3>Editorial readiness</h3>
+      <ul>
+        {editorialReadiness.map(item => <li key={item.id}>
+          <span aria-label={item.ready ? "Complete" : "Needs work"}>{item.ready ? "✓" : "○"}</span>
+          <span><strong>{item.label}</strong> — {item.detail}</span>
+        </li>)}
+      </ul>
+      <p className="muted small-copy">This is an authoring aid only. Server-side validation, reviewer approval and revision-bound publication gates remain authoritative.</p>
+    </section>
     {parsed.error ? <div className="notice error" role="alert">{parsed.error} <button type="button" className="text-button" onClick={() => setRawMode(true)}>Repair JSON</button></div> :
       parsed.blocks.length === 0 ? <p className="muted small-copy">Start with a text explanation, code sample or interview answer.</p> :
       parsed.blocks.map((block, index) => <article className="workbench-block" key={index}>
