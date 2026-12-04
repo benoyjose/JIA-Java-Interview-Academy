@@ -12,5 +12,6 @@ final class LearnerProgressEventLedgerContractTest extends TestCase
         self::assertSame('ALL_OR_NOTHING', LearnerProgressEventLedger::ATOMICITY);
         self::assertSame(100, LearnerProgressEventLedger::MAX_EVENTS);
         self::assertSame(262144, LearnerProgressEventLedger::MAX_BATCH_BYTES);
+        self::assertSame(8192, LearnerProgressEventLedger::MAX_EVENT_PAYLOAD_BYTES);
     }
 }
