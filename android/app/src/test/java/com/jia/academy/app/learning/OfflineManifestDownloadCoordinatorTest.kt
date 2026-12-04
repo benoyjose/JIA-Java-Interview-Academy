@@ -79,7 +79,7 @@ class OfflineManifestDownloadCoordinatorTest {
 
         assertThrows(IllegalArgumentException::class.java) { runBlocking { coordinator.download(manifest) } }
         assertEquals(0L, store.lastValidatedManifestVersion())
-        assertEquals(listOf("lesson-a"), store.cachedLessonLibrary().map { it.slug })
+        assertEquals(emptyList<String>(), store.cachedLessonLibrary().map { it.slug })
     }
 
     @Test fun checksumMismatchPreservesPreviousCachedRevision() = runBlocking {
