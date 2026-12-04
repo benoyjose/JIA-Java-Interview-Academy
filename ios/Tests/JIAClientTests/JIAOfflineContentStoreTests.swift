@@ -222,4 +222,35 @@ final class JIAOfflineContentStoreTests: XCTestCase {
                 checksum: JIAOfflineContentStore.sha256(content), byteSize: Int64(content.utf8.count))
         ])
     }
+
+    func testConcurrentReleaseReadsAndPruningRemainConsistent() throws {
+        let content = #"{"blocks":["concurrent"]}"#
+        let lesson = JIAReleasedLesson(slug: "concurrent-lesson", contentRevision: 1, contentJson: content)
+        try store.activate(manifest(version: 1, slug: lesson.slug, revision: 1, content: content),
+                           lessons: [lesson.slug: lesson])
+
+        let queue = DispatchQueue(label: "jia.offline.store.concurrent", attributes: .concurrent)
+        let group = DispatchGroup()
+        let failures = NSLock()
+        var readFailures = 0
+        for _ in 0..<100 {
+            group.enter()
+            queue.async {
+                if self.store.cachedLesson(slug: "concurrent-lesson")?.contentJson != content {
+                    failures.lock()
+                    readFailures += 1
+                    failures.unlock()
+                }
+                _ = self.store.cachedReleaseVersions
+                _ = self.store.storageUsageBytes
+                _ = self.store.pruneRetiredReleases(maximumPrevious: 1)
+                group.leave()
+            }
+        }
+        group.wait()
+        XCTAssertEqual(readFailures, 0)
+        XCTAssertEqual(store.activeReleaseVersion, 1)
+    }
+
+
 }
