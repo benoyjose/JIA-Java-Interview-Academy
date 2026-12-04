@@ -58,7 +58,7 @@ final class LearnerSyncBatch
             self::assertBoundedPayload($event);
             try {
                 $encodedEvent = json_encode($event, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            } catch (\\JsonException) {
+            } catch (\JsonException) {
                 throw new UnprocessableEntityHttpException('Sync event contains invalid JSON data.');
             }
             $aggregateBytes += strlen($encodedEvent);
