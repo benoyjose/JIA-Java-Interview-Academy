@@ -18,14 +18,17 @@ const hasBody = (block: EditorialBlock): boolean =>
  */
 export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialCriterion[] {
   const objectives = blocks.some(block =>
-    ["objectives", "learningObjectives"].includes(String(block.type)) && hasBody(block));
+    (["objectives", "learningObjectives"].includes(String(block.type))
+      || (block.type === "markdown" && block.editorialRole === "objectives")) && hasBody(block));
   const explanation = blocks.some(block =>
     ["markdown", "section", "explanation", "overview"].includes(String(block.type))
+      && !["objectives", "practice"].includes(String(block.editorialRole))
       && text(block.body).length >= 120);
   const interviewAnswer = blocks.some(block =>
     block.type === "interviewAnswer" && hasBody(block));
   const practice = blocks.some(block =>
-    ["exercise", "practice", "codingExercise", "designExercise"].includes(String(block.type)) && hasBody(block));
+    (["exercise", "practice", "codingExercise", "designExercise"].includes(String(block.type))
+      || (block.type === "markdown" && block.editorialRole === "practice")) && hasBody(block));
   const attribution = blocks.some(block => {
     if (block.type !== "resourceLink" || !text(block.label)) return false;
     try {
