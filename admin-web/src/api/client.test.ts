@@ -168,4 +168,23 @@ describe("admin API client", () => {
     expect(validateLessonContent(JSON.stringify({ schemaVersion: 1, blocks: [{ type: "interviewAnswer", body: [] }] }))).toContain("answer points");
   });
 
+
+  it("clears both credentials and emits session-expired when refresh rotation is rejected", async () => {
+    storeSession("expired-access", "revoked-refresh");
+    const dispatchEventMock = vi.fn();
+    (window as unknown as { dispatchEvent: typeof dispatchEventMock }).dispatchEvent = dispatchEventMock;
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async input => {
+      if (String(input).endsWith("/auth/refresh")) {
+        return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
+      }
+      return new Response(JSON.stringify({ code: "UNAUTHENTICATED" }), { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(api.me()).rejects.toMatchObject({ status: 401 });
+    expect(getStoredToken()).toBeNull();
+    expect(sessionValues.has("jia.admin.refresh-token")).toBe(false);
+    expect(dispatchEventMock).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
+  });
+
 });
