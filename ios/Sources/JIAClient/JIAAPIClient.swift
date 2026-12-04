@@ -1,12 +1,46 @@
 import Foundation
 
+/// A registry-backed identity for this installed iOS application.
+/// Configure JIA_ACADEMY_APP_CODE in the app Info.plist after registering the exact bundle ID.
+public struct JIAAcademyAppIdentity: Sendable, Equatable {
+    public let appCode: String
+    public let applicationId: String
+
+    public init?(appCode: String, applicationId: String) {
+        let normalizedCode = appCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedId = applicationId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard normalizedCode.range(of: "^[A-Z][A-Z0-9_]{2,39}$", options: .regularExpression) != nil,
+              !normalizedId.isEmpty, normalizedId.count <= 255 else { return nil }
+        self.appCode = normalizedCode
+        self.applicationId = normalizedId
+    }
+
+    public static func fromBundle(_ bundle: Bundle = .main) -> JIAAcademyAppIdentity? {
+        guard let code = bundle.object(forInfoDictionaryKey: "JIA_ACADEMY_APP_CODE") as? String,
+              let identifier = bundle.bundleIdentifier else { return nil }
+        return JIAAcademyAppIdentity(appCode: code, applicationId: identifier)
+    }
+
+    public func apply(to request: inout URLRequest) {
+        request.setValue(appCode, forHTTPHeaderField: "X-Academy-App")
+        request.setValue("IOS", forHTTPHeaderField: "X-Academy-Platform")
+        request.setValue(applicationId, forHTTPHeaderField: "X-Academy-Application-Id")
+    }
+}
+
 public struct JIAAPIClient: Sendable {
     public let baseURL: URL
     private let session: URLSession
+    private let appIdentity: JIAAcademyAppIdentity?
 
-    public init(baseURL: URL, session: URLSession = .shared) {
+    public init(
+        baseURL: URL,
+        session: URLSession = .shared,
+        appIdentity: JIAAcademyAppIdentity? = JIAAcademyAppIdentity.fromBundle()
+    ) {
         self.baseURL = baseURL
         self.session = session
+        self.appIdentity = appIdentity
     }
 
     public func request<T: Decodable & Sendable>(
