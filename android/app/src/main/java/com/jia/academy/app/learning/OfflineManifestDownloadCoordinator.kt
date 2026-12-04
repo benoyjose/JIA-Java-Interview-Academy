@@ -38,6 +38,7 @@ internal class OfflineManifestDownloadCoordinator(
         var downloaded = 0
         var current = 0
         var totalBytes = 0L
+        val verifiedDownloads = mutableListOf<Pair<LessonDetail, String>>()
         val cachedInfo = store.cachedLessonLibrary().associateBy { it.slug }
         val diff = OfflineManifestDiffPlanner.compare(
             manifest,
@@ -80,11 +81,13 @@ internal class OfflineManifestDownloadCoordinator(
                 totalBytes = Math.addExact(totalBytes, actualBytes)
                 require(totalBytes <= maximumTotalBytes) { "Offline release exceeds the configured storage budget" }
                 currentCoroutineContext().ensureActive()
-                store.cacheLesson(lesson, item.checksum)
+                verifiedDownloads += lesson to item.checksum
                 downloaded++
             }
             onProgress(OfflineDownloadProgress(manifest.version, index + 1, manifest.items.size, null))
         }
+        // Commit every downloaded item together only after the complete release verifies.
+        store.cacheLessonsAtomically(verifiedDownloads)
         // Advance rollback watermark only after every item passed integrity validation.
         store.recordValidatedManifestVersion(manifest.version)
         // Prune only after every manifest item was fetched and integrity-checked.
