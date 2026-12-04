@@ -51,6 +51,8 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
     private let fileManager: FileManager
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
+    // The store is shared by reader and sync tasks; serialize filesystem read-modify-write cycles.
+    private let lock = NSRecursiveLock()
 
     public init(root: URL? = nil, fileManager: FileManager = .default) {
         self.root = root ?? fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -60,11 +62,12 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
 
     /// Installed release versions, ordered oldest to newest for library-management UI.
     public var cachedReleaseVersions: [Int] {
-        installedReleaseDirectories().map(\.version).sorted()
+        withLock { installedReleaseDirectories().map(\.version).sorted() }
     }
 
     /// Total on-disk bytes owned by the offline content store, including release metadata.
     public var storageUsageBytes: Int64 {
+        withLock {
         guard let enumerator = fileManager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else { return 0 }
         var total: Int64 = 0
         while let url = enumerator.nextObject() as? URL {
@@ -75,10 +78,12 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             total = next
         }
         return total
+        }
     }
 
     /// Disk usage for each installed release, excluding the active pointer and unrelated files.
     public var storageUsageByRelease: [Int: Int64] {
+        withLock {
         var usage: [Int: Int64] = [:]
         for release in installedReleaseDirectories() {
             guard let enumerator = fileManager.enumerator(
@@ -96,15 +101,19 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             usage[release.version] = total
         }
         return usage
+        }
     }
 
     public var activeReleaseVersion: Int? {
+        withLock {
         guard let data = try? Data(contentsOf: root.appendingPathComponent("active-release.json")),
               let pointer = try? decoder.decode(ActiveRelease.self, from: data) else { return nil }
         return pointer.version
+        }
     }
 
     public func activate(_ release: JIAContentRelease, lessons: [String: JIAReleasedLesson]) throws {
+        try withLock {
         guard release.version > 0 else { throw JIAOfflineContentError.invalidReleaseVersion }
         guard release.items.count <= Self.maximumManifestItems else { throw JIAOfflineContentError.corruptManifest }
         try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
@@ -165,12 +174,14 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             try? fileManager.removeItem(at: staging)
             throw error
         }
+        }
     }
 
     /// Retain the active release and a bounded number of rollback releases.
     /// Only release-version directories are considered; staging and backup folders are untouched.
     @discardableResult
     public func pruneRetiredReleases(maximumPrevious: Int = 1) -> [Int] {
+        withLock {
         let installed = installedReleaseDirectories()
         let active = activeReleaseVersion
         let remove = JIAOfflineReleaseRetention.releasesToRemove(versions: installed.map(\.version),
@@ -179,6 +190,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             try? fileManager.removeItem(at: release.url)
         }
         return remove.sorted()
+        }
     }
 
     private func installedReleaseDirectories() -> [(version: Int, url: URL)] {
@@ -198,6 +210,7 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
 
     /// Removes one installed release without ever deleting the active release pointer target.
     public func removeCachedRelease(version: Int) throws {
+        try withLock {
         guard version > 0 else { throw JIAOfflineContentError.invalidReleaseVersion }
         guard activeReleaseVersion != version else {
             throw JIAOfflineContentError.cannotRemoveActiveRelease
@@ -208,9 +221,11 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             throw JIAOfflineContentError.invalidReleaseVersion
         }
         try fileManager.removeItem(at: directory)
+        }
     }
 
     public func cachedLesson(slug: String) -> JIAOfflineCachedLesson? {
+        withLock {
         guard isSafeSlug(slug), let version = activeReleaseVersion else { return nil }
         let url = root.appendingPathComponent("release-\(version)", isDirectory: true)
             .appendingPathComponent(slug + ".json")
@@ -220,6 +235,13 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
             return nil
         }
         return lesson
+        }
+    }
+
+    private func withLock<T>(_ operation: () throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try operation()
     }
 
     public static func sha256(_ content: String) -> String {
