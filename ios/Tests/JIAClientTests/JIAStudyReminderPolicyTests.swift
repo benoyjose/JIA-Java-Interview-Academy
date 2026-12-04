@@ -34,4 +34,17 @@ final class JIAStudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: next), 25)
         XCTAssertEqual(calendar.component(.hour, from: next), 8)
     }
+
+    func testInvalidClockComponentsNeverSchedule() {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 9))!
+        XCTAssertNil(JIAStudyReminderPolicy.nextDate(
+            preferences: JIAStudyReminderPreferences(enabled: true, hour: 24, minute: 0),
+            now: now, calendar: calendar
+        ))
+        XCTAssertNil(JIAStudyReminderPolicy.nextDate(
+            preferences: JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 60),
+            now: now, calendar: calendar
+        ))
+    }
 }
