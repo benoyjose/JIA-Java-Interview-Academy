@@ -20,6 +20,18 @@ final class LearnerSyncBatchValidationTest extends TestCase
         (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', array_fill(0, 101, []));
     }
 
+    public function test_aggregate_batch_payload_bytes_are_bounded_before_database_work(): void
+    {
+        $events = [];
+        for ($index = 1; $index <= 33; $index++) {
+            $events[] = ['eventId' => sprintf('7a000000-0000-0000-0000-%012d', $index),
+                'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams', 'updatedAt' => 100,
+                'contentRevision' => 1, 'progressPercent' => 20, 'metadata' => str_repeat('x', 8_192)];
+        }
+        $this->expectException(UnprocessableEntityHttpException::class);
+        (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', $events);
+    }
+
     public function test_same_batch_uuid_cannot_represent_two_different_snapshots(): void
     {
         $eventId = '7a000000-0000-0000-0000-000000000001';
