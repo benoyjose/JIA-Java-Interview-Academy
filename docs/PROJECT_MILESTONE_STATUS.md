@@ -53,6 +53,20 @@ PRs [#483](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/483) thr
 
 The merged slice covers validation/regression hardening, Laravel receipt parity tests, Admin refresh-session cleanup coverage, Android queue ownership/retention safeguards, and iOS queue recovery/acknowledgement safeguards. It does **not** satisfy all acceptance criteria of #244.
 
+## Active implementation batch — offline reconciliation acceptance increments (PRs #488–#492)
+
+Five application PRs were opened from fresh branches based on the current `main` commit. All five are open and mergeable; none is counted as complete until required CI succeeds and the PR is merged.
+
+| Application | PR | Incremental acceptance slice | Current CI state at update |
+|---|---:|---|---|
+| Java / Spring Boot | [#488](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/488) | Explicit timestamp validation boundary; reject missing and >5-minute future event timestamps | Backend CI and container workflows running |
+| Laravel | [#489](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/489) | Negative contract test for malformed event UUIDs; test-only compatibility guard | Laravel API CI running |
+| Admin web | [#490](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/490) | Typed retryability for transient API failures; 409 conflicts remain non-retryable | Admin CI and container workflows running |
+| Android | [#491](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/491) | Regression tests for deterministic event identity separation by event kind and lesson | Android App CI running |
+| iOS | [#492](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/492) | Legacy queue migration test for durable event identity across restarts | iOS Client CI running |
+
+This is a 5/5 active-PR coverage batch, not a completed batch. These PRs address incremental slices of #244 and #226; the broader issue acceptance criteria remain open. In particular, they do not complete full durable receipt-state handling, process-death/lease recovery, partial receipt retry, end-to-end account/academy isolation, or a shared cross-backend contract suite. Laravel remains a compatibility implementation; Spring Boot remains the sole production writer.
+
 ## Previously completed implementation batches
 
 ### Mastery/review state (#463–#467)
