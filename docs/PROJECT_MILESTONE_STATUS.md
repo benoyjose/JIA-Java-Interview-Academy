@@ -238,3 +238,18 @@ Five final PRs in the scoped 20-PR execution target are open, one per applicatio
 | iOS | [#522](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/522) | Count sync success only after exact queue acknowledgement is durably persisted | Running |
 
 Scoped execution target accounting: **15/20 merged (75%), 20/20 opened, 5 open, 0 not yet created**. This closes the 20-PR opening target only; it does not mean all 20 are merged or M2 is complete. Issue #244 and other milestone acceptance criteria remain open until separately evidenced. Laravel remains compatibility-only; Spring Boot remains the sole production writer.
+
+
+### Wave 4 merge update — #518, #519 and #522
+
+The Java, Laravel compatibility and iOS PRs passed required checks and were squash-merged:
+
+| Application | PR | Merge commit |
+|---|---:|---|
+| Java / Spring Boot | [#518](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/518) | `d6b5d92476fbdb81dd0a93a78c56190d08420568` |
+| Laravel compatibility | [#519](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/519) | `d0a191ea27ddb6467eb9e2b186b6e382ea350c05` |
+| iOS | [#522](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/522) | `0a4174bd75ed4368ec55a72141d50767d264b412` |
+
+Admin #520's web unit tests pass after correcting its formula-export expectation; container image build is still running. Android #521 unit tests passed; lint, APK builds and emulator instrumentation remain in progress. Do not merge #520 or #521 until all required checks are green on their latest heads.
+
+Current scoped target: **18/20 merged (90%), 20/20 opened, 2 open**. This remains PR execution progress, not an M2 completion claim.
