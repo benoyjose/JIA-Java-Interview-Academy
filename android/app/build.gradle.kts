@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
@@ -35,8 +36,8 @@ android {
         resValue("string", "app_name", jiaDisplayName)
         buildConfigField("String", "JIA_APP_CODE", "\"$jiaAppCode\"")
         buildConfigField("boolean", "JIA_APP_IDENTITY_ENABLED", jiaAppIdentityEnabled.toString())
-        buildConfigField("String", "JIA_API_BASE_URL", "\"${jiaApiBaseUrl.get()}\"")
-        buildConfigField("String", "JIA_GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
+        buildConfigField("String", "JIA_API_BASE_URL", "\"\${jiaApiBaseUrl.get()}\"")
+        buildConfigField("String", "JIA_GOOGLE_WEB_CLIENT_ID", "\"\${googleWebClientId.get()}\"")
     }
     buildFeatures { compose = true; buildConfig = true; resValues = true }
     compileOptions {
@@ -45,6 +46,12 @@ android {
     }
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+tasks.withType<Test>().configureEach {
+    // Robolectric downloads instrumented Android framework jars at test runtime.
+    // Use Maven Central's canonical hostname rather than repo1.maven.org, which
+    // was returning HTTP 429 to GitHub-hosted runners.
+    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+}
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
