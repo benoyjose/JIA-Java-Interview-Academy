@@ -2345,8 +2345,9 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [events, acceptedCount, duplicateCount]
+                required: [atomicity, events, acceptedCount, duplicateCount]
                 properties:
+                  atomicity: { type: string, enum: [ALL_OR_NOTHING], description: Entire batch is committed or rolled back as one transaction }
                   events:
                     type: array
                     items: { $ref: '#/components/schemas/LearnerProgressEventReceipt' }
