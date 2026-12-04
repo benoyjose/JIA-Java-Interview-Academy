@@ -46,6 +46,9 @@ return new class extends Migration
                 $table->check('schema_version BETWEEN 1 AND 10');
             });
         }
+        // Keep the check constraint identical even when Spring Flyway created the shared table first.
+        DB::statement("ALTER TABLE learner_progress_events DROP CONSTRAINT IF EXISTS chk_progress_event_type");
+        DB::statement("ALTER TABLE learner_progress_events ADD CONSTRAINT chk_progress_event_type CHECK (event_type IN ('LESSON_STARTED','LESSON_COMPLETED','QUESTION_ANSWERED','QUIZ_SUBMITTED','BOOKMARK_CHANGED','REVIEW_COMPLETED','CONFIDENCE_RECORDED'))");
         foreach (['projection_event_at' => fn (Blueprint $t) => $t->timestampTz('projection_event_at')->default('1970-01-01 00:00:00+00'),
                   'projection_event_id' => fn (Blueprint $t) => $t->uuid('projection_event_id')->default('00000000-0000-0000-0000-000000000000')] as $column => $definition) {
             if (!Schema::hasColumn('learner_lesson_progress', $column)) {
