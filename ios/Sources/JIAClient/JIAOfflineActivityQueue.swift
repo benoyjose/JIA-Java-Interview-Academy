@@ -166,6 +166,7 @@ public enum JIAProgressBatchReceiptParser {
         guard !expectedEventIds.isEmpty, expectedEventIds.count <= 100,
               Set(expectedEventIds).count == expectedEventIds.count,
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              root["atomicity"] as? String == "ALL_OR_NOTHING",
               let acceptedCount = root["acceptedCount"] as? Int,
               let duplicateCount = root["duplicateCount"] as? Int,
               let events = root["events"] as? [[String: Any]],
