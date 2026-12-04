@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Support\\Facades\\DB;
-use Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException;
-use Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException;
-use Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
  * Laravel compatibility implementation of the canonical Spring progress-event ledger.
@@ -170,9 +170,9 @@ final class LearnerProgressEventLedger
         $event['eventType'] = strtoupper(trim((string) $event['eventType']));
         if (!in_array($event['eventType'], self::TYPES, true)) throw new UnprocessableEntityHttpException('Unsupported progress event type.');
         try { $at = new DateTimeImmutable((string) $event['occurredAt']); }
-        catch (\\Throwable) { throw new UnprocessableEntityHttpException('occurredAt must be an ISO-8601 timestamp.'); }
+        catch (\Throwable) { throw new UnprocessableEntityHttpException('occurredAt must be an ISO-8601 timestamp.'); }
         if ($at > new DateTimeImmutable('+5 minutes')) throw new UnprocessableEntityHttpException('Event timestamp exceeds allowed clock skew.');
-        $event['occurredAt'] = $at->format('Y-m-d\\TH:i:s.uP');
+        $event['occurredAt'] = $at->format('Y-m-d\TH:i:s.uP');
         $payload = $event['payload'] ?? [];
         if (!is_array($payload) || array_is_list($payload)) throw new UnprocessableEntityHttpException('Event payload must be an object.');
         $this->validatePayload($payload, 0, 0);
