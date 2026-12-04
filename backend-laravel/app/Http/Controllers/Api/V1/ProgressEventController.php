@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1;
+namespace App\Http\Controllers\Api\V1;
 
-use App\\Services\\LearnerProgressEventLedger;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
+use App\Services\LearnerProgressEventLedger;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 final class ProgressEventController
 {
