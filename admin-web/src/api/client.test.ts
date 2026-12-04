@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, getStoredToken, storeSession, storeToken, validateLessonContent } from "./client";
+import { api, applyAcademyIdentity, getStoredToken, storeSession, storeToken, validateLessonContent } from "./client";
 
 const sessionValues = new Map<string, string>();
 beforeEach(() => {
@@ -14,6 +14,20 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("admin API client", () => {
+  it("attaches the configured registered WEB identity without trusting a client academy ID", () => {
+    const headers = applyAcademyIdentity(new Headers(), "JIA_ADMIN", "admin.example.test");
+    expect(headers.get("X-Academy-App")).toBe("JIA_ADMIN");
+    expect(headers.get("X-Academy-Platform")).toBe("WEB");
+    expect(headers.get("X-Academy-Application-Id")).toBe("admin.example.test");
+    expect(headers.has("X-Academy-Id")).toBe(false);
+  });
+
+  it("does not emit a partial WEB identity when deployment configuration is incomplete", () => {
+    const headers = applyAcademyIdentity(new Headers(), "JIA_ADMIN", undefined);
+    expect(headers.has("X-Academy-App")).toBe(false);
+    expect(headers.has("X-Academy-Platform")).toBe(false);
+    expect(headers.has("X-Academy-Application-Id")).toBe(false);
+  });
   it("attaches the tab-scoped bearer token", async () => {
     storeToken("test-token");
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(

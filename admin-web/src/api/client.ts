@@ -2,6 +2,25 @@ import type { AcademyAnalyticsSummary } from "./analytics";
 import type { AdminLesson, LessonDetail, LessonDraftRequest, LessonDraftResponse, PageResult, ReviewDetail, ReviewQueueItem, TokenResponse, User, ContentRelease, TechnologyItem, CategoryItem, CategoryRequest, RevisionHistoryItem, PrerequisiteLesson, UserAdminItem, UserAdminUpdate, QuestionAdminItem, TechnologyRequest } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
+const ACADEMY_APP_CODE = import.meta.env.VITE_ACADEMY_APP_CODE;
+const ACADEMY_APPLICATION_ID = import.meta.env.VITE_ACADEMY_APPLICATION_ID;
+
+export function applyAcademyIdentity(
+  headers: Headers,
+  appCode: string | undefined = ACADEMY_APP_CODE,
+  applicationId: string | undefined = ACADEMY_APPLICATION_ID,
+): Headers {
+  const normalizedCode = appCode?.trim();
+  const normalizedApplicationId = applicationId?.trim();
+  // Deployments must register the exact WEB identity before enabling these values.
+  // Missing configuration intentionally leaves headers absent; the API rejects admin routes.
+  if (normalizedCode && normalizedApplicationId) {
+    headers.set("X-Academy-App", normalizedCode);
+    headers.set("X-Academy-Platform", "WEB");
+    headers.set("X-Academy-Application-Id", normalizedApplicationId);
+  }
+  return headers;
+}
 const TOKEN_KEY = "jia.admin.access-token";
 const REFRESH_TOKEN_KEY = "jia.admin.refresh-token";
 let refreshInFlight: Promise<string | null> | null = null;
