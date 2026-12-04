@@ -3,6 +3,28 @@ import XCTest
 
 final class JIAClientModelTests: XCTestCase {
 
+    func testRegisteredIOSIdentityAddsAllThreeRegistryHeaders() throws {
+        let identity = try XCTUnwrap(JIAAcademyAppIdentity(
+            appCode: "JIA_IOS",
+            applicationId: "com.example.jia"
+        ))
+        var request = URLRequest(url: URL(string: "https://api.example.test")!)
+        identity.apply(to: &request)
+
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-App"), "JIA_IOS")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Platform"), "IOS")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Application-Id"), "com.example.jia")
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Academy-Id"))
+    }
+
+    func testInvalidIOSRegistryIdentityIsNotConstructed() {
+        XCTAssertNil(JIAAcademyAppIdentity(appCode: "../tenant", applicationId: "com.example.jia"))
+        XCTAssertNil(JIAAcademyAppIdentity(appCode: "JIA_IOS", applicationId: ""))
+        XCTAssertNil(JIAAcademyAppIdentity(appCode: "JIA_IOS", applicationId: String(repeating: "x", count: 256)))
+    }
+
+
+
     func testAuthTokenResponseDecodesSharedBackendIdentity() throws {
         let json = """
         {
