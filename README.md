@@ -48,4 +48,7 @@ infra/            Local development and deployment assets
 ```
 
 ## Project status
+
+See [Project Milestone Status](docs/PROJECT_MILESTONE_STATUS.md) for current delivery percentages, merged PR batches and remaining milestone work.
+
 Spring Boot is the primary production backend; Laravel is secondary. Catalogue, identity and early content-governance database foundations are committed. CMS APIs/UI, assessment experience, reviewed curriculum content and learner-app improvements remain under implementation. No lesson bodies are invented or published; user-provided material remains the priority.
