@@ -1,5 +1,7 @@
 package com.jia.academy.app.catalogue
 
+import com.jia.academy.app.api.AcademyAppIdentity
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -34,6 +36,7 @@ class CatalogueRepository(private val offlineStore: com.jia.academy.app.learning
 
     private suspend fun get(baseUrl: String, path: String): String = withContext(Dispatchers.IO) {
         val connection = (URL(apiUrl(baseUrl, path)).openConnection() as HttpURLConnection).apply {
+            AcademyAppIdentity.headers().forEach { (name, value) -> setRequestProperty(name, value) }
             requestMethod = "GET"
             connectTimeout = 10_000
             readTimeout = 10_000

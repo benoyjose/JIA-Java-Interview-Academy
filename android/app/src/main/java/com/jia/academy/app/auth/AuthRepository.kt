@@ -1,6 +1,7 @@
 package com.jia.academy.app.auth
 
 import com.jia.academy.app.api.ApiErrorMessage
+import com.jia.academy.app.api.AcademyAppIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -34,7 +35,8 @@ class AuthRepository {
             }
             val connection = (URL(url(baseUrl, "/auth/federated/link/$normalizedProvider"))
                 .openConnection() as HttpURLConnection).apply {
-                requestMethod = "DELETE"
+                AcademyAppIdentity.headers().forEach { (name, value) -> setRequestProperty(name, value) }
+            requestMethod = "DELETE"
                 connectTimeout = 10_000
                 readTimeout = 10_000
                 setRequestProperty("Accept", "application/json")
