@@ -96,7 +96,7 @@ final class LearnerProgressEventLedger
                 && $prior->event_type === $event['eventType']
                 && (string) $prior->occurred_at === (string) $occurredAt
                 && $prior->lesson_id === ($lesson?->id)
-                && $this->canonicalize((array) json_decode($prior->payload, true)) === $payload;
+                && (new \\DateTimeImmutable((string) $prior->occurred_at))->format('U.u') === (new \\DateTimeImmutable($occurredAt))->format('U.u')\n                && $this->canonicalize((array) json_decode($prior->payload, true)) === $payload;
             if (!$same) throw new ConflictHttpException('PROGRESS_EVENT_ID_CONFLICT: event ID was already used with a different body.');
             return ['eventId' => $event['eventId'], 'status' => 'DUPLICATE', 'occurredAt' => $occurredAt];
         }
@@ -174,7 +174,7 @@ final class LearnerProgressEventLedger
         if ($at > new DateTimeImmutable('+5 minutes')) throw new UnprocessableEntityHttpException('Event timestamp exceeds allowed clock skew.');
         $event['occurredAt'] = $at->format('Y-m-d\TH:i:s.uP');
         $payload = $event['payload'] ?? [];
-        if (!is_array($payload) || array_is_list($payload)) throw new UnprocessableEntityHttpException('Event payload must be an object.');
+        if (!is_array($payload) || ($payload !== [] && array_is_list($payload))) throw new UnprocessableEntityHttpException('Event payload must be an object.');
         $this->validatePayload($payload, 0, 0);
         $event['payload'] = $payload;
         $type = $event['eventType'];
