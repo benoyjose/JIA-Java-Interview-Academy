@@ -56,12 +56,9 @@ public struct JIAAPIClient: Sendable {
 
     /// Performs a request whose success response may be empty (for example HTTP 204 DELETE).
     @discardableResult
-    public func perform(
-        _ path: String,
-        token: String? = nil,
-        method: String = "GET",
-        body: Data? = nil
-    ) async throws -> Data {
+    /// Builds a request with the registered academy identity used by the Android client.
+    /// Internal visibility allows header-contract tests without a live network call.
+    func makeRequest(_ path: String, token: String? = nil, method: String = "GET", body: Data? = nil) throws -> URLRequest {
         guard let url = URL(string: path, relativeTo: baseURL) else {
             throw JIAAPIError.invalidURL
         }
@@ -70,7 +67,18 @@ public struct JIAAPIClient: Sendable {
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let token { request.setValue("Bearer \\(token)", forHTTPHeaderField: "Authorization") }
+        appIdentity?.apply(to: &request)
+        return request
+    }
+
+    public func perform(
+        _ path: String,
+        token: String? = nil,
+        method: String = "GET",
+        body: Data? = nil
+    ) async throws -> Data {
+        let request = try makeRequest(path, token: token, method: method, body: body)
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw JIAAPIError.invalidResponse }
