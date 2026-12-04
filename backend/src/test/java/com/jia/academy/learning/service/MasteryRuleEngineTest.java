@@ -28,6 +28,18 @@ class MasteryRuleEngineTest {
         assertTrue(result.reviewDue());
     }
 
+    @Test void reviewBoundaryIsInclusiveAndFutureEvidenceIsNotStale() {
+        var boundary = engine.evaluate(new MasteryRuleEngine.Evidence(10, 10, 9, 10, 90,
+                now.minusSeconds(30L * 24 * 60 * 60)), now);
+        var recent = engine.evaluate(new MasteryRuleEngine.Evidence(10, 10, 9, 10, 90,
+                now.minusSeconds(30L * 24 * 60 * 60 - 1)), now);
+        var future = engine.evaluate(new MasteryRuleEngine.Evidence(10, 10, 9, 10, 90,
+                now.plusSeconds(60)), now);
+        assertTrue(boundary.reviewDue());
+        assertFalse(recent.reviewDue());
+        assertFalse(future.reviewDue());
+    }
+
     @Test void rejectsImpossibleEvidence() {
         assertThrows(IllegalArgumentException.class,
                 () -> new MasteryRuleEngine.Evidence(3, 2, 0, 0, 50, now));
