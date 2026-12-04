@@ -180,4 +180,39 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         let reopened = JIAOfflineActivityQueue(fileURL: fileURL)
         XCTAssertEqual(reopened.pendingProgress().first?.eventId, firstId)
     }
+
+    func testInFlightProgressAndBookmarkRemainDurableAcrossQueueRecreationUntilExactAck() throws {
+        queue.enqueueProgress(slug: "restart-progress", revision: 2, percent: 48,
+            lastPosition: ["offset": .number(480)])
+        queue.enqueueBookmark(slug: "restart-bookmark", bookmarked: true)
+        let sentProgress = try XCTUnwrap(queue.pendingProgress().first)
+        let sentBookmark = try XCTUnwrap(queue.pendingBookmarks().first)
+
+        // Simulate process termination after the request was sent but before its receipt
+        // was persisted locally. Reopening the file must make the same event identities
+        // available for an idempotent retry.
+        let reopened = JIAOfflineActivityQueue(fileURL: fileURL)
+        let recoveredProgress = try XCTUnwrap(reopened.pendingProgress().first)
+        let recoveredBookmark = try XCTUnwrap(reopened.pendingBookmarks().first)
+        XCTAssertEqual(recoveredProgress.eventId, sentProgress.eventId)
+        XCTAssertEqual(recoveredBookmark.eventId, sentBookmark.eventId)
+        XCTAssertEqual(recoveredProgress.progressPercent, 48)
+        XCTAssertTrue(recoveredBookmark.bookmarked)
+
+        // A stale/mismatched acknowledgement cannot discard a recovered queue row.
+        let mismatched = JIAQueuedProgress(lessonSlug: recoveredProgress.lessonSlug,
+            contentRevision: recoveredProgress.contentRevision,
+            progressPercent: recoveredProgress.progressPercent,
+            lastPosition: recoveredProgress.lastPosition,
+            updatedAt: recoveredProgress.updatedAt, eventId: "different-event-id")
+        reopened.acknowledge(mismatched)
+        XCTAssertEqual(reopened.pendingProgress().first?.eventId, sentProgress.eventId)
+
+        reopened.acknowledge(recoveredProgress)
+        XCTAssertTrue(reopened.pendingProgress().isEmpty)
+        XCTAssertEqual(reopened.pendingBookmarks().first?.eventId, sentBookmark.eventId)
+        reopened.acknowledge(recoveredBookmark)
+        XCTAssertEqual(reopened.pendingCount, 0)
+    }
+
 }
