@@ -2,22 +2,60 @@
 
 _Last updated: 2026-12-04_
 
-## Current delivery progress
+## Verified delivery progress
 
 | Workstream | Completed | Total | Completion |
 |---|---:|---:|---:|
-| M2 learner-mastery review-state implementation batch | 5 application PRs merged | 5 application PRs | **100%** |
-| Repository issue tracker | 57 closed issues | 74 tracked issues | **77.0%** |
+| M2 mastery/review implementation batch (#463–#467) | 5 merged PRs | 5 PRs | **100%** |
+| M2 offline progress-reconciliation increment (#483–#487) | 5 merged PRs | 5 PRs | **100%** |
+| M2 offline content/CMS hardening batch (#478–#482) | 5 merged PRs | 5 PRs | **100%** |
+| Open-issue audit | 16 issues inspected | 16 open issues returned | **100% audited** |
+| Open implementation PRs after this batch | 0 | 5 batch PRs | **0 outstanding** |
 
-The M2 batch above covers the Java API, Laravel compatibility API, Admin dashboard, Android client, and iOS client for canonical mastery scoring, review-due boundaries, aggregate review insights, and learner-facing mastery state. PRs #463–#467 were merged after all applicable checks passed on their latest heads.
+The 100% figures above are batch/audit completion figures, not full issue or milestone completion. The five PRs in the latest offline-progress batch passed their applicable GitHub Actions workflows on the PR heads and were squash-merged:
+- Java #483 — merge commit `8ed61e71b3e65544ed7f28644609e9e4e439dc65`
+- Laravel #484 — merge commit `3ac8bcef78d38e870b3666706b4e82a3170ebf5c`
+- Admin #485 — merge commit `7f842130b02760f06205b49f29d0782f140d99ba`
+- Android #486 — merge commit `de6fc44c7ef288449e4ddfe59cbe56f8fd20999a`
+- iOS #487 — merge commit `b1be6c74cde30efa5d50964a2b21229b29e758f2`
 
-## Milestone status and interpretation
+## M2 issue audit and five-application mapping
 
-- **M2 mastery/revision work:** the five-application implementation batch is complete (100%). The broader learner mastery/adaptive revision epic, issue [#186](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/186), remains open; do not mark the full epic or milestone complete until its end-to-end acceptance criteria and dependencies are verified.
-- **Overall repository issue closure:** 57 of 74 tracked issues are closed (77.0%); 17 remain open. This is a repository-wide issue closure ratio, **not** the M2 milestone percentage.
-- The repository issue results currently do not provide an explicit GitHub milestone assignment for the tracked work. Therefore, a defensible overall M2 percentage cannot be calculated from milestone metadata yet. Until work is decomposed into explicit milestone-owned issues, report the completed batch percentage separately rather than presenting the repository closure ratio as M2 progress.
+The repository query returned 16 open issues. Every issue was fetched and inspected; none has a GitHub milestone assignment, so “M2-related” below means relevant to the current learner-platform delivery plan, not a confirmed GitHub milestone membership.
 
-## Merged M2 batch
+| Issue | Java / Spring Boot | Laravel | Admin web | Android | iOS | Incomplete acceptance criteria / next gap |
+|---|---|---|---|---|---|---|
+| [#244 Offline progress reconciliation](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244) | Receipt states, transaction rollback, idempotency and conflict semantics | Contract/compatibility tests only; no second production writer | Queue health, per-event status and recovery diagnostics | Durable queue states, jittered retry, worker coordination, process-death recovery | Durable queue states, receipt parsing, retry and restart recovery | Latest PRs add validation, compatibility tests, session cleanup and queue safety. Still missing complete per-event receipt lifecycle, partial/rollback handling, 409 conflict recovery, bounded retry policy, process-death and authorization/academy isolation integration tests. |
+| [#219 Offline content integrity/versioning](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/219) | Canonical manifests, version/checksum validation and release API | Document/test compatibility boundary only | Release publishing, validation feedback, library/revocation operations | Resumable downloads, integrity checks, cache migration and eviction | Same offline library and integrity lifecycle | Interrupted/resumable download, storage management, revocation/entitlement expiry, migration and end-to-end tests remain to be evidenced. |
+| [#226 Spring/Laravel parity](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/226) | Canonical OpenAPI and production API behavior | Equivalent behavior only where marked parity-required | API consumer contract tests and parity reporting | API contract compatibility tests | API contract compatibility tests | Full success/validation/401/403/404/pagination contract suite, PostgreSQL migration compatibility, catalogue/assessment parity review and drift CI are not yet demonstrated. Spring Boot remains the only production writer. |
+| [#186 Curriculum sequencing/mastery](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/186) | Versioned mastery model and deterministic study-plan API | Compatibility tests for shared API only | Curriculum prerequisite/order controls and analytics | Learner plan, mastery and review UX/API tests | Learner plan parity and tests | End-to-end prerequisite-aware plans, explainable next actions, review scheduling, duplicate/out-of-order sync stability and versioned historical interpretation remain incomplete. |
+| [#159 Advanced curriculum](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/159) | Content schema, stable IDs, validation and seed tooling | Compatibility only where shared contracts require it | Domain/module/lesson authoring and coverage reporting | Structured lessons, practice and quiz consumption | Structured lesson and practice parity | Ten-domain coverage, lesson-depth template, runnable/versioned examples, assessments/answer explanations, provenance, completeness validation and reviewed release content remain unverified. |
+| [#191 Curriculum starter pack](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/191) | Seed schema and content integrity validation | No separate content writer; contract checks if needed | Review/coverage workflow | Learner lesson and practice experience | Learner lesson and practice parity | Coverage matrix and reviewed release-ready lesson packages with source provenance, code validation and assessment evidence remain outstanding. |
+| [#187 Editorial quality gates](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/187) | Server-side schema/provenance/publication gates | Update only for required shared API parity | Checklist, revision approval, preview and audit workflow | Renderer compatibility and unsupported-block behavior | Renderer compatibility and unsupported-block behavior | Revision-bound approval invalidation, provenance, immutable audit trail, validation gates and release checksum tests remain to be verified. |
+| [#190 CMS curriculum authoring](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/190) | Authoring/review APIs and permission enforcement | Shared-contract compatibility only | Curriculum tree, block editor, autosave, diff, preview, bulk import/export | Renderer/preview contract validation | Renderer/preview contract validation | Complete editor flow, field-level validation, draft recovery, revision diff, permission and component/API tests remain incomplete. |
+| [#8 Native iOS learner app](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/8) | Shared identity/API contracts | Compatibility only where required | No direct feature slice; validate shared API consumption | Android is the parity reference | SwiftUI app shell, auth, catalogue, lessons, quizzes, search, bookmarks, progress, offline, accessibility and release | Full critical-flow coverage, provider auth, TestFlight/App Store pipeline and feature parity checklist remain outstanding. |
+| [#6 Authentication lifecycle/security](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/6) | Refresh rotation, throttling, recovery, token/session security | Equivalent compatibility controls/tests | Admin identity/session hardening | Provider login, account linking, session/device lifecycle | Google/Apple/phone auth, account linking and secure session lifecycle | Refresh-token reuse detection, explicit account linking, OTP vendor E2E, rate-limit parity, password recovery and security regression tests remain incomplete. |
+| [#195 Privacy/data lifecycle](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/195) | Export/delete APIs, retention and session revocation | Equivalent API semantics and tests | Admin access audit and privacy operations | Export/delete UX and local-data cleanup | Export/delete UX and local-data cleanup | Documented export format, deletion/retention guarantees, token revocation, audit trail and cross-platform tests remain outstanding. |
+| [#196 Accessibility baseline](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/196) | API error/loading semantics where relevant | No direct UI slice; maintain contract behavior | Keyboard, focus, contrast, labels and responsive states | Compose semantics, touch targets, scalable text and screen-reader tests | VoiceOver, Dynamic Type, contrast and focus tests | Complete audit, automated accessibility checks, regression tests and documented exceptions remain outstanding. |
+| [#197 Secure coding-practice execution](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/197) | Threat model, isolated execution service/API, resource limits | No independent executor; compatibility only if explicitly required | Exercise authoring, test-case and execution status controls | Coding exercise UI and safe submission flow | Coding exercise UI and safe submission flow | Sandbox isolation, no host/network access, time/memory limits, hidden tests, abuse controls, operational-cost model and threat-model evidence remain outstanding. |
+| [#220 Store purchases/entitlements](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/220) | Server-side receipt verification and entitlement lifecycle | Compatibility contract only; no local premium authority | Entitlement/support visibility where required | Google Play Billing purchase/restore/manage flows | StoreKit purchase/restore/manage flows | Provider decision, sandbox verification, replay protection, refund/revocation/grace handling, pricing/legal policy and end-to-end tests remain outstanding. |
+| [#222 Reminders/study goals](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/222) | Preferences, scheduling and delivery API | Shared contract tests only | Admin configuration/operational visibility if needed | Notification channels, permission UX, deep links | Notification permissions, delivery and deep links | Timezone/DST, quiet hours, opt-out, token rotation, idempotent delivery and privacy-safe payload tests remain outstanding. |
+| [#11 CI/release readiness](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/11) | Backend/contract/security scans, staging and rollback | PostgreSQL migration/bootstrap and parity CI | Web CI, accessibility and deployment validation | Unit tests, lint, release build/signing | XCTest/XCUITest and release pipeline | Android tests currently need explicit enforcement; shared contract suite, staging smoke/rollback, backup restore drill, observability, signing/artifact and iOS release pipeline remain unverified. |
+
+## Latest completed implementation batch — offline progress reconciliation (#244)
+
+PRs [#483](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/483) through [#487](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/487) are merged. This is 5/5 application PRs (100% batch completion), with the following verified workflow results on the PR heads:
+- Java: JIA Backend CI, container image build, and container build/staging deploy succeeded.
+- Laravel: Laravel API CI succeeded.
+- Admin: JIA Admin Web CI, container image build, and container build/staging deploy succeeded.
+- Android: Android App CI succeeded.
+- iOS: iOS Client CI succeeded.
+
+The merged slice covers validation/regression hardening, Laravel receipt parity tests, Admin refresh-session cleanup coverage, Android queue ownership/retention safeguards, and iOS queue recovery/acknowledgement safeguards. It does **not** satisfy all acceptance criteria of #244.
+
+## Previously completed implementation batches
+
+### Mastery/review state (#463–#467)
 
 | Application | PR | Scope |
 |---|---:|---|
@@ -27,19 +65,15 @@ The M2 batch above covers the Java API, Laravel compatibility API, Admin dashboa
 | Android | [#466](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/466) | Server-calculated mastery and review state |
 | iOS | [#467](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/467) | Canonical mastery band and review state |
 
-## Next implementation focus
+### Offline progress identity/queue hardening (#473–#477)
 
-Continue with issue [#219](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/219): complete offline content integrity and version reconciliation. The latest batch adds server-side manifest guardrails, atomic Android cache activation, iOS store serialization, and a bounded bulk-publishing workflow for the Admin CMS. Laravel remains intentionally outside the offline release writer boundary.
+PRs #473–#477 are merged across Java, Laravel, Admin, Android and iOS. The batch added immutable event identity regression coverage, Laravel receipt conflict coverage, Admin refresh-session cleanup coverage, Android academy-app queue partitioning and serialized iOS offline queue mutations.
 
-## Completed implementation batch — offline progress reconciliation (#244)
+### Offline content and bulk CMS hardening (#478–#482)
 
-PRs [#473](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/473) through [#477](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/477) are merged across Java, Laravel, Admin, Android and iOS. The five-application batch is complete (5/5); it adds immutable event identity regression coverage, Laravel receipt conflict coverage, admin refresh-session cleanup coverage, Android academy-app queue partitioning, and serialized iOS offline queue mutations.
+PRs #478–#482 passed their required workflows and were squash-merged on 2026-12-04.
 
-## Completed implementation batch — offline content and bulk CMS hardening
-
-The five-application batch is complete (5/5, 100%). PRs #478–#482 passed their required workflows and were squash-merged on 2026-12-04.
-
-| Application | PR | Delivered scope |
+| Application | PR | Scope |
 |---|---:|---|
 | Java / Spring Boot | [#478](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/478) | Offline release manifest identity, slug and byte-budget guardrails |
 | Laravel | [#479](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/479) | Executable Spring-first offline release boundary; no second writer |
@@ -47,15 +81,18 @@ The five-application batch is complete (5/5, 100%). PRs #478–#482 passed their
 | Android | [#481](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/481) | Atomic offline content batch activation |
 | iOS | [#482](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/482) | Thread-safe offline content store operations |
 
-## Next implementation focus
+## Milestone status and percentage interpretation
 
-Proceed with issue [#244](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244): durable offline progress reconciliation and conflict recovery. Decompose it into five independently testable application slices: Spring Boot receipt/reconciliation semantics; Laravel compatibility-boundary tests only where contract parity is required (Spring Boot remains the only production writer); Admin sync diagnostics; Android durable queue state and receipt handling; iOS durable queue state and receipt handling.
-
-The next batch has not yet been opened. Do not count it as active or complete until each application has a code-bearing PR and required checks are green. The five merged PRs above leave no open implementation PR in this batch.
+- The repository currently returns **16 open issues** in the audit query. All 16 have been fetched and reviewed.
+- No GitHub milestone is assigned to these issues. Consequently, the overall M2 denominator and an honest overall M2 completion percentage are **not yet computable** from repository metadata.
+- Do not substitute the repository-wide issue closure ratio or a completed five-PR batch percentage for overall M2 completion.
+- The M2 offline progress implementation increment is 100% complete as a batch; issue #244 remains open because its end-to-end acceptance criteria are not all satisfied.
+- The five-applications-per-batch PR rule is satisfied for the latest batch: one merged PR per application, zero open PRs remaining from #483–#487.
 
 ## Progress accounting rules
 
 1. Count a PR as complete only after required checks pass on its latest head and it is merged.
 2. Count an application slice as complete only when all five application PRs are merged.
-3. Count a milestone as complete only when all issues assigned to that milestone and its acceptance criteria are closed/verified.
-4. Keep repository-wide issue closure, batch completion, and milestone completion as separate metrics.
+3. Count an issue as complete only when every acceptance criterion has verified implementation/test evidence.
+4. Count a milestone as complete only when all issues assigned to that milestone and its acceptance criteria are closed/verified.
+5. Keep audit coverage, batch completion, issue completion, repository-wide issue closure and milestone completion as separate metrics.
