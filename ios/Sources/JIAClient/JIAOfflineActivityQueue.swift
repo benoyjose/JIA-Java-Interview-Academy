@@ -26,6 +26,9 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     private let fileURL: URL
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
+    // The queue is shared by sync and UI tasks; serialize read-modify-write cycles so
+    // concurrent enqueue/acknowledge calls cannot overwrite each other's snapshots.
+    private let lock = NSRecursiveLock()
     public let maximumPendingItems: Int
 
     public init(fileURL: URL? = nil, maximumPendingItems: Int = 2_000) {
@@ -35,12 +38,13 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     }
 
     /// Pending coalesced records across progress and bookmark queues.
-    public var pendingCount: Int { let state = load(); return state.progress.count + state.bookmarks.count }
-    public var isAtCapacity: Bool { pendingCount >= maximumPendingItems }
+    public var pendingCount: Int { withLock { let state = load(); return state.progress.count + state.bookmarks.count } }
+    public var isAtCapacity: Bool { withLock { let state = load(); return state.progress.count + state.bookmarks.count >= maximumPendingItems } }
 
     @discardableResult
     public func enqueueProgress(slug: String, revision: Int, percent: Double,
                                lastPosition: [String: JIAJSONValue]) -> Bool {
+        withLock {
         var state = load()
         let current = state.progress[slug]
         guard current != nil || state.progress.count + state.bookmarks.count < maximumPendingItems else { return false }
@@ -54,10 +58,12 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
             eventId: UUID().uuidString.lowercased()
         )
         return save(state)
+        }
     }
 
     @discardableResult
     public func enqueueBookmark(slug: String, bookmarked: Bool) -> Bool {
+        withLock {
         var state = load()
         let current = state.bookmarks[slug]
         guard current != nil || state.progress.count + state.bookmarks.count < maximumPendingItems else { return false }
@@ -65,32 +71,43 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
             updatedAt: max(now(), (current?.updatedAt ?? 0) + 1),
             eventId: UUID().uuidString.lowercased())
         return save(state)
+        }
     }
 
     public func pendingProgress() -> [JIAQueuedProgress] {
-        load().progress.values.sorted { $0.lessonSlug < $1.lessonSlug }
+        withLock { load().progress.values.sorted { $0.lessonSlug < $1.lessonSlug } }
     }
 
     public func pendingBookmarks() -> [JIAQueuedBookmark] {
-        load().bookmarks.values.sorted { $0.lessonSlug < $1.lessonSlug }
+        withLock { load().bookmarks.values.sorted { $0.lessonSlug < $1.lessonSlug } }
     }
 
     public func acknowledge(_ snapshot: JIAQueuedProgress) {
+        withLock {
         var state = load()
         if state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
            state.progress[snapshot.lessonSlug]?.eventId == snapshot.eventId {
             state.progress.removeValue(forKey: snapshot.lessonSlug)
             _ = save(state)
         }
+        }
     }
 
     public func acknowledge(_ snapshot: JIAQueuedBookmark) {
+        withLock {
         var state = load()
         if state.bookmarks[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
            state.bookmarks[snapshot.lessonSlug]?.eventId == snapshot.eventId {
             state.bookmarks.removeValue(forKey: snapshot.lessonSlug)
             save(state)
         }
+        }
+    }
+
+    private func withLock<T>(_ operation: () -> T) -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return operation()
     }
 
     private func now() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
