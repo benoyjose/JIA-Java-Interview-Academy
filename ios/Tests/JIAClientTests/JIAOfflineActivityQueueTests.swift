@@ -132,4 +132,12 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
             from: unexpected, expectedEventIds: ["event-a"]))
     }
 
+    func testConcurrentQueueMutationsDoNotLoseDistinctEvents() {
+        DispatchQueue.concurrentPerform(iterations: 200) { index in
+            XCTAssertTrue(queue.enqueueBookmark(slug: "concurrent-\\(index)", bookmarked: index.isMultiple(of: 2)))
+        }
+        XCTAssertEqual(queue.pendingCount, 200)
+        XCTAssertEqual(queue.pendingBookmarks().count, 200)
+    }
+
 }
