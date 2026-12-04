@@ -29,7 +29,8 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly retryable: boolean;
-  constructor(message: string, status: number, code?: string) {
+  readonly retryAfterMs?: number;
+  constructor(message: string, status: number, code?: string, retryAfterMs?: number) {
     super(message);
     this.name = "ApiError";
     this.status = status;
@@ -37,7 +38,16 @@ export class ApiError extends Error {
     // Retry only transient transport/server throttling failures. A 409 conflict
     // requires reconciliation, while 4xx validation/auth failures are permanent.
     this.retryable = status === 0 || status === 408 || status === 429 || status >= 500;
+    this.retryAfterMs = this.retryable && retryAfterMs !== undefined
+      ? Math.max(0, Math.min(300_000, Math.ceil(retryAfterMs))) : undefined;
   }
+}
+
+function retryAfterDelayMs(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  const delay = Number.isFinite(seconds) ? seconds * 1_000 : Date.parse(value) - Date.now();
+  return Number.isFinite(delay) ? Math.max(0, Math.min(300_000, Math.ceil(delay))) : undefined;
 }
 export function getStoredToken(): string | null { return window.sessionStorage.getItem(TOKEN_KEY); }
 export function storeToken(token: string): void { window.sessionStorage.setItem(TOKEN_KEY, token); }
@@ -100,9 +110,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok) {
     let payload: { code?: string; message?: string } = {};
     try { payload = (await response.json()) as typeof payload; } catch { /* safe fallback */ }
+    const retryAfterMs = response.status === 408 || response.status === 429 || response.status >= 500
+      ? retryAfterDelayMs(response.headers.get("Retry-After")) : undefined;
     throw new ApiError(payload.message || (response.status === 403
       ? "Your account does not have permission for this action."
-      : "The request failed (HTTP " + response.status + ")."), response.status, payload.code);
+      : "The request failed (HTTP " + response.status + ")."), response.status, payload.code, retryAfterMs);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
