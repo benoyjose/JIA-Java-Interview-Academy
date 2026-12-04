@@ -13,6 +13,13 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final class LearnerSyncBatch
 {
     public const BATCH_ATOMICITY = 'ALL_OR_NOTHING';
+
+    public static function isCanonicalEventId(mixed $eventId): bool
+    {
+        return is_string($eventId)
+            && preg_match('/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i', $eventId) === 1;
+    }
+
     public function apply(string $userId, array $events): array
     {
         if ($events === [] || count($events) > 100) {
@@ -46,7 +53,7 @@ final class LearnerSyncBatch
             } elseif (!is_bool($event['bookmarked'] ?? null)) {
                 throw new UnprocessableEntityHttpException('Bookmark events require a boolean bookmarked value.');
             }
-            if (!is_string($event['eventId']) || !preg_match('/^[0-9a-f-]{36}$/i', $event['eventId'])) {
+            if (!self::isCanonicalEventId($event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
             // UUID text is case-insensitive. Normalize before checking duplicate IDs

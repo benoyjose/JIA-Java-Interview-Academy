@@ -126,4 +126,20 @@ final class LearnerSyncBatchValidationTest extends TestCase
         );
     }
 
+
+    public function test_event_id_must_use_canonical_uuid_grouping_and_hex_digits(): void
+    {
+        foreach ([
+            'not-a-uuid',
+            '7a000000000000000000000000000010',
+            '7a000000-0000-0000-0000-00000000000z',
+            '---00000-0000-0000-0000-000000000010',
+        ] as $eventId) {
+            $this->assertFalse(LearnerSyncBatch::isCanonicalEventId($eventId), $eventId);
+        }
+        $this->assertTrue(LearnerSyncBatch::isCanonicalEventId(
+            '7a000000-0000-0000-0000-000000000010'));
+        $this->assertFalse(LearnerSyncBatch::isCanonicalEventId(null));
+        $this->assertFalse(LearnerSyncBatch::isCanonicalEventId(123));
+    }
 }
