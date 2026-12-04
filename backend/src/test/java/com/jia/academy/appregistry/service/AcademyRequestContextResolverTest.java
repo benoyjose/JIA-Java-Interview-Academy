@@ -35,7 +35,7 @@ class AcademyRequestContextResolverTest {
         ResponseStatusException invalidAppCode = assertThrows(ResponseStatusException.class,
                 () -> resolver.resolve("../tenant", "ANDROID", "com.jia.app"));
         ResponseStatusException invalidPlatform = assertThrows(ResponseStatusException.class,
-                () -> resolver.resolve("JIA_APP", "WEB", "com.jia.app"));
+                () -> resolver.resolve("JIA_APP", "DESKTOP", "com.jia.app"));
         ResponseStatusException oversizedApplicationId = assertThrows(ResponseStatusException.class,
                 () -> resolver.resolve("JIA_APP", "ANDROID", "x".repeat(256)));
 
@@ -43,6 +43,12 @@ class AcademyRequestContextResolverTest {
         assertEquals(HttpStatus.BAD_REQUEST, invalidPlatform.getStatusCode());
         assertEquals(HttpStatus.BAD_REQUEST, oversizedApplicationId.getStatusCode());
         verifyNoInteractions(jdbc);
+    }
+
+    @Test
+    void supportsRegisteredWebAdminApplicationsWithoutAcceptingUnknownPlatforms() {
+        assertTrue(AcademyRequestContextResolver.isSupportedPlatform("WEB"));
+        assertFalse(AcademyRequestContextResolver.isSupportedPlatform("DESKTOP"));
     }
 
     @Test

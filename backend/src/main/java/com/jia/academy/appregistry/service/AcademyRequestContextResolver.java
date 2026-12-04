@@ -32,7 +32,7 @@ public class AcademyRequestContextResolver {
         String normalizedPlatform = platform.trim().toUpperCase(java.util.Locale.ROOT);
         String normalizedApplicationId = applicationId.trim();
         if (!normalizedAppCode.matches("[A-Z][A-Z0-9_]{2,39}")
-                || !normalizedPlatform.matches("ANDROID|IOS") || normalizedApplicationId.length() > 255) {
+                || !isSupportedPlatform(normalizedPlatform) || normalizedApplicationId.length() > 255) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid academy app identity headers");
         }
 
@@ -65,6 +65,10 @@ public class AcademyRequestContextResolver {
         }
         return new AcademyRequestContext(identity.appCode(), identity.academyId(),
                 identity.platform(), identity.applicationId());
+    }
+
+    static boolean isSupportedPlatform(String value) {
+        return "ANDROID".equals(value) || "IOS".equals(value) || "WEB".equals(value);
     }
 
     private static boolean blank(String value) {
