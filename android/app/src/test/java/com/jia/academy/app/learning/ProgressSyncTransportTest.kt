@@ -96,4 +96,17 @@ class ProgressSyncTransportTest {
         assertEquals(200, response.status)
         assertEquals(true, JSONObject(response.body).getBoolean("saved"))
     }
+
+    @Test
+    fun eventIdentitySeparatesProgressBookmarkAndDifferentLessons() {
+        val progress = ProgressBatchEventFactory.progress(
+            PendingLessonProgress("streams", 2, 40.0, null, 99L))
+        val bookmark = ProgressBatchEventFactory.bookmark(PendingBookmark("streams", true, 99L))
+        val otherLesson = ProgressBatchEventFactory.progress(
+            PendingLessonProgress("collections", 2, 40.0, null, 99L))
+        assertNotEquals(progress.eventId, bookmark.eventId)
+        assertNotEquals(progress.eventId, otherLesson.eventId)
+        assertEquals(progress.eventId, ProgressBatchEventFactory.progress(
+            PendingLessonProgress("streams", 2, 40.0, null, 99L)).eventId)
+    }
 }
