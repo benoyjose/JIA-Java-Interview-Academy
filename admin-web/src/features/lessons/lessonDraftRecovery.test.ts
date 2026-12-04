@@ -31,4 +31,10 @@ describe("lesson draft recovery", () => {
     const raw = JSON.stringify({ version: 1, savedAt: now.toISOString(), fields: oversized });
     expect(parseLessonDraftRecovery(raw, now)).toBeNull();
   });
+
+  it("rejects future-dated drafts instead of extending their retention window", () => {
+    const now = new Date("2026-11-24T12:00:00Z");
+    const future = new Date("2026-11-24T12:00:01Z");
+    expect(parseLessonDraftRecovery(serializeLessonDraftRecovery(fields, future), now)).toBeNull();
+  });
 });
