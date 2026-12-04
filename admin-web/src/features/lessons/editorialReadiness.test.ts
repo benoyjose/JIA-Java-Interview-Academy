@@ -11,10 +11,10 @@ describe("editorial readiness", () => {
 
   it("accepts a complete, attributed interview lesson package", () => {
     const result = evaluateEditorialReadiness([
-      { type: "objectives", items: ["Explain happens-before relationships"] },
-      { type: "explanation", body: "A sufficiently detailed explanation of the memory model, visibility, ordering and atomicity. ".repeat(3) },
+      { type: "markdown", editorialRole: "objectives", body: "Explain happens-before relationships and distinguish visibility from atomicity." },
+      { type: "markdown", editorialRole: "explanation", body: "A sufficiently detailed explanation of the memory model, visibility, ordering and atomicity. ".repeat(3) },
       { type: "interviewAnswer", body: ["Use happens-before edges to prove thread visibility."] },
-      { type: "exercise", body: "Diagnose a data race and repair it using a synchronization primitive." },
+      { type: "markdown", editorialRole: "practice", body: "Diagnose a data race and repair it using a synchronization primitive." },
       { type: "resourceLink", url: "https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html", label: "Java Language Specification — Threads and Locks" },
     ]);
     expect(result.every(item => item.ready)).toBe(true);
