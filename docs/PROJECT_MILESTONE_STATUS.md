@@ -285,3 +285,18 @@ Admin web PR [#520](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull
 Android [#521](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/521) remains the only open PR in the 20-PR target. Unit tests and lint have passed; debug APK assembly and emulator instrumentation are still running. Hold merge until release APK assembly and instrumentation also complete successfully.
 
 Current target: **19/20 merged (95%); 1 open (#521)**. No claim that M2 or issue #244 is complete.
+
+
+## Milestone 3 — parallel implementation wave 1 (4 December 2026)
+
+M3 opened 20 implementation PRs in parallel, maintaining four active workstreams per application. Each PR contains a domain implementation, focused unit tests, and feature contract documentation. Branches were created from the then-current `main`; PR #533 was merged and a replacement Laravel workstream #548 was opened to restore the four-PR application quota.
+
+| Application | Active PRs | Workstreams |
+|---|---|---|
+| Java / Spring Boot | [#528](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/528), [#529](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/529), [#530](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/530), [#531](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/531) | Adaptive review, coaching planner, mastery snapshot, session evidence |
+| Laravel compatibility | [#532](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/532), [#534](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/534), [#535](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/535), [#548](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/548) | Goal progress, mastery profile, progress receipts, plan analytics |
+| Admin Web | [#536](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/536), [#537](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/537), [#538](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/538), [#539](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/539) | Content release readiness, mastery risk, bulk review policy, review queue |
+| Android | [#540](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/540), [#541](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/541), [#542](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/542), [#543](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/543) | Attempt journal merge, session flow, mastery risk, queue refresh |
+| iOS | [#544](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/544), [#545](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/545), [#546](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/546), [#547](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/547) | Attempt journal merge, session flow, mastery risk, queue refresh |
+
+Initial CI observation: Laravel #533 passed and was squash-merged as `8a76f8e5eafab80d89234437b55dc73c6ee016b9`. Other PR checks were queued or running at the time of inspection; no merge is authorized until every required check passes on the latest head SHA. #548 restores the Laravel quota. The 20 PRs are implementation increments, not proof that end-to-end M3 acceptance is complete.
