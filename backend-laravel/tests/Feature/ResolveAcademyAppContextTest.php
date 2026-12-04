@@ -129,6 +129,40 @@ final class ResolveAcademyAppContextTest extends TestCase
         self::assertSame('BAD_REQUEST', $response->getData()->code);
     }
 
+    public function test_registered_web_application_resolves_to_server_academy_context(): void
+    {
+        DB::table('academy_apps')->where('app_code', 'JIA_ANDROID')->update(['platform' => 'WEB']);
+        $response = $this->runMiddleware($this->registeredRequest('web'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('WEB', $response->getData()->context->platform);
+    }
+
+    public function test_malformed_app_code_and_oversized_application_id_are_rejected(): void
+    {
+        $request = $this->registeredRequest();
+        $request->headers->set('X-Academy-App', '../other');
+        self::assertSame(400, $this->runMiddleware($request)->getStatusCode());
+
+        $request = $this->registeredRequest();
+        $request->headers->set('X-Academy-Application-Id', str_repeat('x', 256));
+        self::assertSame(400, $this->runMiddleware($request)->getStatusCode());
+    }
+
+    public function test_duplicate_registered_identity_is_rejected_as_ambiguous(): void
+    {
+        DB::table('academy_apps')->insert([
+            'id' => '60000000-0000-0000-0000-000000000002',
+            'academy_id' => self::ACADEMY,
+            'app_code' => 'JIA_ANDROID',
+            'platform' => 'ANDROID',
+            'application_id' => 'com.jia.academy.app',
+            'status' => 'ACTIVE',
+        ]);
+
+        self::assertSame(409, $this->runMiddleware($this->registeredRequest())->getStatusCode());
+    }
+
     public function test_active_app_is_rejected_when_its_academy_is_inactive(): void
     {
         DB::table('academies')->where('id', self::ACADEMY)->update(['status' => 'SUSPENDED']);
@@ -151,11 +185,11 @@ final class ResolveAcademyAppContextTest extends TestCase
         ]);
     }
 
-    private function registeredRequest(): Request
+    private function registeredRequest(string $platform = 'android'): Request
     {
         $request = Request::create('/api/v1/admin/questions/import', 'POST');
         $request->headers->set('X-Academy-App', 'JIA_ANDROID');
-        $request->headers->set('X-Academy-Platform', 'android');
+        $request->headers->set('X-Academy-Platform', $platform);
         $request->headers->set('X-Academy-Application-Id', 'com.jia.academy.app');
         return $request;
     }
