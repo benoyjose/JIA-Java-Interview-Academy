@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import "./lesson-content-workbench.css";
+import { evaluateEditorialReadiness } from "./editorialReadiness";
 
 export type LessonBlockRecord = Record<string, unknown> & { type: string; title?: string };
 
 const templates: Record<string, LessonBlockRecord> = {
-  markdown: { type: "markdown", title: "Explanation", body: "" },
+  markdown: { type: "markdown", editorialRole: "explanation", title: "Explanation", body: "" },
+  objectives: { type: "markdown", editorialRole: "objectives", title: "Learning objectives", body: "" },
+  exercise: { type: "markdown", editorialRole: "practice", title: "Hands-on exercise", body: "" },
   callout: { type: "callout", title: "Key point", body: "" },
   code: { type: "code", title: "Example", language: "java", source: "" },
   list: { type: "list", title: "Checklist", items: [""] },
@@ -52,6 +55,7 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
     try { return { blocks: parseLessonBlocks(value), error: "" }; }
     catch (error) { return { blocks: [] as LessonBlockRecord[], error: error instanceof Error ? error.message : "Invalid document" }; }
   }, [value]);
+  const editorialReadiness = useMemo(() => evaluateEditorialReadiness(parsed.blocks), [parsed.blocks]);
 
   function changeBlock(index: number, patch: Partial<LessonBlockRecord>) {
     const blocks = parseLessonBlocks(value).map((block, i) => i === index ? { ...block, ...patch } : block);
@@ -80,6 +84,16 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
   return <div className="content-workbench">
     <div className="workbench-toolbar"><span><strong>Lesson blocks</strong> <small>{parsed.blocks.length}/250</small></span>
       <button type="button" className="text-button" onClick={() => setRawMode(true)}>Edit raw JSON</button></div>
+    <section className="editorial-readiness" aria-label="Editorial readiness">
+      <h3>Editorial readiness</h3>
+      <ul>
+        {editorialReadiness.map(item => <li key={item.id}>
+          <span aria-label={item.ready ? "Complete" : "Needs work"}>{item.ready ? "✓" : "○"}</span>
+          <span><strong>{item.label}</strong> — {item.detail}</span>
+        </li>)}
+      </ul>
+      <p className="muted small-copy">This is an authoring aid only. Server-side validation, reviewer approval and revision-bound publication gates remain authoritative.</p>
+    </section>
     {parsed.error ? <div className="notice error" role="alert">{parsed.error} <button type="button" className="text-button" onClick={() => setRawMode(true)}>Repair JSON</button></div> :
       parsed.blocks.length === 0 ? <p className="muted small-copy">Start with a text explanation, code sample or interview answer.</p> :
       parsed.blocks.map((block, index) => <article className="workbench-block" key={index}>
@@ -89,12 +103,16 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
           <button type="button" className="text-button" aria-label={`Delete block ${index + 1}`} onClick={() => removeBlock(index)}>Remove</button>
         </div></div>
         <label>Block title<input maxLength={200} value={String(block.title ?? "")} onChange={event => changeBlock(index, { title: event.target.value })} /></label>
-        {["markdown","section","overview","objectives","prerequisites","explanation","tradeoffs","commonMistakes","troubleshooting","followUps","callout"].includes(block.type) &&
+        {["markdown","section","overview","objectives","prerequisites","explanation","tradeoffs","commonMistakes","troubleshooting","followUps","callout","exercise","practice","codingExercise","designExercise"].includes(block.type) &&
           <label>Body<textarea rows={4} value={String(block.body ?? "")} onChange={event => changeBlock(index, { body: event.target.value })} /></label>}
+        {block.type === "markdown" && <label>Editorial purpose<select aria-label="Editorial purpose" value={String(block.editorialRole ?? "explanation")} onChange={event => changeBlock(index, { editorialRole: event.target.value })}>
+          <option value="explanation">Explanation</option><option value="objectives">Learning objectives</option><option value="practice">Hands-on practice</option>
+        </select></label>}
         {block.type === "code" && <><label>Language<input value={String(block.language ?? "")} onChange={event => changeBlock(index, { language: event.target.value })} /></label><label>Code<textarea className="code-input" rows={8} spellCheck={false} value={String(block.source ?? "")} onChange={event => changeBlock(index, { source: event.target.value })} /></label></>}
         {block.type === "list" && <label>List items (one per line)<textarea rows={5} value={Array.isArray(block.items) ? block.items.map(String).join("\n") : ""} onChange={event => changeBlock(index, { items: event.target.value.split("\n") })} /></label>}
         {block.type === "interviewAnswer" && <><label>Answer points (one per line)<textarea rows={5} value={Array.isArray(block.body) ? block.body.map(String).join("\n") : Array.isArray(block.points) ? block.points.map(String).join("\n") : ""} onChange={event => changeBlock(index, { body: event.target.value.split("\n") })} /></label><label>Expanded explanation<textarea rows={3} value={String(block.expandedExplanation ?? "")} onChange={event => changeBlock(index, { expandedExplanation: event.target.value })} /></label></>}
         {["diagram","resourceLink","image","video"].includes(block.type) && <label>Source / URL<input value={String(block.source ?? block.url ?? "")} onChange={event => changeBlock(index, block.type === "diagram" ? { source: event.target.value } : { url: event.target.value })} /></label>}
+        {block.type === "resourceLink" && <label>Descriptive reference label<input maxLength={200} value={String(block.label ?? "")} onChange={event => changeBlock(index, { label: event.target.value })} /></label>}
         {!Object.hasOwn(templates, block.type) && <p className="muted small-copy">This advanced block is preserved without transformation. Use raw JSON to edit its schema.</p>}
       </article>)}
     <div className="workbench-add"><select aria-label="New block type" value={selectedType} onChange={event => setSelectedType(event.target.value)}>{Object.keys(templates).map(type => <option key={type} value={type}>{type}</option>)}</select>

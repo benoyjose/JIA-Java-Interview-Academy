@@ -30,6 +30,9 @@ describe("lesson content workbench model", () => {
     for (const type of ["markdown","callout","code","list","interviewAnswer","diagram","resourceLink"]) {
       expect(createLessonBlock(type).type).toBe(type);
     }
+    expect(createLessonBlock("resourceLink").label).toBe("");
+    expect(createLessonBlock("objectives")).toMatchObject({ type: "markdown", editorialRole: "objectives" });
+    expect(createLessonBlock("exercise")).toMatchObject({ type: "markdown", editorialRole: "practice" });
     expect(() => createLessonBlock("unknown")).toThrow("Unsupported block");
   });
 });
