@@ -21,7 +21,7 @@ describe("curriculum sequence CSV export", () => {
     const csv = serializeCurriculumSequenceCsv([
       { position: 1, level: 1, lessonId: "=1+1", prerequisites: ["+2+2", "@SUM(A1:A2)"] },
     ]);
-    expect(csv).toContain("','=1+1");
+    expect(csv).toContain(",'=1+1");
     expect(csv).toContain("'+2+2;@SUM(A1:A2)");
   });
 
