@@ -20,6 +20,8 @@ return new class extends Migration
                 $table->index(['academy_id', 'status', 'user_id']);
             });
         }
+        // Mirror the Spring V21 default JIA membership behavior for Laravel-created accounts.
+        DB::statement("INSERT INTO academy_memberships(user_id, academy_id, status, is_default, joined_at) SELECT users.id, academies.id, 'ACTIVE', TRUE, now() FROM users CROSS JOIN academies WHERE academies.code = 'JIA' AND academies.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING");
         if (!Schema::hasTable('learner_progress_events')) {
             Schema::create('learner_progress_events', function (Blueprint $table): void {
                 $table->bigIncrements('id');
