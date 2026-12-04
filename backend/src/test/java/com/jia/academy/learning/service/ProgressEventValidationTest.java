@@ -58,7 +58,7 @@ class ProgressEventValidationTest {
     }
 
     @Test void rejectsExcessivelyNestedOrWidePayloadsBeforePersistence() throws Exception {
-        String nestedJson = "{\\"value\\":".repeat(18) + "0" + "}".repeat(18);
+        String nestedJson = "{\"value\":".repeat(18) + "0" + "}".repeat(18);
         assertThrows(ResponseStatusException.class,
                 () -> ProgressEventService.validatePayload(mapper.readTree(nestedJson)));
 
