@@ -12,6 +12,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
  */
 final class LearnerSyncBatch
 {
+    public const BATCH_ATOMICITY = 'ALL_OR_NOTHING';
     public function apply(string $userId, array $events): array
     {
         if ($events === [] || count($events) > 100) {
@@ -120,7 +121,7 @@ final class LearnerSyncBatch
                 }
                 $receipts[] = ['eventId' => $event['eventId'], 'status' => 'ACCEPTED'];
             }
-            return ['events' => $receipts,
+            return ['atomicity' => self::BATCH_ATOMICITY, 'events' => $receipts,
                 'acceptedCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'ACCEPTED')),
                 'duplicateCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'DUPLICATE'))];
         }, 3);

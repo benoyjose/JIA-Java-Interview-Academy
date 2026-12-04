@@ -9,6 +9,11 @@ use Tests\TestCase;
 
 final class LearnerSyncBatchValidationTest extends TestCase
 {
+    public function test_compatibility_batch_contract_is_explicitly_all_or_nothing(): void
+    {
+        $this->assertSame('ALL_OR_NOTHING', LearnerSyncBatch::BATCH_ATOMICITY);
+    }
+
     public function test_batch_is_bounded_before_any_database_write(): void
     {
         $this->expectException(UnprocessableEntityHttpException::class);
