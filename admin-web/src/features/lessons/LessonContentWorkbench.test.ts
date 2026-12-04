@@ -31,6 +31,8 @@ describe("lesson content workbench model", () => {
       expect(createLessonBlock(type).type).toBe(type);
     }
     expect(createLessonBlock("resourceLink").label).toBe("");
+    expect(createLessonBlock("objectives")).toMatchObject({ type: "markdown", editorialRole: "objectives" });
+    expect(createLessonBlock("exercise")).toMatchObject({ type: "markdown", editorialRole: "practice" });
     expect(() => createLessonBlock("unknown")).toThrow("Unsupported block");
   });
 });
