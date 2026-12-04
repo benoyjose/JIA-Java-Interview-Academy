@@ -223,3 +223,18 @@ All five wave 3 PRs passed their required checks on their final heads and were s
 | iOS | [#517](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/517) | `fe384b93e9464dc79bb40df2a1d47fa4b1483a2a` |
 
 Execution target accounting after wave 3: **15/20 merged (75%); 15/20 PRs have been opened cumulatively; 5 remain to be created in wave 4.** This is scoped PR progress, not M2 completion. Issue #244 remains open.
+
+
+## Active implementation increment — wave 4 batch limits and export/queue durability (#518–#522)
+
+Five final PRs in the scoped 20-PR execution target are open, one per application. Do not merge until all required checks pass on the latest head SHA.
+
+| Application | PR | Scope | CI status at opening |
+|---|---:|---|---|
+| Java / Spring Boot | [#518](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/518) | Enforce 256 KiB aggregate UTF-8 payload budget for progress batches before writes | Running |
+| Laravel compatibility | [#519](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/519) | Match aggregate batch byte budget in compatibility sync preflight | Running |
+| Admin web | [#520](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/520) | Neutralize spreadsheet formula triggers in curriculum CSV export | Running |
+| Android | [#521](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/521) | Regression coverage for UTF-8 storage budget enforcement with legacy manifests omitting byteSize | Running |
+| iOS | [#522](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/522) | Count sync success only after exact queue acknowledgement is durably persisted | Running |
+
+Scoped execution target accounting: **15/20 merged (75%), 20/20 opened, 5 open, 0 not yet created**. This closes the 20-PR opening target only; it does not mean all 20 are merged or M2 is complete. Issue #244 and other milestone acceptance criteria remain open until separately evidenced. Laravel remains compatibility-only; Spring Boot remains the sole production writer.
