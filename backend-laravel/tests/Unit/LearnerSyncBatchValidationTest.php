@@ -94,4 +94,13 @@ final class LearnerSyncBatchValidationTest extends TestCase
             }
         }
     }
+
+    public function test_malformed_event_uuid_is_rejected_before_receipt_or_projection_writes(): void
+    {
+        $this->expectException(UnprocessableEntityHttpException::class);
+        (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [[
+            'eventId' => 'not-a-uuid', 'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 100, 'contentRevision' => 1, 'progressPercent' => 20,
+        ]]);
+    }
 }
