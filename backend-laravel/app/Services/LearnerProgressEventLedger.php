@@ -19,6 +19,7 @@ final class LearnerProgressEventLedger
     public const ATOMICITY = 'ALL_OR_NOTHING';
     public const MAX_EVENTS = 100;
     public const MAX_BATCH_BYTES = 262144;
+    public const MAX_EVENT_PAYLOAD_BYTES = 8192;
     private const TYPES = ['LESSON_STARTED', 'LESSON_COMPLETED', 'QUESTION_ANSWERED',
         'QUIZ_SUBMITTED', 'BOOKMARK_CHANGED', 'REVIEW_COMPLETED', 'CONFIDENCE_RECORDED'];
 
@@ -33,7 +34,11 @@ final class LearnerProgressEventLedger
         $bytes = 0;
         foreach ($events as $event) {
             $event = $this->validateEvent($event);
-            $bytes += strlen(json_encode($event, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $payloadBytes = strlen(json_encode($event['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            if ($payloadBytes > self::MAX_EVENT_PAYLOAD_BYTES) {
+                throw new UnprocessableEntityHttpException('Event payload must be an object up to 8 KiB.');
+            }
+            $bytes += $payloadBytes;
             if ($bytes > self::MAX_BATCH_BYTES) {
                 throw new UnprocessableEntityHttpException('Batch event payloads exceed the 256 KiB aggregate limit.');
             }
@@ -210,7 +215,7 @@ final class LearnerProgressEventLedger
 
     private function validatePayload(array $value, int $depth, int &$nodes): void
     {
-        if ($depth > 16 || ($nodes += count($value)) > 1000) throw new UnprocessableEntityHttpException('Event payload exceeds nesting or node-count limits.');
+        if ($depth > 16 || ++$nodes > 1000) throw new UnprocessableEntityHttpException('Event payload exceeds nesting or node-count limits.');
         foreach ($value as $key => $item) {
             $normalized = strtolower(preg_replace('/[^a-z0-9]/i', '', (string) $key));
             foreach (['answer', 'answerkey', 'password', 'token', 'email', 'mastery', 'correctness', 'correct',
