@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use DateTimeImmutable;
+
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -94,9 +96,9 @@ final class LearnerProgressEventLedger
                 ->where('academy_code', $academyId)->where('event_id', $event['eventId'])->first();
             $same = $prior !== null
                 && $prior->event_type === $event['eventType']
-                && (string) $prior->occurred_at === (string) $occurredAt
+                && (new DateTimeImmutable((string) $prior->occurred_at))->format('U.u') === (new DateTimeImmutable($occurredAt))->format('U.u')
                 && $prior->lesson_id === ($lesson?->id)
-                && (new \\DateTimeImmutable((string) $prior->occurred_at))->format('U.u') === (new \\DateTimeImmutable($occurredAt))->format('U.u')\n                && $this->canonicalize((array) json_decode($prior->payload, true)) === $payload;
+                && $this->canonicalize((array) json_decode($prior->payload, true)) === $payload;
             if (!$same) throw new ConflictHttpException('PROGRESS_EVENT_ID_CONFLICT: event ID was already used with a different body.');
             return ['eventId' => $event['eventId'], 'status' => 'DUPLICATE', 'occurredAt' => $occurredAt];
         }
