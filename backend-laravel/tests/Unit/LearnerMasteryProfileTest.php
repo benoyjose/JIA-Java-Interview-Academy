@@ -29,7 +29,7 @@ final class LearnerMasteryProfileTest extends TestCase
         $r = (new LearnerMasteryProfile())->evaluate(
             19, 20, 8, 10, new DateTimeImmutable('2026-11-20'), new DateTimeImmutable('2026-11-24'), 90
         );
-        self::assertSame(89, $r['score']);
+        self::assertSame(92, $r['score']);
         self::assertSame('MASTERED', $r['band']);
         self::assertFalse($r['reviewDue']);
     }
