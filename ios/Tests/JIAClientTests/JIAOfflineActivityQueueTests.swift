@@ -130,7 +130,7 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
 
     func testBatchReceiptParserRejectsPartialOrUnexpectedReceipts() {
         let partial = """
-        {"acceptedCount":1,"duplicateCount":0,"events":[
+        {"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[
           {"eventId":"event-a","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00Z"}
         ]}
         """.data(using: .utf8)!
@@ -138,7 +138,7 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
             from: partial, expectedEventIds: ["event-a", "event-b"]))
 
         let unexpected = """
-        {"acceptedCount":1,"duplicateCount":0,"events":[
+        {"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[
           {"eventId":"other","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00Z"}
         ]}
         """.data(using: .utf8)!
