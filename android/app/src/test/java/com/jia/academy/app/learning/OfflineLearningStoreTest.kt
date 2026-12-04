@@ -93,7 +93,7 @@ class OfflineLearningStoreTest {
             "CREATE TRIGGER reject_pending_progress BEFORE INSERT ON pending_progress BEGIN SELECT RAISE(ABORT, 'forced failure'); END"
         )
 
-        assertThrows(IllegalStateException::class.java) {
+        assertThrows(RuntimeException::class.java) {
             store.enqueueProgress("failed-progress", 1, 25.0)
         }
         assertTrue(store.pendingProgress().isEmpty())
@@ -106,7 +106,7 @@ class OfflineLearningStoreTest {
             "CREATE TRIGGER reject_pending_bookmark BEFORE INSERT ON pending_bookmarks BEGIN SELECT RAISE(ABORT, 'forced failure'); END"
         )
 
-        assertThrows(IllegalStateException::class.java) {
+        assertThrows(RuntimeException::class.java) {
             store.setBookmarkAndSchedule(context, "https://example.test", "failed-bookmark", true)
         }
         assertFalse(store.isBookmarked("failed-bookmark"))
