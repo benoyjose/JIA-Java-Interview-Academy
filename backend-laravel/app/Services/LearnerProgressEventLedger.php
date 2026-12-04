@@ -153,8 +153,11 @@ final class LearnerProgressEventLedger
               last_position_json=CASE WHEN (EXCLUDED.content_revision,EXCLUDED.projection_event_at,EXCLUDED.projection_event_id) >
                 (learner_lesson_progress.content_revision,learner_lesson_progress.projection_event_at,learner_lesson_progress.projection_event_id)
                 THEN EXCLUDED.last_position_json ELSE learner_lesson_progress.last_position_json END,
-              projection_event_at=GREATEST(learner_lesson_progress.projection_event_at,EXCLUDED.projection_event_at),
-              projection_event_id=CASE WHEN EXCLUDED.projection_event_at >= learner_lesson_progress.projection_event_at
+              projection_event_at=CASE WHEN (EXCLUDED.content_revision,EXCLUDED.projection_event_at,EXCLUDED.projection_event_id) >
+                (learner_lesson_progress.content_revision,learner_lesson_progress.projection_event_at,learner_lesson_progress.projection_event_id)
+                THEN EXCLUDED.projection_event_at ELSE learner_lesson_progress.projection_event_at END,
+              projection_event_id=CASE WHEN (EXCLUDED.content_revision,EXCLUDED.projection_event_at,EXCLUDED.projection_event_id) >
+                (learner_lesson_progress.content_revision,learner_lesson_progress.projection_event_at,learner_lesson_progress.projection_event_id)
                 THEN EXCLUDED.projection_event_id ELSE learner_lesson_progress.projection_event_id END,
               completed_at=COALESCE(learner_lesson_progress.completed_at,EXCLUDED.completed_at),
               updated_at=GREATEST(now(),learner_lesson_progress.updated_at + interval '1 microsecond')
