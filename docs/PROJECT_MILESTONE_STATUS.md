@@ -193,3 +193,18 @@ Android build/lint and emulator instrumentation both completed successfully befo
 - PRs still to create: **10/20 (50%)**.
 - Each application currently has two PRs in this 20-PR execution target; the next two waves will add two more per application.
 - These percentages measure the scoped PR execution target only. They are not an M2 completion percentage, and issue #244 remains open until its complete acceptance criteria are evidenced.
+
+
+## Active implementation increment — wave 3 payload and persistence hardening (#513–#517)
+
+Five application PRs are open, one per application. These are independently scoped implementation slices; the percentage below is PR-target progress only and must not be read as M2 or issue completion.
+
+| Application | PR | Scope | Current status |
+|---|---:|---|---|
+| Java / Spring Boot | [#513](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/513) | Bounds progress-event payload nesting depth and node count before recursive validation | Open; CI running |
+| Laravel compatibility | [#514](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/514) | Bounds offline sync event nesting and node count before canonicalization/database work | Open; CI running |
+| Admin web | [#515](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/515) | Rejects credential-bearing and local-host lesson resource links | Open; CI running |
+| Android | [#516](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/516) | Makes pending progress/bookmark writes fail atomically when SQLite persistence fails | Open; CI running on corrected test head |
+| iOS | [#517](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/517) | Verifies batch receipt accepted/duplicate counters match individual receipt statuses | Open; awaiting workflow result |
+
+Current execution target accounting: **10/20 merged, 15/20 opened, 5/20 open, 5/20 not yet created**. Do not merge any wave 3 PR until all required checks pass on its latest head and the PR head SHA is revalidated. Laravel remains compatibility-only; Spring Boot remains the sole production writer. Issue #244 remains open.
