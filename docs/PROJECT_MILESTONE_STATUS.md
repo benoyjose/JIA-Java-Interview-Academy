@@ -35,19 +35,23 @@ Continue with issue [#219](https://github.com/benoyjose/JIA-Java-Interview-Acade
 
 PRs [#473](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/473) through [#477](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/477) are merged across Java, Laravel, Admin, Android and iOS. The five-application batch is complete (5/5); it adds immutable event identity regression coverage, Laravel receipt conflict coverage, admin refresh-session cleanup coverage, Android academy-app queue partitioning, and serialized iOS offline queue mutations.
 
-## Active implementation batch — offline content and bulk CMS hardening
+## Completed implementation batch — offline content and bulk CMS hardening
 
-The following five application PRs are open and in validation:
+The five-application batch is complete (5/5, 100%). PRs #478–#482 passed their required workflows and were squash-merged on 2026-12-04.
 
-| Application | PR | Current slice |
+| Application | PR | Delivered scope |
 |---|---:|---|
-| Java / Spring Boot | [#478](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/478) | Offline manifest item, identity, slug and byte-budget guardrails |
-| Laravel | [#479](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/479) | Enforced Spring-first offline release boundary; no second writer |
-| Admin web | [#480](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/480) | Bounded parallel bulk publishing with per-item failure isolation |
-| Android | [#481](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/481) | Atomic cache commit after full offline release validation |
-| iOS | [#482](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/482) | Thread-safe offline content store and release lifecycle |
+| Java / Spring Boot | [#478](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/478) | Offline release manifest identity, slug and byte-budget guardrails |
+| Laravel | [#479](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/479) | Executable Spring-first offline release boundary; no second writer |
+| Admin web | [#480](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/480) | Bounded bulk publishing with per-item failure isolation |
+| Android | [#481](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/481) | Atomic offline content batch activation |
+| iOS | [#482](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/482) | Thread-safe offline content store operations |
 
-This batch is **in progress and not counted as completed** until all five PRs pass required checks on their latest heads and are merged. The previously reported M2 mastery/review batch remains 100% complete; the overall M2 milestone percentage remains unquantified until milestone issue ownership and acceptance criteria are mapped explicitly.
+## Next implementation focus
+
+Proceed with issue [#244](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244): durable offline progress reconciliation and conflict recovery. Decompose it into five independently testable application slices: Spring Boot receipt/reconciliation semantics; Laravel compatibility-boundary tests only where contract parity is required (Spring Boot remains the only production writer); Admin sync diagnostics; Android durable queue state and receipt handling; iOS durable queue state and receipt handling.
+
+The next batch has not yet been opened. Do not count it as active or complete until each application has a code-bearing PR and required checks are green. The five merged PRs above leave no open implementation PR in this batch.
 
 ## Progress accounting rules
 
