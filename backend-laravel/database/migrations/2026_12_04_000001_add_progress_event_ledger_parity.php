@@ -25,7 +25,18 @@ return new class extends Migration
         DB::statement("ALTER TABLE academy_memberships ADD CONSTRAINT chk_academy_membership_status CHECK (status IN ('ACTIVE','SUSPENDED','REVOKED'))");
         // Mirror the Spring V21 default JIA membership behavior for Laravel-created accounts.
         DB::statement("INSERT INTO academy_memberships(user_id, academy_id, status, is_default, joined_at) SELECT users.id, academies.id, 'ACTIVE', TRUE, now() FROM users CROSS JOIN academies WHERE academies.code = 'JIA' AND academies.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING");
-        DB::statement("CREATE OR REPLACE FUNCTION assign_default_academy_membership() RETURNS TRIGGER AS $ BEGIN INSERT INTO academy_memberships(user_id, academy_id, is_default) SELECT NEW.id, a.id, TRUE FROM academies a WHERE a.code = 'JIA' AND a.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING; RETURN NEW; END; $ LANGUAGE plpgsql");
+        DB::unprepared(<<<'SQL'
+            CREATE OR REPLACE FUNCTION assign_default_academy_membership()
+            RETURNS TRIGGER AS $
+            BEGIN
+                INSERT INTO academy_memberships(user_id, academy_id, is_default)
+                SELECT NEW.id, a.id, TRUE FROM academies a
+                WHERE a.code = 'JIA' AND a.status = 'ACTIVE'
+                ON CONFLICT (user_id, academy_id) DO NOTHING;
+                RETURN NEW;
+            END;
+            $ LANGUAGE plpgsql
+            SQL);
         DB::statement("DROP TRIGGER IF EXISTS trg_users_default_academy_membership ON users");
         DB::statement("CREATE TRIGGER trg_users_default_academy_membership AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION assign_default_academy_membership()");
         DB::statement("CREATE UNIQUE INDEX IF NOT EXISTS uq_academy_memberships_one_default ON academy_memberships(user_id) WHERE is_default = TRUE AND status = 'ACTIVE'");
