@@ -103,7 +103,7 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
 
     func testBatchReceiptParserRequiresExactAcceptedAndDuplicateReceiptSet() throws {
         let data = """
-        {"acceptedCount":1,"duplicateCount":1,"events":[
+        {"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":1,"events":[
           {"eventId":"event-a","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00.000Z"},
           {"eventId":"event-b","status":"DUPLICATE","occurredAt":"2026-12-03T10:00:01Z"}
         ]}
@@ -112,6 +112,20 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         let acknowledged = try JIAProgressBatchReceiptParser.acknowledgedEventIds(
             from: data, expectedEventIds: ["event-a", "event-b"])
         XCTAssertEqual(acknowledged, Set(["event-a", "event-b"]))
+    }
+
+    func testBatchReceiptParserRejectsMissingOrUnknownAtomicity() {
+        let missing = """
+        {"acceptedCount":0,"duplicateCount":0,"events":[]}
+        """.data(using: .utf8)!
+        XCTAssertThrowsError(try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: missing, expectedEventIds: ["event-a"]))
+
+        let partial = """
+        {"atomicity":"PARTIAL","acceptedCount":0,"duplicateCount":0,"events":[]}
+        """.data(using: .utf8)!
+        XCTAssertThrowsError(try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: partial, expectedEventIds: ["event-a"]))
     }
 
     func testBatchReceiptParserRejectsPartialOrUnexpectedReceipts() {
