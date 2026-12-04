@@ -160,6 +160,22 @@ class OfflineLearningStoreTest {
     }
 
     @Test
+    fun queueCannotBeReassignedToAnotherAcademyAppWhileEventsRemainPending() {
+        store.enqueueProgress("academy-bound-progress", 1, 35.0)
+        store.bindQueueAppCode("JIA_ANDROID")
+
+        val error = assertThrows(IllegalStateException::class.java) {
+            store.bindQueueAppCode("PIA_ANDROID")
+        }
+
+        assertTrue(error.message.orEmpty().contains("another academy app"))
+        assertEquals(1, store.pendingProgress().size)
+        store.bindQueueAppCode("JIA_ANDROID")
+        store.markProgressSynced(store.pendingProgress().single())
+        store.bindQueueAppCode("PIA_ANDROID")
+    }
+
+    @Test
     fun queueOwnershipSurvivesStoreRecreationAndBlocksCrossAccountSync() {
         store.enqueueProgress("process-death-progress", 1, 58.0)
         store.bindQueueOwner("account-before-restart")
