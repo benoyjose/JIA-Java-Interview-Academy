@@ -8,7 +8,7 @@ class ProgressBatchReceiptParserTest {
     @Test
     fun acknowledgesAcceptedAndDuplicateReceiptsByExactEventId() {
         val receipts = ProgressBatchReceiptParser.parse(
-            """{"acceptedCount":1,"duplicateCount":1,"events":[
+            """{"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":1,"events":[
               {"eventId":"e-1","status":"ACCEPTED","occurredAt":"2026-11-23T10:00:00Z"},
               {"eventId":"e-2","status":"DUPLICATE","occurredAt":"2026-11-23T10:00:01Z"}]}""",
             listOf("e-1", "e-2")
@@ -19,10 +19,22 @@ class ProgressBatchReceiptParserTest {
     }
 
     @Test
+    fun rejectsMissingOrUnknownAtomicityBeforeAcknowledgingAnything() {
+        val body = """{"acceptedCount":0,"duplicateCount":0,"events":[]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(body, listOf("e-1"))
+        }
+        val unknown = """{"atomicity":"PARTIAL","acceptedCount":0,"duplicateCount":0,"events":[]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            ProgressBatchReceiptParser.parse(unknown, listOf("e-1"))
+        }
+    }
+
+    @Test
     fun rejectsMissingReceiptRatherThanDroppingQueuedEvent() {
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"now"}]}""",
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"now"}]}""",
                 listOf("e-1", "e-2")
             )
         }
@@ -30,7 +42,7 @@ class ProgressBatchReceiptParserTest {
 
     @Test
     fun rejectsUnknownDuplicateAndRejectedReceiptIds() {
-        val body = """{"acceptedCount":2,"duplicateCount":0,"events":[
+        val body = """{"atomicity":"ALL_OR_NOTHING","acceptedCount":2,"duplicateCount":0,"events":[
           {"eventId":"e-1","status":"ACCEPTED","occurredAt":"now"},
           {"eventId":"not-submitted","status":"ACCEPTED","occurredAt":"now"}]}"""
         assertThrows(IllegalArgumentException::class.java) {
@@ -38,7 +50,7 @@ class ProgressBatchReceiptParserTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":0,"duplicateCount":2,"events":[
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":0,"duplicateCount":2,"events":[
                   {"eventId":"e-1","status":"DUPLICATE","occurredAt":"now"},
                   {"eventId":"e-1","status":"DUPLICATE","occurredAt":"now"}]}""",
                 listOf("e-1", "e-2")
@@ -46,7 +58,7 @@ class ProgressBatchReceiptParserTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":0,"duplicateCount":0,"events":[{"eventId":"e-1","status":"REJECTED","occurredAt":"now"}]}""",
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":0,"duplicateCount":0,"events":[{"eventId":"e-1","status":"REJECTED","occurredAt":"now"}]}""",
                 listOf("e-1")
             )
         }
@@ -69,7 +81,7 @@ class ProgressBatchReceiptParserTest {
     fun rejectsReceiptCountSummaryDrift() {
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":0,"duplicateCount":1,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"now"}]}""",
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":0,"duplicateCount":1,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"now"}]}""",
                 listOf("e-1")
             )
         }
@@ -79,13 +91,13 @@ class ProgressBatchReceiptParserTest {
     fun rejectsMalformedReceiptTimestampsBeforeQueueAcknowledgement() {
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"not-a-timestamp"}]}""",
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"not-a-timestamp"}]}""",
                 listOf("e-1")
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
             ProgressBatchReceiptParser.parse(
-                """{"acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"2026-13-40T99:99:99Z"}]}""",
+                """{"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[{"eventId":"e-1","status":"ACCEPTED","occurredAt":"2026-13-40T99:99:99Z"}]}""",
                 listOf("e-1")
             )
         }

@@ -28,6 +28,9 @@ internal object ProgressBatchReceiptParser {
         }
 
         val root = JSONObject(responseBody)
+        require(root.optString("atomicity") == "ALL_OR_NOTHING") {
+            "Progress batch response must declare ALL_OR_NOTHING atomicity"
+        }
         val events = root.optJSONArray("events")
             ?: throw IllegalArgumentException("Batch response is missing event receipts")
         if (events.length() != submittedEventIds.size) {
