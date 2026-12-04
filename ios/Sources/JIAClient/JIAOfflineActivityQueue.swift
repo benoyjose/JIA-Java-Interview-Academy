@@ -178,6 +178,8 @@ public enum JIAProgressBatchReceiptParser {
 
         let expected = Set(expectedEventIds)
         var acknowledged = Set<String>()
+        var acceptedSeen = 0
+        var duplicateSeen = 0
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let standard = ISO8601DateFormatter()
@@ -188,16 +190,21 @@ public enum JIAProgressBatchReceiptParser {
                   acknowledged.insert(eventId).inserted else {
                 throw ReceiptError.unexpectedEvent
             }
-            guard let status = event["status"] as? String,
-                  status == "ACCEPTED" || status == "DUPLICATE" else {
+            guard let status = event["status"] as? String else {
                 throw ReceiptError.invalidStatus
             }
+            if status == "ACCEPTED" { acceptedSeen += 1 }
+            else if status == "DUPLICATE" { duplicateSeen += 1 }
+            else { throw ReceiptError.invalidStatus }
             guard let timestamp = event["occurredAt"] as? String,
                   fractional.date(from: timestamp) != nil || standard.date(from: timestamp) != nil else {
                 throw ReceiptError.invalidTimestamp
             }
         }
         guard acknowledged == expected else { throw ReceiptError.incompleteReceipts }
+        guard acceptedSeen == acceptedCount, duplicateSeen == duplicateCount else {
+            throw ReceiptError.invalidEnvelope
+        }
         return acknowledged
     }
 }

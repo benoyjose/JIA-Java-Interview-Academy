@@ -128,6 +128,17 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
             from: partial, expectedEventIds: ["event-a"]))
     }
 
+    func testBatchReceiptParserRejectsCountsThatDoNotMatchPerEventStatuses() {
+        let mismatched = """
+        {"atomicity":"ALL_OR_NOTHING","acceptedCount":2,"duplicateCount":0,"events":[
+          {"eventId":"event-a","status":"ACCEPTED","occurredAt":"2026-12-03T10:00:00Z"},
+          {"eventId":"event-b","status":"DUPLICATE","occurredAt":"2026-12-03T10:00:01Z"}
+        ]}
+        """.data(using: .utf8)!
+        XCTAssertThrowsError(try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+            from: mismatched, expectedEventIds: ["event-a", "event-b"]))
+    }
+
     func testBatchReceiptParserRejectsPartialOrUnexpectedReceipts() {
         let partial = """
         {"atomicity":"ALL_OR_NOTHING","acceptedCount":1,"duplicateCount":0,"events":[
