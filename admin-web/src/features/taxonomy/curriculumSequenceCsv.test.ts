@@ -16,7 +16,7 @@ describe("curriculum sequence CSV export", () => {
   it("neutralizes spreadsheet formulas in lesson identifiers and prerequisite values", () => {
     expect(serializeCurriculumSequenceCsv([
       { position: 1, level: 1, lessonId: "=HYPERLINK(\"https://evil.test\",\"open\")", prerequisites: ["+SUM(1,2)", "@cmd"] },
-      { position: 2, level: 1, lessonId: "  -2+3", prerequisites: ["\\t=1+1"] },
+      { position: 2, level: 1, lessonId: "  -2+3", prerequisites: ["\t=1+1"] },
     ])).toContain("'=HYPERLINK");
     const csv = serializeCurriculumSequenceCsv([
       { position: 1, level: 1, lessonId: "=1+1", prerequisites: ["+2+2", "@SUM(A1:A2)"] },
