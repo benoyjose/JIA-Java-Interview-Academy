@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
@@ -45,6 +46,12 @@ android {
     }
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+tasks.withType<Test>().configureEach {
+    // Robolectric downloads instrumented Android framework jars at test runtime.
+    // Use Maven Central's canonical hostname rather than repo1.maven.org, which
+    // was returning HTTP 429 to GitHub-hosted runners.
+    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+}
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
