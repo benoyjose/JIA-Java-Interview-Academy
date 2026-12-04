@@ -11,10 +11,10 @@ Target: 20 independent PRs, four per application (Java/Spring Boot, Laravel comp
 | Java / Spring Boot | [#503](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/503) | Mastery evidence without a demonstration timestamp must be review-due | Open; backend/container workflows running |
 | Laravel compatibility | [#504](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/504) | Reject out-of-range daily goal before persistence | Open; Laravel API CI running |
 | Admin web | [#505](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/505) | Reject future-dated lesson draft recovery payloads | Open; Admin/container workflows running |
-| Android | [#506](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/506) | Same-revision checksum mismatch schedules offline refresh | Open; Android App CI running |
+| Android | [#506](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/506) | Same-revision checksum mismatch schedules offline refresh | Open; initial unit-test run failed on Robolectric Android-framework artifact retrieval; canonical Maven-host mitigation committed as `0fcb5d94e29da7b8493a04dec92851141a42d171`; updated Android CI runs in progress |
 | iOS | [#507](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/507) | Invalid reminder hour/minute values never schedule | Open; iOS Client CI running |
 
-All five are regression-test-only slices; no production feature completion is claimed. Merge only after the applicable CI passes. The prior open Android restart/academy-binding PR #501 passed Android App CI and was squash-merged as `575d9f10407f5dbf359b3c17d11187ae726e044c`. The remaining 15 PRs in the 20-PR target have not yet been opened.
+All five are regression-test-only slices; no production feature completion is claimed. PRs #503–#505 and #507 have successful applicable CI runs; #506 remains unmerged while the updated Android checks validate the Maven-host mitigation. Merge only after the applicable CI passes. The prior open Android restart/academy-binding PR #501 passed Android App CI and was squash-merged as `575d9f10407f5dbf359b3c17d11187ae726e044c`. The remaining 15 PRs in the 20-PR target have not yet been opened.
 
 ## Verified delivery progress
 
