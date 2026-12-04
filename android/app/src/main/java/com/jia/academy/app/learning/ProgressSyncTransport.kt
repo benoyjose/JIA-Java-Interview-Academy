@@ -8,6 +8,7 @@ import java.net.URL
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.util.UUID
+import com.jia.academy.app.BuildConfig
 
 internal data class SyncHttpResponse(val status: Int, val body: String)
 
@@ -15,13 +16,31 @@ internal fun interface ProgressSyncHttpTransport {
     fun execute(url: String, method: String, token: String?, body: String?): SyncHttpResponse
 }
 
-internal class UrlConnectionProgressSyncTransport : ProgressSyncHttpTransport {
+internal object AcademyRequestIdentityHeaders {
+    fun android(appCode: String, applicationId: String): Map<String, String> {
+        require(appCode.matches(Regex("[A-Z][A-Z0-9_]{2,39}"))) { "Invalid registered academy app code" }
+        require(applicationId.isNotBlank() && applicationId.length <= 255) { "Invalid Android application ID" }
+        return mapOf(
+            "X-Academy-App" to appCode,
+            "X-Academy-Platform" to "ANDROID",
+            "X-Academy-Application-Id" to applicationId
+        )
+    }
+}
+
+internal class UrlConnectionProgressSyncTransport(
+    private val appCode: String = BuildConfig.JIA_APP_CODE,
+    private val applicationId: String = BuildConfig.APPLICATION_ID
+) : ProgressSyncHttpTransport {
     override fun execute(url: String, method: String, token: String?, body: String?): SyncHttpResponse {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = 10_000
             readTimeout = 20_000
             setRequestProperty("Accept", "application/json")
+            AcademyRequestIdentityHeaders.android(appCode, applicationId).forEach { (name, value) ->
+                setRequestProperty(name, value)
+            }
             if (token != null) setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 doOutput = true
