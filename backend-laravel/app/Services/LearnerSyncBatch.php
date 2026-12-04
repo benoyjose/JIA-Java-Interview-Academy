@@ -53,6 +53,7 @@ final class LearnerSyncBatch
             } elseif (!is_bool($event['bookmarked'] ?? null)) {
                 throw new UnprocessableEntityHttpException('Bookmark events require a boolean bookmarked value.');
             }
+            self::assertBoundedPayload($event);
             if (!self::isCanonicalEventId($event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
@@ -138,6 +139,25 @@ final class LearnerSyncBatch
                 'acceptedCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'ACCEPTED')),
                 'duplicateCount' => count(array_filter($receipts, fn ($r) => $r['status'] === 'DUPLICATE'))];
         }, 3);
+    }
+
+    /** Reject pathological nested/large arrays before canonical JSON hashing or database work. */
+    private static function assertBoundedPayload(array $value): void
+    {
+        $stack = [[$value, 0]];
+        $nodes = 0;
+        while ($stack !== []) {
+            [$current, $depth] = array_pop($stack);
+            if ($depth > 16 || ($nodes += count($current)) > 1_000) {
+                throw new UnprocessableEntityHttpException(
+                    'Sync event exceeds the supported nesting or node-count limit.');
+            }
+            foreach ($current as $item) {
+                if (is_array($item)) {
+                    $stack[] = [$item, $depth + 1];
+                }
+            }
+        }
     }
 
     /** Canonical JSON semantics: object-key order is irrelevant, list order is preserved. */
