@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.room.withTransaction
 import com.jia.academy.app.catalogue.LessonDetail
 import com.jia.academy.app.auth.SecureSessionStore
 import com.jia.academy.app.BuildConfig
@@ -167,24 +166,47 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
     }
 
     fun cacheLesson(lesson: LessonDetail, expectedChecksum: String? = null) {
-        val content = lesson.contentJson ?: return
-        require(content.length <= MAX_CONTENT_CHARS) { "Lesson content exceeds the offline cache limit" }
-        require(content.toByteArray(Charsets.UTF_8).size.toLong() <= cacheLimitBytes()) {
-            "Lesson content exceeds the configured offline cache quota"
+        cacheLessonsAtomically(listOf(lesson to (expectedChecksum ?: lesson.contentJson?.let { OfflineContentChecksum.sha256(it) }
+            ?: throw IllegalArgumentException("Lesson content is required"))))
+    }
+
+    /**
+     * Commit a fully verified release as one Room transaction. A later item failing validation
+     * must not leave a partially refreshed cache or overwrite an older last-known-good revision.
+     */
+    fun cacheLessonsAtomically(items: List<Pair<LessonDetail, String>>) {
+        require(items.map { it.first.slug }.toSet().size == items.size) {
+            "Offline release contains duplicate lesson slugs"
         }
-        val checksum = OfflineContentChecksum.sha256(content)
-        if (expectedChecksum != null) {
+        val validated = items.map { (lesson, expectedChecksum) ->
+            val content = lesson.contentJson
+                ?: throw IllegalArgumentException("Lesson ${lesson.slug} has no offline content")
+            require(content.length <= MAX_CONTENT_CHARS) { "Lesson content exceeds the offline cache limit" }
+            val byteSize = content.toByteArray(Charsets.UTF_8).size.toLong()
+            require(byteSize <= cacheLimitBytes()) { "Lesson content exceeds the configured offline cache quota" }
+            val checksum = OfflineContentChecksum.sha256(content)
             require(checksum.equals(expectedChecksum, ignoreCase = true)) {
-                "Lesson checksum verification failed"
+                "Lesson checksum verification failed for ${lesson.slug}"
             }
+            lesson to checksum
         }
-        database.cachedLessonDao().replace(CachedLessonEntity(
-            slug = lesson.slug, id = lesson.id, title = lesson.title, summary = lesson.summary,
-            difficulty = lesson.difficulty, contentRevision = lesson.contentRevision,
-            sourceType = lesson.sourceType, contentJson = content, checksum = checksum,
-            cachedAt = System.currentTimeMillis()
-        ))
-        evictToCacheLimit(protectedSlug = lesson.slug)
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            validated.forEach { (lesson, checksum) ->
+                val content = requireNotNull(lesson.contentJson)
+                database.cachedLessonDao().replace(CachedLessonEntity(
+                    slug = lesson.slug, id = lesson.id, title = lesson.title, summary = lesson.summary,
+                    difficulty = lesson.difficulty, contentRevision = lesson.contentRevision,
+                    sourceType = lesson.sourceType, contentJson = content, checksum = checksum,
+                    cachedAt = System.currentTimeMillis()
+                ))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        evictToCacheLimit()
     }
 
     /** Current UTF-8 content bytes retained in the offline lesson cache. */
