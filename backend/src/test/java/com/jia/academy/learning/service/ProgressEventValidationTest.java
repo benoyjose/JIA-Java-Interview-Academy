@@ -169,4 +169,12 @@ class ProgressEventValidationTest {
         assertThrows(ResponseStatusException.class,
                 () -> ProgressEventService.validateBatchEventIdentity(List.of(original, otherTime)));
     }
+
+    @Test void eventTimestampRejectsFutureClockSkewAndAcceptsCurrentOrPastEvents() {
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(java.time.Instant.now()));
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(java.time.Instant.now().minusSeconds(86_400)));
+        assertThrows(ResponseStatusException.class, () ->
+                ProgressEventService.validateOccurredAt(java.time.Instant.now().plusSeconds(301)));
+        assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateOccurredAt(null));
+    }
 }

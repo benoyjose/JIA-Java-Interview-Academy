@@ -58,9 +58,7 @@ public class ProgressEventService {
         if (request.eventId() == null || request.occurredAt() == null || request.eventType() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "eventId, eventType and occurredAt are required");
         }
-        if (request.occurredAt().isAfter(Instant.now().plusSeconds(300))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event timestamp exceeds allowed clock skew");
-        }
+        validateOccurredAt(request.occurredAt());
         if (request.payload() != null && (!request.payload().isObject()
                 || request.payload().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 8192)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event payload must be an object up to 8 KiB");
@@ -128,6 +126,16 @@ public class ProgressEventService {
                 request.occurredAt());
     }
 
+
+    /** Reject client timestamps more than five minutes ahead of server time. */
+    static void validateOccurredAt(Instant occurredAt) {
+        if (occurredAt == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "occurredAt is required");
+        }
+        if (occurredAt.isAfter(Instant.now().plusSeconds(300))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event timestamp exceeds allowed clock skew");
+        }
+    }
 
     /** Validate event fields before accepting a ledger record that drives a learner projection. */
     static void validateProjectionEvent(String type, String lessonSlug, JsonNode payload) {
