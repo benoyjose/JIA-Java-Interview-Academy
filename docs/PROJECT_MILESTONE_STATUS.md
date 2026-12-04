@@ -300,3 +300,16 @@ M3 opened 20 implementation PRs in parallel, maintaining four active workstreams
 | iOS | [#544](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/544), [#545](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/545), [#546](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/546), [#547](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/547) | Attempt journal merge, session flow, mastery risk, queue refresh |
 
 Initial CI observation: Laravel #533 passed and was squash-merged as `8a76f8e5eafab80d89234437b55dc73c6ee016b9`. Other PR checks were queued or running at the time of inspection; no merge is authorized until every required check passes on the latest head SHA. #548 restores the Laravel quota. The 20 PRs are implementation increments, not proof that end-to-end M3 acceptance is complete.
+
+
+### M3 wave 1 merge and replacement update
+
+The following PRs passed their required checks and were squash-merged:
+- Java adaptive review [#528](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/528) — `e0c51d8696613014492fc0c03b0f53f2680700b0`
+- Java coaching planner [#529](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/529) — `cd162554ac92f4315074a0b905813522683486e5`
+- Laravel learning goal progress [#532](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/532) — `a29f995fea1c4acad14844b2cd9d2a4a20b5259e`
+- Laravel mastery profile [#534](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/534) — `b5964ffdd553960f58e8c3a5062b71c76d0ceb88`
+
+Replacement PRs [#549](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/549) and [#550](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/550) restore Java to four active PRs; [#551](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/551) and [#552](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/552) restore Laravel to four active PRs. Thus four open M3 PRs per application are maintained.
+
+CI fixes: Java mastery snapshot [#530](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/530) had one incorrect weighted-average test expectation (actual rounded result 62); the assertion was corrected and CI rerun. Admin mastery dashboard [#537](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/537) had strict TypeScript inference/indexing errors; explicit risk typing and a typed rank map were added and CI rerun. These PRs remain unmerged pending green CI.
