@@ -189,4 +189,14 @@ describe("admin API client", () => {
     expect(sessionValues.has("jia.admin.refresh-token")).toBe(false);
     expect(dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: "jia:session-expired" }));
   });
+  it("classifies transient API failures as retryable but leaves conflicts for reconciliation", async () => {
+    const { ApiError } = await import("./client");
+    expect(new ApiError("network", 0).retryable).toBe(true);
+    expect(new ApiError("timeout", 408).retryable).toBe(true);
+    expect(new ApiError("throttled", 429).retryable).toBe(true);
+    expect(new ApiError("server", 503).retryable).toBe(true);
+    expect(new ApiError("conflict", 409, "PROGRESS_EVENT_ID_CONFLICT").retryable).toBe(false);
+    expect(new ApiError("invalid", 422).retryable).toBe(false);
+  });
+
 });
