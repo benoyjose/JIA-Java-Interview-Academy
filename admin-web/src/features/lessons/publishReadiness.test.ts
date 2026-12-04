@@ -19,6 +19,14 @@ describe("publish readiness preflight", () => {
     ] }));
     expect(issues.map(issue => issue.path)).toEqual(["blocks[0].source", "blocks[1].label", "blocks[1].url"]);
   });
+  it("rejects resource links with embedded credentials or local hostnames", () => {
+    const issues = evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [
+      { type: "resourceLink", url: "https://user:secret@example.com/docs", label: "Credential URL" },
+      { type: "resourceLink", url: "https://localhost/private", label: "Local URL" },
+      { type: "resourceLink", url: "https://preview.local/docs", label: "Local suffix URL" },
+    ] }));
+    expect(issues.map(issue => issue.path)).toEqual(["blocks[0].url", "blocks[1].url", "blocks[2].url"]);
+  });
   it("allows valid authored content and complete reference blocks", () => {
     expect(evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [
       { type: "markdown", body: "Ready" },
