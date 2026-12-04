@@ -12,8 +12,18 @@ describe("publish readiness preflight", () => {
     ] }));
     expect(issues.map(issue => issue.path)).toEqual(["blocks[0].body", "blocks[1].body", "blocks[2].items"]);
   });
-  it("requires HTTPS for resource links and allows valid authored content", () => {
-    expect(evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [{ type: "resourceLink", url: "http://example.com" }] }))).toContainEqual(expect.objectContaining({ path: "blocks[0].url" }));
-    expect(evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [{ type: "markdown", body: "Ready" }] }))).toEqual([]);
+  it("requires complete diagram source and descriptive HTTPS resource links", () => {
+    const issues = evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [
+      { type: "diagram", source: " " },
+      { type: "resourceLink", url: "http://example.com", label: "" },
+    ] }));
+    expect(issues.map(issue => issue.path)).toEqual(["blocks[0].source", "blocks[1].label", "blocks[1].url"]);
+  });
+  it("allows valid authored content and complete reference blocks", () => {
+    expect(evaluatePublishReadiness(JSON.stringify({ schemaVersion: 1, blocks: [
+      { type: "markdown", body: "Ready" },
+      { type: "diagram", source: "flowchart TD; A-->B" },
+      { type: "resourceLink", url: "https://example.com/docs", label: "Official documentation" },
+    ] }))).toEqual([]);
   });
 });
