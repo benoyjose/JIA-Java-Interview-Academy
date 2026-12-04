@@ -109,4 +109,22 @@ class ProgressSyncTransportTest {
         assertEquals(progress.eventId, ProgressBatchEventFactory.progress(
             PendingLessonProgress("streams", 2, 40.0, null, 99L)).eventId)
     }
+    @Test
+    fun offlineRequestsCarryTheRegisteredAcademyAppIdentity() {
+        val headers = AcademyRequestIdentityHeaders.android("JIA_ANDROID", "com.example.jia")
+        assertEquals("JIA_ANDROID", headers["X-Academy-App"])
+        assertEquals("ANDROID", headers["X-Academy-Platform"])
+        assertEquals("com.example.jia", headers["X-Academy-Application-Id"])
+    }
+
+    @Test
+    fun invalidAcademyIdentityCannotBeSentByTheOfflineWorker() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            AcademyRequestIdentityHeaders.android("../other-tenant", "com.example.jia")
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            AcademyRequestIdentityHeaders.android("JIA_ANDROID", "")
+        }
+    }
+
 }
