@@ -238,4 +238,29 @@ class OfflineLearningStoreTest {
             difficulty = "PROFESSIONAL", contentRevision = revision,
             sourceType = "ADMIN_AUTHORED", contentJson = content
         )
+
+    @Test
+    fun academyQueueBindingAndStableEventIdentitySurviveStoreRecreation() {
+        store.enqueueProgress("restart-academy-progress", 3, 42.0, """{"offset":420}""")
+        store.bindQueueAppCode("JIA_ANDROID")
+        val beforeRestart = store.pendingProgress().single()
+        val eventIdBeforeRestart = ProgressBatchEventFactory.progress(beforeRestart).eventId
+
+        store.close()
+        store = OfflineLearningStore(context)
+
+        val afterRestart = store.pendingProgress().single()
+        assertEquals(eventIdBeforeRestart, ProgressBatchEventFactory.progress(afterRestart).eventId)
+        assertThrows(IllegalStateException::class.java) {
+            store.bindQueueAppCode("PIA_ANDROID")
+        }
+        assertEquals("restart-academy-progress", afterRestart.lessonSlug)
+        assertEquals(1, store.pendingQueueSize())
+
+        store.bindQueueAppCode("JIA_ANDROID")
+        store.markProgressSynced(afterRestart)
+        store.bindQueueAppCode("PIA_ANDROID")
+        assertEquals(0, store.pendingQueueSize())
+    }
+
 }
