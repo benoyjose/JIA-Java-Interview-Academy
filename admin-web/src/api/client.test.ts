@@ -209,4 +209,22 @@ describe("admin API client", () => {
     expect(new ApiError("invalid", 422).retryable).toBe(false);
   });
 
+  it("keeps event identity conflicts permanent even when a response includes Retry-After", async () => {
+    storeToken("admin-access-token");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(
+      JSON.stringify({ code: "PROGRESS_EVENT_ID_CONFLICT", message: "Event ID body conflict" }),
+      { status: 409, headers: { "Content-Type": "application/json", "Retry-After": "5" } },
+    ));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(api.me()).rejects.toMatchObject({
+      status: 409,
+      code: "PROGRESS_EVENT_ID_CONFLICT",
+      retryable: false,
+      retryAfterMs: undefined,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+
 });
