@@ -18,10 +18,16 @@ return new class extends Migration
                 $table->timestampTz('joined_at')->useCurrent();
                 $table->primary(['user_id', 'academy_id']);
                 $table->index(['academy_id', 'status', 'user_id']);
+                $table->index(['user_id', 'status', 'academy_id']);
+                $table->unique(['user_id'], 'uq_academy_memberships_one_default');
+                $table->check("status IN ('ACTIVE','SUSPENDED','REVOKED')");
             });
         }
         // Mirror the Spring V21 default JIA membership behavior for Laravel-created accounts.
         DB::statement("INSERT INTO academy_memberships(user_id, academy_id, status, is_default, joined_at) SELECT users.id, academies.id, 'ACTIVE', TRUE, now() FROM users CROSS JOIN academies WHERE academies.code = 'JIA' AND academies.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING");
+        DB::statement("CREATE OR REPLACE FUNCTION assign_default_academy_membership() RETURNS TRIGGER AS $ BEGIN INSERT INTO academy_memberships(user_id, academy_id, is_default) SELECT NEW.id, a.id, TRUE FROM academies a WHERE a.code = 'JIA' AND a.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING; RETURN NEW; END; $ LANGUAGE plpgsql");
+        DB::statement("DROP TRIGGER IF EXISTS trg_users_default_academy_membership ON users");
+        DB::statement("CREATE TRIGGER trg_users_default_academy_membership AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION assign_default_academy_membership()");
         if (!Schema::hasTable('learner_progress_events')) {
             Schema::create('learner_progress_events', function (Blueprint $table): void {
                 $table->bigIncrements('id');
@@ -36,6 +42,8 @@ return new class extends Migration
                 $table->jsonb('payload')->default('{}');
                 $table->unique(['user_id', 'academy_code', 'event_id'], 'uq_progress_event_identity');
                 $table->index(['user_id', 'academy_code', 'occurred_at', 'event_id'], 'idx_progress_events_learner_time');
+                $table->check("event_type IN ('LESSON_STARTED','LESSON_COMPLETED','QUESTION_ANSWERED','QUIZ_SUBMITTED','BOOKMARK_CHANGED','REVIEW_COMPLETED','CONFIDENCE_RECORDED')");
+                $table->check('schema_version BETWEEN 1 AND 10');
             });
         }
         foreach (['projection_event_at' => fn (Blueprint $t) => $t->timestampTz('projection_event_at')->default('1970-01-01 00:00:00+00'),
