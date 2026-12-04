@@ -53,6 +53,20 @@ PRs [#483](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/483) thr
 
 The merged slice covers validation/regression hardening, Laravel receipt parity tests, Admin refresh-session cleanup coverage, Android queue ownership/retention safeguards, and iOS queue recovery/acknowledgement safeguards. It does **not** satisfy all acceptance criteria of #244.
 
+## Completed implementation batch — offline reconciliation validation and client retry policy (PRs #488–#492)
+
+All five PRs are merged after their required CI workflows completed successfully. This is 5/5 application PRs (100% batch completion).
+
+| Application | PR | Verified increment | Merge commit |
+|---|---:|---|---|
+| Java / Spring Boot | [#488](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/488) | Explicit timestamp validation; rejects missing and more-than-five-minute future timestamps | `d400d02800d7c774588fdcb4703f5380036bdbee` |
+| Laravel | [#489](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/489) | Test-only malformed event UUID rejection guard | `c369b7c10efbebf0935bdad771423f82b88fb268` |
+| Admin web | [#490](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/490) | Typed retryability classification; conflicts and permanent client errors are not blindly retried | `8c09526b7618deedfa7e9b4d4ba44374e330829f` |
+| Android | [#491](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/491) | Regression tests for deterministic event identity partitioning | `519f6e27bd10eb87ec719ada4c4119225d04a72c` |
+| iOS | [#492](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/492) | Regression test for durable legacy queue identity migration across restarts | `369f4cae67e316cc5fd9c0c19428657c9b770e9e` |
+
+Required checks verified green before merge: Java backend plus container image/build-staging workflows; Laravel API CI; Admin web plus container image/build-staging workflows; Android App CI; iOS Client CI. This batch adds validation and regression safeguards but does not complete issue #244's full durable receipt-state, process-death recovery, partial-retry, and authorization/academy-isolation acceptance criteria.
+
 ## Active implementation batch — offline reconciliation acceptance increments (PRs #488–#492)
 
 Five application PRs were opened from fresh branches based on the current `main` commit. All five are open and mergeable; none is counted as complete until required CI succeeds and the PR is merged.
