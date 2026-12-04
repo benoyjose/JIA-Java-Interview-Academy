@@ -27,7 +27,7 @@ class MasteryInsightsRepository(private val context:Context) {
     TopicMastery(
      item.optString("topicSlug"),item.optString("topicName"),item.optInt("answers"),item.optInt("correct"),item.optInt("completedLessons"),
      item.optInt("masteryScore"),item.optString("masteryBand","NOT_ASSESSED"),
-     item.optInt("confidencePercent",50),item.optBoolean("confidenceRecorded"))}
+     item.optInt("confidencePercent",50),item.optBoolean("confidenceRecorded"),item.optBoolean("reviewDue"))}
   } finally {connection.disconnect()}
  }
  suspend fun recordConfidence(baseUrl:String,topicSlug:String,confidencePercent:Int) = withContext(Dispatchers.IO) {
@@ -54,5 +54,4 @@ class MasteryInsightsRepository(private val context:Context) {
    if(status !in 200..299)throw IllegalStateException("Confidence event rejected (HTTP $status).")
   } finally {connection.disconnect()}
  }
-
 }
