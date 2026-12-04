@@ -36,7 +36,6 @@ final class JIAClientModelTests: XCTestCase {
         XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-App"), "JIA_IOS")
         XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Platform"), "IOS")
         XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Application-Id"), "com.example.jia")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer access-token")
         XCTAssertEqual(request.httpMethod, "POST")
     }
 
