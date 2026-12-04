@@ -27,9 +27,10 @@ describe("lesson content workbench model", () => {
   });
 
   it("creates complete editable templates for each supported block type", () => {
-    for (const type of ["markdown","callout","code","list","interviewAnswer","diagram","resourceLink"]) {
+    for (const type of ["markdown","objectives","exercise","callout","code","list","interviewAnswer","diagram","resourceLink"]) {
       expect(createLessonBlock(type).type).toBe(type);
     }
+    expect(createLessonBlock("resourceLink").label).toBe("");
     expect(() => createLessonBlock("unknown")).toThrow("Unsupported block");
   });
 });
