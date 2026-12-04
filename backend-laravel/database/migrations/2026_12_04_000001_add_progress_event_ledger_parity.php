@@ -59,11 +59,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('learner_bookmark_projection');
-        if (Schema::hasColumn('learner_lesson_progress', 'projection_event_id')) {
-            Schema::table('learner_lesson_progress', fn (Blueprint $table) => $table->dropColumn(['projection_event_at', 'projection_event_id']));
-        }
-        Schema::dropIfExists('learner_progress_events');
-        Schema::dropIfExists('academy_memberships');
+        // These are shared canonical-schema resources. Spring Boot Flyway owns their
+        // lifecycle; rolling back the Laravel compatibility app must never drop them.
     }
 };
