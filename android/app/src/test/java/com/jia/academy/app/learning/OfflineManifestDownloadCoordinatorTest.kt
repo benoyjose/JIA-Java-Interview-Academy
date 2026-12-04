@@ -160,6 +160,32 @@ class OfflineManifestDownloadCoordinatorTest {
         assertEquals(listOf("old-cached"), store.cachedLessonLibrary().map { it.slug })
     }
 
+    @Test fun cancellationFromProgressCallbackStopsBeforeFetchingCurrentItem() = runBlocking {
+        val content = """{"cancel":"me"}"""
+        val manifest = OfflineReleaseManifest.parse(JSONObject().apply {
+            put("version", 8)
+            put("items", org.json.JSONArray().put(item("cancelled-item", content)))
+        })
+        var fetched = false
+        lateinit var downloadJob: kotlinx.coroutines.Job
+        val coordinator = OfflineManifestDownloadCoordinator(store) {
+            fetched = true
+            lesson(it, 1, content)
+        }
+
+        downloadJob = launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            coordinator.download(manifest) { progress ->
+                if (progress.completedItems == 0) downloadJob.cancel()
+            }
+        }
+        downloadJob.start()
+        downloadJob.join()
+
+        assertFalse(fetched)
+        assertEquals(0L, store.lastValidatedManifestVersion())
+        assertEquals(emptyList<String>(), store.cachedLessonLibrary().map { it.slug })
+    }
+
     private fun manifest(slug: String, revision: Int, expectedContent: String, version: Long = 1) =
         OfflineReleaseManifest.parse(JSONObject().apply {
             put("version", version)
