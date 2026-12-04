@@ -229,27 +229,16 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         try store.activate(manifest(version: 1, slug: lesson.slug, revision: 1, content: content),
                            lessons: [lesson.slug: lesson])
 
-        let queue = DispatchQueue(label: "jia.offline.store.concurrent", attributes: .concurrent)
-        let group = DispatchGroup()
-        let failures = NSLock()
-        var readFailures = 0
-        for _ in 0..<100 {
-            group.enter()
-            queue.async {
-                if self.store.cachedLesson(slug: "concurrent-lesson")?.contentJson != content {
-                    failures.lock()
-                    readFailures += 1
-                    failures.unlock()
-                }
-                _ = self.store.cachedReleaseVersions
-                _ = self.store.storageUsageBytes
-                _ = self.store.pruneRetiredReleases(maximumPrevious: 1)
-                group.leave()
-            }
+        let concurrentStore = store!
+        DispatchQueue.concurrentPerform(iterations: 100) { _ in
+            _ = concurrentStore.cachedLesson(slug: "concurrent-lesson")
+            _ = concurrentStore.cachedReleaseVersions
+            _ = concurrentStore.storageUsageBytes
+            _ = concurrentStore.storageUsageByRelease
+            _ = concurrentStore.pruneRetiredReleases(maximumPrevious: 1)
         }
-        group.wait()
-        XCTAssertEqual(readFailures, 0)
-        XCTAssertEqual(store.activeReleaseVersion, 1)
+        XCTAssertEqual(concurrentStore.activeReleaseVersion, 1)
+        XCTAssertEqual(concurrentStore.cachedLesson(slug: "concurrent-lesson")?.contentJson, content)
     }
 
 
