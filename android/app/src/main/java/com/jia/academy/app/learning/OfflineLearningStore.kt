@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.room.withTransaction
 import com.jia.academy.app.catalogue.LessonDetail
 import com.jia.academy.app.auth.SecureSessionStore
 import com.jia.academy.app.BuildConfig
@@ -167,7 +166,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
     }
 
     fun cacheLesson(lesson: LessonDetail, expectedChecksum: String? = null) {
-        cacheLessonsAtomically(listOf(lesson to (expectedChecksum ?: lesson.contentJson?.let(OfflineContentChecksum::sha256)
+        cacheLessonsAtomically(listOf(lesson to (expectedChecksum ?: lesson.contentJson?.let { OfflineContentChecksum.sha256(it) }
             ?: throw IllegalArgumentException("Lesson content is required"))))
     }
 
@@ -191,7 +190,9 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
             }
             lesson to checksum
         }
-        database.withTransaction {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
             validated.forEach { (lesson, checksum) ->
                 val content = requireNotNull(lesson.contentJson)
                 database.cachedLessonDao().replace(CachedLessonEntity(
@@ -201,6 +202,9 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
                     cachedAt = System.currentTimeMillis()
                 ))
             }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
         evictToCacheLimit()
     }
