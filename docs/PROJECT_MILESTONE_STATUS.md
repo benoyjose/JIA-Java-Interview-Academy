@@ -208,3 +208,18 @@ Five application PRs are open, one per application. These are independently scop
 | iOS | [#517](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/517) | Verifies batch receipt accepted/duplicate counters match individual receipt statuses | Open; awaiting workflow result |
 
 Current execution target accounting: **10/20 merged, 15/20 opened, 5/20 open, 5/20 not yet created**. Do not merge any wave 3 PR until all required checks pass on its latest head and the PR head SHA is revalidated. Laravel remains compatibility-only; Spring Boot remains the sole production writer. Issue #244 remains open.
+
+
+## Wave 3 merged — payload bounds and queue/receipt hardening (#513–#517)
+
+All five wave 3 PRs passed their required checks on their final heads and were squash-merged. Android's emulator instrumentation, unit tests, lint and APK builds all passed before merge.
+
+| Application | PR | Merge commit |
+|---|---:|---|
+| Java / Spring Boot | [#513](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/513) | `ff95562fb3f3507f9dd293f3d572ddf32468dd11` |
+| Laravel compatibility | [#514](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/514) | `f6d22832d2611ccbccb6c9cec4ac54fe54592515` |
+| Admin web | [#515](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/515) | `bf042507994fa224314810d84b49c0ee7bc2dddd` |
+| Android | [#516](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/516) | `4b16f7a25f8a1a3ccd1dead0181e4711f024fdc5` |
+| iOS | [#517](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/517) | `fe384b93e9464dc79bb40df2a1d47fa4b1483a2a` |
+
+Execution target accounting after wave 3: **15/20 merged (75%); 15/20 PRs have been opened cumulatively; 5 remain to be created in wave 4.** This is scoped PR progress, not M2 completion. Issue #244 remains open.
