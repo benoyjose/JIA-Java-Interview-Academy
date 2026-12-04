@@ -2,6 +2,23 @@
 
 _Last updated: 2026-12-04_
 
+## Five-workstream M2 implementation batch — opened (2026-12-04)
+
+Five coordinated pull requests have been opened from the same main baseline. This batch is active implementation work, not a milestone-completion declaration.
+
+| Workstream | PR | Scope |
+|---|---:|---|
+| Backend parity | [#523](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/523) | Laravel compatibility progress-event batch ledger; shared schema and academy scoping |
+| Admin CMS | [#524](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/524) | Editorial readiness and authoring workflow |
+| Android | [#525](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/525) | Registered academy identity on offline sync requests |
+| iOS | [#526](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/526) | Registered API identity and durable queue owner isolation |
+| Curriculum / coding practice | [#527](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/527) | Curriculum release validator and secure coding-execution architecture |
+
+Verified CI at this update: #524 Admin and container workflows passed; #527 curriculum release validation passed; #526's prior API-header tests passed but its expanded queue-owner tests are awaiting CI; #523 Laravel migration/contract checks are running; #525 Android unit/build checks passed while isolated-emulator instrumentation is still running. Recheck latest head commits before merge.
+
+Backend parity is a release requirement: shared request/response contracts, business validation, identity/academy scoping, idempotency and receipt semantics must match. Spring Boot remains the sole production writer; Laravel remains compatibility-only. The Laravel event-ledger batch endpoint is an incremental parity implementation, not proof that full reconciliation/history parity is complete.
+
+
 ## 20-PR parallel wave — completed PR target; M2 acceptance audit remains open (2026-12-04)
 
 The scoped target of 20 independent implementation PRs (four per application across Java/Spring Boot, Laravel compatibility, Admin web, Android and iOS) is complete: **20/20 PRs merged (100% of this PR target)**. This is delivery progress, not M2 feature or milestone completion.

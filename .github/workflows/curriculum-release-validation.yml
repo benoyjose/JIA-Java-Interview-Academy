@@ -1,0 +1,33 @@
+name: Curriculum release validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/curriculum/**"
+      - "scripts/validate-curriculum-*.mjs"
+      - ".github/workflows/curriculum-release-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/curriculum/**"
+      - "scripts/validate-curriculum-*.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  curriculum-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate curriculum depth
+        run: node scripts/validate-curriculum-depth.mjs
+      - name: Validate curriculum coverage graph
+        run: node scripts/validate-curriculum-coverage.mjs
+      - name: Validate curriculum release structure and sources
+        run: node scripts/validate-curriculum-release.mjs
