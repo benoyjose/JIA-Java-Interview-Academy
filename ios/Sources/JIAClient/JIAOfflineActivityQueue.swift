@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 public struct JIAQueuedProgress: Codable, Sendable, Equatable, Identifiable {
     public let lessonSlug: String
@@ -35,6 +36,35 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
         self.maximumPendingItems = min(max(maximumPendingItems, 100), 100_000)
         self.fileURL = fileURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("JIAOfflineActivityQueue.json")
+    }
+
+    /// Bind queued events to the authenticated learner and registered academy app.
+    /// A different account/app cannot flush another identity's offline activity.
+    @discardableResult
+    public func bindOwner(userID: String, appCode: String) -> Bool {
+        withLock {
+            let normalizedUser = userID.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let normalizedApp = appCode.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard UUID(uuidString: normalizedUser) != nil,
+                  normalizedApp.range(of: "^[A-Z][A-Z0-9_]{2,39}$", options: .regularExpression) != nil else {
+                return false
+            }
+            var state = load()
+            let userHash = SHA256.hash(data: Data(normalizedUser.utf8)).map { String(format: "%02x", $0) }.joined()
+            let appHash = SHA256.hash(data: Data(normalizedApp.utf8)).map { String(format: "%02x", $0) }.joined()
+            let pending = state.progress.count + state.bookmarks.count
+            if pending == 0 {
+                state.ownerHash = userHash
+                state.appCodeHash = appHash
+                return save(state)
+            }
+            if state.ownerHash == nil && state.appCodeHash == nil {
+                state.ownerHash = userHash
+                state.appCodeHash = appHash
+                return save(state)
+            }
+            return state.ownerHash == userHash && state.appCodeHash == appHash
+        }
     }
 
     /// Pending coalesced records across progress and bookmark queues.
@@ -150,6 +180,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     private struct QueueState: Codable {
         var progress: [String: JIAQueuedProgress] = [:]
         var bookmarks: [String: JIAQueuedBookmark] = [:]
+        var ownerHash: String?
+        var appCodeHash: String?
     }
 }
 
