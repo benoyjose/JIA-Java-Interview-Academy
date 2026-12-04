@@ -126,4 +126,40 @@ final class LearnerSyncBatchValidationTest extends TestCase
         );
     }
 
+
+    public function test_event_id_must_use_canonical_uuid_grouping_and_hex_digits(): void
+    {
+        $base = ['kind' => 'BOOKMARK', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 1764800000000, 'bookmarked' => true];
+        foreach ([
+            'not-a-uuid',
+            '7a000000000000000000000000000010',
+            '7a000000-0000-0000-0000-00000000000z',
+            '---00000-0000-0000-0000-000000000010',
+        ] as $eventId) {
+            try {
+                (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001',
+                    [[...$base, 'eventId' => $eventId]]);
+                $this->fail('Expected malformed UUID to be rejected: ' . $eventId);
+            } catch (UnprocessableEntityHttpException $exception) {
+                $this->assertSame('eventId must be a UUID.', $exception->getMessage());
+            }
+        }
+    }
+
+    public function test_accepts_canonical_uuid_event_id_without_database_access(): void
+    {
+        $base = ['kind' => 'BOOKMARK', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 1764800000000, 'bookmarked' => true,
+            'eventId' => '7a000000-0000-0000-0000-000000000010'];
+        // A valid event proceeds to transactional persistence; this test only proves
+        // the UUID preflight does not reject the canonical identifier.
+        $this->expectNotToPerformAssertions();
+        try {
+            (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$base]);
+        } catch (\Illuminate\Database\QueryException $exception) {
+            // No test database connection is required for the validation assertion.
+            $this->assertNotSame('eventId must be a UUID.', $exception->getMessage());
+        }
+    }
 }
