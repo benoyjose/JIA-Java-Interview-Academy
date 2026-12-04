@@ -30,6 +30,27 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertEqual(store.cachedLesson(slug: lesson.slug)?.contentRevision, 3)
     }
 
+    func testReusableLessonRequiresMatchingRevisionChecksumAndManifestSize() throws {
+        let content = #"{"blocks":["cached"]}"#
+        let lesson = JIAReleasedLesson(slug: "cached-lesson", contentRevision: 4, contentJson: content)
+        try store.activate(manifest(version: 3, slug: lesson.slug, revision: 4, content: content),
+                           lessons: [lesson.slug: lesson])
+        let matching = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: "Cached",
+            contentRevision: 4, checksum: JIAOfflineContentStore.sha256(content),
+            byteSize: Int64(content.utf8.count))
+        let wrongRevision = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: "Cached",
+            contentRevision: 5, checksum: matching.checksum, byteSize: matching.byteSize)
+        let wrongChecksum = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: "Cached",
+            contentRevision: 4, checksum: String(repeating: "0", count: 64), byteSize: matching.byteSize)
+        let wrongSize = JIAContentReleaseItem(id: UUID(), slug: lesson.slug, title: "Cached",
+            contentRevision: 4, checksum: matching.checksum, byteSize: matching.byteSize! + 1)
+
+        XCTAssertEqual(store.reusableLesson(for: matching), lesson)
+        XCTAssertNil(store.reusableLesson(for: wrongRevision))
+        XCTAssertNil(store.reusableLesson(for: wrongChecksum))
+        XCTAssertNil(store.reusableLesson(for: wrongSize))
+    }
+
     func testLibraryMetricsReportInstalledVersionsAndStorageUsage() throws {
         let content = #"{"blocks":["library"]}"#
         let lesson = JIAReleasedLesson(slug: "library-lesson", contentRevision: 1, contentJson: content)
