@@ -2,6 +2,7 @@ package com.jia.academy.app.assessment
 
 import android.content.Context
 import com.jia.academy.app.auth.SecureSessionStore
+import com.jia.academy.app.api.AcademyAppIdentity
 import com.jia.academy.app.learning.OfflineLearningStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,6 +27,7 @@ class StudyPlanRepository(
         val url = baseUrl.trimEnd('/') + "/api/v1/me/study-plan?dailyMinutes=" +
             StudyPlanBudget.clampAvailableMinutes(dailyMinutes)
         val connection = connectionFactory(URL(url)).apply {
+            AcademyAppIdentity.headers().forEach { (name, value) -> setRequestProperty(name, value) }
             requestMethod = "GET"
             connectTimeout = 8000
             readTimeout = 10000
