@@ -382,16 +382,16 @@ public class ProgressEventService {
                 (rs,row)->new EventCount(rs.getString("event_type"),rs.getLong("total")),user.id(),academyId.toString());
         return new ProgressHistory(items,next,size,summary);
     }
-    private static String encodeCursor(HistoryItem item) {
+    static String encodeCursor(HistoryItem item) {
         return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString((item.occurredAt()+"|"+item.eventId()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
-    private static Cursor decodeCursor(String value) {
+    static Cursor decodeCursor(String value) {
         if(value==null||value.isBlank())return null;
         try { String[] p=new String(java.util.Base64.getUrlDecoder().decode(value),java.nio.charset.StandardCharsets.UTF_8).split("\\|",-1);
             if(p.length!=2)throw new IllegalArgumentException();return new Cursor(Instant.parse(p[0]),UUID.fromString(p[1]));
         } catch(RuntimeException ex){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid progress history cursor");}
     }
-    private record Cursor(Instant occurredAt,UUID eventId){}
+    record Cursor(Instant occurredAt,UUID eventId){}
     public record HistoryItem(UUID eventId,String eventType,Instant occurredAt,String lessonSlug){}
     public record EventCount(String eventType,long count){}
     public record ProgressHistory(java.util.List<HistoryItem> items,String nextCursor,int pageSize,java.util.List<EventCount> summary){}
