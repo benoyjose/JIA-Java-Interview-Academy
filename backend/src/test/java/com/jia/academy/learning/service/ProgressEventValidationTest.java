@@ -8,6 +8,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 
 class ProgressEventValidationTest {
+    @Test void batchReceiptDeclaresAllOrNothingAtomicity() {
+        var receipt = new ProgressEventService.BatchReceipt(
+                ProgressEventService.BATCH_ATOMICITY, List.of(), 0, 0);
+        assertEquals("ALL_OR_NOTHING", receipt.atomicity());
+        assertEquals(0, receipt.acceptedCount());
+        assertEquals(0, receipt.duplicateCount());
+    }
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test void eventIdentityConflictExposesStableMachineReadableCode() {

@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 /** Idempotent append-only ingestion; this endpoint never accepts client mastery/projection values. */
 @Service
 public class ProgressEventService {
+    public static final String BATCH_ATOMICITY = "ALL_OR_NOTHING";
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
 
@@ -44,7 +45,7 @@ public class ProgressEventService {
             if ("ACCEPTED".equals(receipt.status())) accepted++;
             else duplicates++;
         }
-        return new BatchReceipt(receipts, accepted, duplicates);
+        return new BatchReceipt(BATCH_ATOMICITY, receipts, accepted, duplicates);
     }
 
     @Transactional
@@ -398,5 +399,5 @@ public class ProgressEventService {
     public record EventRequest(UUID eventId, String eventType, Instant occurredAt,
                                String lessonSlug, JsonNode payload) {}
     public record EventReceipt(UUID eventId, String status, Instant occurredAt) {}
-    public record BatchReceipt(java.util.List<EventReceipt> events, int acceptedCount, int duplicateCount) {}
+    public record BatchReceipt(String atomicity, java.util.List<EventReceipt> events, int acceptedCount, int duplicateCount) {}
 }
