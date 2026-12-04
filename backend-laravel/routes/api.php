@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\LearnerReminderPreferencesController;
 use App\Http\Controllers\Api\V1\LearnerLibraryController;
 use App\Http\Controllers\Api\V1\LearnerPrivacyController;
 use App\Http\Controllers\Api\V1\LearnerSyncController;
+use App\Http\Controllers\Api\V1\ProgressEventController;
 use App\Http\Controllers\Api\V1\SpacedReviewController;
 use App\Http\Controllers\Api\V1\LessonImportController;
 use App\Http\Controllers\Api\V1\QuestionImportController;
@@ -39,6 +40,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/me/commitment/sessions', [LearnerCommitmentController::class, 'record']);
         Route::get('/me/privacy/export', [LearnerPrivacyController::class, 'export']);
         Route::post('/me/progress-sync/batch', [LearnerSyncController::class, 'ingest'])->middleware('throttle:60,1');
+        Route::post('/me/progress-events/batch', [ProgressEventController::class, 'appendBatch'])->middleware('throttle:60,1');
         Route::get('/me/reviews/due', [SpacedReviewController::class, 'queue']);
         Route::post('/me/reviews/{lessonSlug}/grade', [SpacedReviewController::class, 'grade']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
