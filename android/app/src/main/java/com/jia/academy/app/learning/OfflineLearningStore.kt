@@ -345,7 +345,9 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
                 put("last_position_json", merged.lastPositionJson)
                 put("updated_at", merged.updatedAt)
             }
-            db.insert("pending_progress", SQLiteDatabase.CONFLICT_REPLACE, values)
+            check(db.insert("pending_progress", SQLiteDatabase.CONFLICT_REPLACE, values) != -1L) {
+                "Could not persist queued learning progress; the previous queue state was preserved."
+            }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -382,8 +384,12 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
                 put("is_bookmarked", if (bookmarked) 1 else 0)
                 put("updated_at", updatedAt)
             }
-            db.insert("offline_bookmarks", SQLiteDatabase.CONFLICT_REPLACE, values)
-            db.insert("pending_bookmarks", SQLiteDatabase.CONFLICT_REPLACE, values)
+            check(db.insert("offline_bookmarks", SQLiteDatabase.CONFLICT_REPLACE, values) != -1L) {
+                "Could not persist the local bookmark; the previous state was preserved."
+            }
+            check(db.insert("pending_bookmarks", SQLiteDatabase.CONFLICT_REPLACE, values) != -1L) {
+                "Could not queue the bookmark for synchronization; the previous state was preserved."
+            }
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
         LearnerSyncScheduler.enqueue(context, baseUrl)

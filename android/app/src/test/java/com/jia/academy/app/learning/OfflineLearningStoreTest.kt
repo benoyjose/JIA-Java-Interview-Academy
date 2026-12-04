@@ -88,6 +88,32 @@ class OfflineLearningStoreTest {
     }
 
     @Test
+    fun failedProgressQueueInsertDoesNotReportSuccessOrCreatePartialState() {
+        store.writableDatabase.execSQL(
+            "CREATE TRIGGER reject_pending_progress BEFORE INSERT ON pending_progress BEGIN SELECT RAISE(ABORT, 'forced failure'); END"
+        )
+
+        assertThrows(RuntimeException::class.java) {
+            store.enqueueProgress("failed-progress", 1, 25.0)
+        }
+        assertTrue(store.pendingProgress().isEmpty())
+        assertEquals(0, store.pendingQueueSize())
+    }
+
+    @Test
+    fun failedBookmarkQueueInsertRollsBackTheLocalBookmarkMutation() {
+        store.writableDatabase.execSQL(
+            "CREATE TRIGGER reject_pending_bookmark BEFORE INSERT ON pending_bookmarks BEGIN SELECT RAISE(ABORT, 'forced failure'); END"
+        )
+
+        assertThrows(RuntimeException::class.java) {
+            store.setBookmarkAndSchedule(context, "https://example.test", "failed-bookmark", true)
+        }
+        assertFalse(store.isBookmarked("failed-bookmark"))
+        assertTrue(store.pendingBookmarks().isEmpty())
+    }
+
+    @Test
     fun progressQueueDeduplicatesAndNeverRegressesAcrossRevision() {
         store.enqueueProgress("lesson-a", 4, 45.0, """{"block":4}""")
         val first = store.pendingProgress().single()
