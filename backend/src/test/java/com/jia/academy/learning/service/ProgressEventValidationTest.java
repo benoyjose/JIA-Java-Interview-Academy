@@ -156,7 +156,7 @@ class ProgressEventValidationTest {
     @Test void eventIdentityCannotBeReusedForAnotherLessonOrTimestamp() throws Exception {
         UUID id = UUID.randomUUID();
         var occurredAt = java.time.Instant.parse("2026-12-03T10:00:00Z");
-        var payload = mapper.readTree("{\\"contentRevision\\":1,\\"progressPercent\\":20}");
+        var payload = mapper.readTree("""{"contentRevision":1,"progressPercent":20}""");
         var original = new ProgressEventService.EventRequest(id, "LESSON_STARTED",
                 occurredAt, "streams", payload);
         var otherLesson = new ProgressEventService.EventRequest(id, "LESSON_STARTED",
