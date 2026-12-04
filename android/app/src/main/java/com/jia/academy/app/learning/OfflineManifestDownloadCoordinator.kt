@@ -49,6 +49,9 @@ internal class OfflineManifestDownloadCoordinator(
         manifest.items.forEachIndexed { index, item ->
             currentCoroutineContext().ensureActive()
             onProgress(OfflineDownloadProgress(manifest.version, index, manifest.items.size, item.slug))
+            // Progress callbacks may synchronously cancel the caller's Job.
+            // Re-check before any cache work or network fetch for this item.
+            currentCoroutineContext().ensureActive()
             if (item.slug in diff.unchangedSlugs) {
                 val cachedBytes = cachedInfo[item.slug]?.contentBytes
                     ?: throw IllegalStateException("Cached lesson size is unavailable for ${item.slug}")
