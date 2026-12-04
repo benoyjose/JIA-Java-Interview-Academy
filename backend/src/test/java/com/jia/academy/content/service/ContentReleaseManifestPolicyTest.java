@@ -49,4 +49,30 @@ class ContentReleaseManifestPolicyTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("items are required");
     }
+    @Test
+    void rejectsUnsafeSlugsDuplicateIdsAndOversizedManifests() {
+        UUID sharedId = UUID.randomUUID();
+        assertThatThrownBy(() -> ContentReleaseManifestPolicy.validate(List.of(
+                new Item(sharedId, "../escape", "Unsafe", 1, "a".repeat(64), 10L))))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("unsafe");
+
+        assertThatThrownBy(() -> ContentReleaseManifestPolicy.validate(List.of(
+                new Item(sharedId, "java-basics", "One", 1, "a".repeat(64), 10L),
+                new Item(sharedId, "spring-core", "Two", 1, "b".repeat(64), 10L))))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("duplicate item identity");
+
+        assertThatThrownBy(() -> ContentReleaseManifestPolicy.validate(List.of(
+                item("too-large", 1, "a".repeat(64), ContentReleaseManifestPolicy.MAX_ITEM_BYTES + 1))))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("supported limit");
+    }
+
+    @Test
+    void rejectsAggregateManifestSizeAboveClientBudget() {
+        long each = ContentReleaseManifestPolicy.MAX_ITEM_BYTES;
+        List<Item> items = java.util.stream.IntStream.range(0, 11)
+                .mapToObj(index -> item("lesson-" + index, 1, "a".repeat(64), each))
+                .toList();
+        assertThatThrownBy(() -> ContentReleaseManifestPolicy.validate(items))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("aggregate");
+    }
 }
