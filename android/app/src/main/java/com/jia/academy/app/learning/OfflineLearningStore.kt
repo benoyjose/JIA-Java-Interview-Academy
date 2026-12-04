@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.withTransaction
 import com.jia.academy.app.catalogue.LessonDetail
 import com.jia.academy.app.auth.SecureSessionStore
+import com.jia.academy.app.BuildConfig
 
 data class OfflineCachedLessonInfo(
     val slug: String, val title: String, val contentRevision: Int,
@@ -93,14 +94,36 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
         }
     }
 
+    /** Bind the queue to this installed academy app as well as its authenticated account. */
+    internal fun bindQueueAppCode(appCode: String) {
+        require(appCode.matches(Regex("[A-Z][A-Z0-9_]{2,39}"))) {
+            "A valid registered academy app code is required to synchronize queued learning activity"
+        }
+        val appCodeHash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(appCode.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        val preferences = appContext.getSharedPreferences("jia_offline_settings", Context.MODE_PRIVATE)
+        val existingAppCodeHash = preferences.getString(KEY_PENDING_QUEUE_APP_CODE_HASH, null)
+        if (pendingQueueSize() == 0 || existingAppCodeHash == null) {
+            check(preferences.edit().putString(KEY_PENDING_QUEUE_APP_CODE_HASH, appCodeHash).commit()) {
+                "Could not persist offline queue academy ownership"
+            }
+            return
+        }
+        check(existingAppCodeHash == appCodeHash) {
+            "Pending learning activity belongs to another academy app. Open the original app to synchronize it; queued activity has been preserved."
+        }
+    }
+
     private fun bindQueueToCurrentSessionIfAvailable() {
+        bindQueueAppCode(BuildConfig.JIA_APP_CODE)
         SecureSessionStore(appContext).userId()?.let(::bindQueueOwner)
     }
 
     private fun clearQueueOwnerIfEmpty() {
         if (pendingQueueSize() == 0) {
             appContext.getSharedPreferences("jia_offline_settings", Context.MODE_PRIVATE)
-                .edit().remove(KEY_PENDING_QUEUE_OWNER_HASH).apply()
+                .edit().remove(KEY_PENDING_QUEUE_OWNER_HASH).remove(KEY_PENDING_QUEUE_APP_CODE_HASH).apply()
         }
     }
 
@@ -443,6 +466,7 @@ class OfflineLearningStore(context: Context) : AutoCloseable {
         private const val KEY_CACHE_LIMIT_BYTES = "offline_cache_limit_bytes"
         private const val KEY_PENDING_QUEUE_LIMIT = "offline_pending_queue_limit"
         private const val KEY_PENDING_QUEUE_OWNER_HASH = "offline_pending_queue_owner_hash"
+        private const val KEY_PENDING_QUEUE_APP_CODE_HASH = "offline_pending_queue_app_code_hash"
         const val MIN_CACHE_LIMIT_BYTES = 1L * 1024L * 1024L
         const val DEFAULT_CACHE_LIMIT_BYTES = 64L * 1024L * 1024L
     }
