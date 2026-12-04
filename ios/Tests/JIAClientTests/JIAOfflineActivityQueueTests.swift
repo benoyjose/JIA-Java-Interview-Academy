@@ -141,4 +141,29 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         XCTAssertEqual(concurrentQueue.pendingBookmarks().count, 200)
     }
 
+
+    func testLegacyQueueWithoutEventIdsMigratesAndPersistsIdentityAcrossRestart() throws {
+        let legacy = """
+        {
+          "progress": {
+            "legacy-lesson": {
+              "lessonSlug": "legacy-lesson",
+              "contentRevision": 2,
+              "progressPercent": 35,
+              "lastPosition": {},
+              "updatedAt": 123
+            }
+          },
+          "bookmarks": {}
+        }
+        """.data(using: .utf8)!
+        try legacy.write(to: fileURL)
+
+        let migrated = JIAOfflineActivityQueue(fileURL: fileURL)
+        let firstId = try XCTUnwrap(migrated.pendingProgress().first?.eventId)
+        XCTAssertFalse(firstId.isEmpty)
+
+        let reopened = JIAOfflineActivityQueue(fileURL: fileURL)
+        XCTAssertEqual(reopened.pendingProgress().first?.eventId, firstId)
+    }
 }
