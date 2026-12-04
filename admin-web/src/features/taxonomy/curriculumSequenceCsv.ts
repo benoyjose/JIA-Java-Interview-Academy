@@ -1,7 +1,9 @@
 import type { CurriculumSequenceRow } from "./curriculumDependencies";
 
 function escapeCsvCell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  // CSV quoting does not stop spreadsheet applications from evaluating formulas.
+  const safeValue = /^[\\u0000-\\u0020]*[=+\\-@]/.test(value) ? `'${value}` : value;
+  return /[",\\r\\n]/.test(safeValue) ? `"${safeValue.replace(/"/g, '""')}"` : safeValue;
 }
 
 /** Serializes validated curriculum sequence rows as RFC 4180-compatible CSV. */
