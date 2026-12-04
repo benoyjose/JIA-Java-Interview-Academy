@@ -177,7 +177,8 @@ final class LearnerProgressEventLedger
         $event['occurredAt'] = $at->format('Y-m-d\TH:i:s.uP');
         $payload = $event['payload'] ?? [];
         if (!is_array($payload) || ($payload !== [] && array_is_list($payload))) throw new UnprocessableEntityHttpException('Event payload must be an object.');
-        $this->validatePayload($payload, 0, 0);
+        $nodes = 0;
+        $this->validatePayload($payload, 0, $nodes);
         $event['payload'] = $payload;
         $type = $event['eventType'];
         if (in_array($type, ['LESSON_STARTED', 'LESSON_COMPLETED', 'BOOKMARK_CHANGED'], true)
