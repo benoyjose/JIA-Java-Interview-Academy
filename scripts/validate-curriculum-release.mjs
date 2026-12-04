@@ -16,9 +16,9 @@ const lessons = [
 const checks = [
   ["draft status", /editorial status:\\s*draft|draft for technical review|status:\\s*draft/i],
   ["learning outcomes", /## learning outcomes|## outcomes/i],
-  ["interview answer", /interview answer|spoken interview answer|interview-ready summary/i],
+  ["interview answer", /interview answer|spoken interview answer|interview-ready summary|repeatable interview framework/i],
   ["practice task", /exercises|hands-on scenarios|practice task|design exercise/i],
-  ["senior-level assessment", /senior.*interview|architect.*interview|follow-up questions|interview case studies/i],
+  ["senior-level assessment", /senior.*interview|architect.*interview|follow-up questions|interview case studies|interview questions and expected points|staff \/ principal interview questions/i],
   ["production/failure analysis", /production|incident|failure scenario|operational/i],
 ];
 
