@@ -38,7 +38,7 @@ Route::prefix('v1')->group(function (): void {
         Route::put('/me/reminder-preferences', [LearnerReminderPreferencesController::class, 'update']);
         Route::post('/me/commitment/sessions', [LearnerCommitmentController::class, 'record']);
         Route::get('/me/privacy/export', [LearnerPrivacyController::class, 'export']);
-        Route::post('/me/progress-sync/batch', [LearnerSyncController::class, 'ingest'])->middleware('throttle:60,1');
+        Route::post('/me/progress-sync/batch', [LearnerSyncController::class, 'ingest'])->middleware('throttle:60,1');\n        Route::post('/me/progress-events/batch', [ProgressEventController::class, 'appendBatch'])->middleware('throttle:60,1');
         Route::get('/me/reviews/due', [SpacedReviewController::class, 'queue']);
         Route::post('/me/reviews/{lessonSlug}/grade', [SpacedReviewController::class, 'grade']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
