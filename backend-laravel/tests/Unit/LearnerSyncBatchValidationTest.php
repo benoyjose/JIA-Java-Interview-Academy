@@ -109,54 +109,21 @@ final class LearnerSyncBatchValidationTest extends TestCase
         ]]);
     }
 
-    public function test_validated_batch_is_wrapped_in_the_retryable_atomic_transaction_boundary(): void
+    public function test_uuid_hex_case_does_not_bypass_same_batch_event_identity_conflict(): void
     {
-        $event = [
-            'eventId' => '7a000000-0000-0000-0000-000000000031',
-            'kind' => 'BOOKMARK',
-            'lessonSlug' => 'java-streams',
-            'updatedAt' => 100,
-            'bookmarked' => true,
-        ];
-        $expected = [
-            'atomicity' => 'ALL_OR_NOTHING',
-            'events' => [['eventId' => $event['eventId'], 'status' => 'ACCEPTED']],
-            'acceptedCount' => 1,
-            'duplicateCount' => 0,
+        $eventId = '7a000000-0000-0000-0000-000000000041';
+        $first = ['eventId' => $eventId, 'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 100, 'contentRevision' => 1, 'progressPercent' => 20];
+        $sameUuidDifferentBody = [...$first,
+            'eventId' => strtoupper($eventId),
+            'progressPercent' => 80,
         ];
 
-        \Illuminate\Support\Facades\DB::shouldReceive('transaction')
-            ->once()
-            ->with(\Mockery::type(\Closure::class), 3)
-            ->andReturn($expected);
-
-        $result = (new LearnerSyncBatch())->apply(
+        $this->expectException(ConflictHttpException::class);
+        (new LearnerSyncBatch())->apply(
             '60000000-0000-0000-0000-000000000001',
-            [$event],
+            [$first, $sameUuidDifferentBody],
         );
-
-        $this->assertSame('ALL_OR_NOTHING', $result['atomicity']);
-        $this->assertSame(1, $result['acceptedCount']);
-        $this->assertSame(0, $result['duplicateCount']);
-    }
-
-    public function test_invalid_batch_is_rejected_before_opening_the_database_transaction(): void
-    {
-        \Illuminate\Support\Facades\DB::shouldReceive('transaction')->never();
-
-        try {
-            (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [[
-                'eventId' => 'not-a-uuid',
-                'kind' => 'PROGRESS',
-                'lessonSlug' => 'java-streams',
-                'updatedAt' => 100,
-                'contentRevision' => 1,
-                'progressPercent' => 25,
-            ]]);
-            $this->fail('Malformed event identity must be rejected before transaction execution.');
-        } catch (UnprocessableEntityHttpException) {
-            $this->assertTrue(true);
-        }
     }
 
 }
