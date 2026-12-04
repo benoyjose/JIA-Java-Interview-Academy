@@ -2,6 +2,20 @@
 
 _Last updated: 2026-12-04_
 
+## 20-PR parallel wave — active setup (2026-12-04)
+
+Target: 20 independent PRs, four per application (Java/Spring Boot, Laravel compatibility, Admin web, Android, iOS). The wave is intended to improve parallel delivery while preserving isolated file scopes and platform CI. The first five test-hardening slices are open; this is **5/20 PRs opened (25% of the PR-count target)**, not 25% M2 completion.
+
+| Application | PR | Scope | Current state |
+|---|---:|---|---|
+| Java / Spring Boot | [#503](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/503) | Mastery evidence without a demonstration timestamp must be review-due | Open; backend/container workflows running |
+| Laravel compatibility | [#504](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/504) | Reject out-of-range daily goal before persistence | Open; Laravel API CI running |
+| Admin web | [#505](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/505) | Reject future-dated lesson draft recovery payloads | Open; Admin/container workflows running |
+| Android | [#506](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/506) | Same-revision checksum mismatch schedules offline refresh | Open; Android App CI running |
+| iOS | [#507](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/507) | Invalid reminder hour/minute values never schedule | Open; iOS Client CI running |
+
+All five are regression-test-only slices; no production feature completion is claimed. Merge only after the applicable CI passes. The prior open Android restart/academy-binding PR #501 passed Android App CI and was squash-merged as `575d9f10407f5dbf359b3c17d11187ae726e044c`. The remaining 15 PRs in the 20-PR target have not yet been opened.
+
 ## Verified delivery progress
 
 | Workstream | Completed | Total | Completion |
