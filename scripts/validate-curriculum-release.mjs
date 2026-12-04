@@ -31,7 +31,7 @@ for (const file of lessons) {
   }
   const content = fs.readFileSync(file, "utf8");
   const missing = checks.filter(([, pattern]) => !pattern.test(content)).map(([label]) => label);
-  const references = (content.match(/https:\\/\\//g) ?? []).length;
+  const references = (content.match(/https:\/\//g) ?? []).length;
   if (content.length < 8_000) missing.push("deep-content threshold (8,000 characters)");
   if (references < 2) missing.push("two independently verifiable source URLs");
   if (/TODO|TBD|lorem ipsum|replace this text/i.test(content)) missing.push("placeholder text");
