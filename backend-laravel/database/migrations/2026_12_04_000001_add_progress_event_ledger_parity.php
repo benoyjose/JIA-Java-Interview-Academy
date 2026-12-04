@@ -19,7 +19,6 @@ return new class extends Migration
                 $table->primary(['user_id', 'academy_id']);
                 $table->index(['academy_id', 'status', 'user_id']);
                 $table->index(['user_id', 'status', 'academy_id']);
-                $table->unique(['user_id'], 'uq_academy_memberships_one_default');
                 $table->check("status IN ('ACTIVE','SUSPENDED','REVOKED')");
             });
         }
@@ -28,6 +27,7 @@ return new class extends Migration
         DB::statement("CREATE OR REPLACE FUNCTION assign_default_academy_membership() RETURNS TRIGGER AS $ BEGIN INSERT INTO academy_memberships(user_id, academy_id, is_default) SELECT NEW.id, a.id, TRUE FROM academies a WHERE a.code = 'JIA' AND a.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING; RETURN NEW; END; $ LANGUAGE plpgsql");
         DB::statement("DROP TRIGGER IF EXISTS trg_users_default_academy_membership ON users");
         DB::statement("CREATE TRIGGER trg_users_default_academy_membership AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION assign_default_academy_membership()");
+        DB::statement("CREATE UNIQUE INDEX IF NOT EXISTS uq_academy_memberships_one_default ON academy_memberships(user_id) WHERE is_default = TRUE AND status = 'ACTIVE'");
         if (!Schema::hasTable('learner_progress_events')) {
             Schema::create('learner_progress_events', function (Blueprint $table): void {
                 $table->bigIncrements('id');
