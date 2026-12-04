@@ -23,7 +23,11 @@ export function evaluatePublishReadiness(raw: string): PublishIssue[] {
       issues.push({ path: path + ".items", message: "Lists require at least one non-empty item." });
     if (block.type === "code" && (typeof block.source !== "string" || !block.source.trim() || typeof block.language !== "string" || !block.language.trim()))
       issues.push({ path, message: "Code blocks require both a language and source." });
+    if (block.type === "diagram" && (typeof block.source !== "string" || !block.source.trim()))
+      issues.push({ path: path + ".source", message: "Diagram blocks require non-empty diagram source." });
     if (block.type === "resourceLink") {
+      if (typeof block.label !== "string" || !block.label.trim())
+        issues.push({ path: path + ".label", message: "Resource links require a descriptive label." });
       try { const url = new URL(String(block.url)); if (url.protocol !== "https:") throw new Error(); }
       catch { issues.push({ path: path + ".url", message: "Resource links must use a valid HTTPS URL." }); }
     }
