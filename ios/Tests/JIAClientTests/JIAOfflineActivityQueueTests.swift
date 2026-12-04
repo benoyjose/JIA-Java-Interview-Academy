@@ -216,13 +216,13 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
             progressPercent: recoveredProgress.progressPercent,
             lastPosition: recoveredProgress.lastPosition,
             updatedAt: recoveredProgress.updatedAt, eventId: "different-event-id")
-        reopened.acknowledge(mismatched)
+        XCTAssertFalse(reopened.acknowledge(mismatched))
         XCTAssertEqual(reopened.pendingProgress().first?.eventId, sentProgress.eventId)
 
-        reopened.acknowledge(recoveredProgress)
+        XCTAssertTrue(reopened.acknowledge(recoveredProgress))
         XCTAssertTrue(reopened.pendingProgress().isEmpty)
         XCTAssertEqual(reopened.pendingBookmarks().first?.eventId, sentBookmark.eventId)
-        reopened.acknowledge(recoveredBookmark)
+        XCTAssertTrue(reopened.acknowledge(recoveredBookmark))
         XCTAssertEqual(reopened.pendingCount, 0)
     }
 
