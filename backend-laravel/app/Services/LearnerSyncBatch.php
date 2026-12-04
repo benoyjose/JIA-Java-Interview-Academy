@@ -20,6 +20,7 @@ final class LearnerSyncBatch
         }
 
         $seen = [];
+        $normalizedEvents = [];
         foreach ($events as $event) {
             if (!is_array($event) || !isset($event['eventId'], $event['kind'], $event['lessonSlug'], $event['updatedAt'])) {
                 throw new UnprocessableEntityHttpException('Each sync event requires eventId, kind, lessonSlug and updatedAt.');
@@ -48,11 +49,16 @@ final class LearnerSyncBatch
             if (!is_string($event['eventId']) || !preg_match('/^[0-9a-f-]{36}$/i', $event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
+            // UUID text is case-insensitive. Normalize before checking duplicate IDs
+            // and before hashing so retries cannot conflict only because hex casing changed.
+            $event['eventId'] = strtolower($event['eventId']);
             if (isset($seen[$event['eventId']]) && self::canonicalize($seen[$event['eventId']]) !== self::canonicalize($event)) {
                 throw new ConflictHttpException('A batch reuses an event ID with different content.');
             }
             $seen[$event['eventId']] = $event;
+            $normalizedEvents[] = $event;
         }
+        $events = $normalizedEvents;
 
         return DB::transaction(function () use ($userId, $events): array {
             $receipts = [];

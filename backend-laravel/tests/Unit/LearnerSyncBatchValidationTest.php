@@ -108,4 +108,22 @@ final class LearnerSyncBatchValidationTest extends TestCase
             'updatedAt' => 100, 'contentRevision' => 1, 'progressPercent' => 20,
         ]]);
     }
+
+    public function test_uuid_hex_case_does_not_bypass_same_batch_event_identity_conflict(): void
+    {
+        $eventId = '7a000000-0000-0000-0000-000000000041';
+        $first = ['eventId' => $eventId, 'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams',
+            'updatedAt' => 100, 'contentRevision' => 1, 'progressPercent' => 20];
+        $sameUuidDifferentBody = [...$first,
+            'eventId' => strtoupper($eventId),
+            'progressPercent' => 80,
+        ];
+
+        $this->expectException(ConflictHttpException::class);
+        (new LearnerSyncBatch())->apply(
+            '60000000-0000-0000-0000-000000000001',
+            [$first, $sameUuidDifferentBody],
+        );
+    }
+
 }
