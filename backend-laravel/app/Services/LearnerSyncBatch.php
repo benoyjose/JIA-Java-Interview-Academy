@@ -13,6 +13,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final class LearnerSyncBatch
 {
     public const BATCH_ATOMICITY = 'ALL_OR_NOTHING';
+    public const MAX_BATCH_PAYLOAD_BYTES = 262144;
 
     public static function isCanonicalEventId(mixed $eventId): bool
     {
@@ -28,6 +29,7 @@ final class LearnerSyncBatch
 
         $seen = [];
         $normalizedEvents = [];
+        $aggregateBytes = 0;
         foreach ($events as $event) {
             if (!is_array($event) || !isset($event['eventId'], $event['kind'], $event['lessonSlug'], $event['updatedAt'])) {
                 throw new UnprocessableEntityHttpException('Each sync event requires eventId, kind, lessonSlug and updatedAt.');
@@ -54,6 +56,15 @@ final class LearnerSyncBatch
                 throw new UnprocessableEntityHttpException('Bookmark events require a boolean bookmarked value.');
             }
             self::assertBoundedPayload($event);
+            try {
+                $encodedEvent = json_encode($event, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            } catch (\\JsonException) {
+                throw new UnprocessableEntityHttpException('Sync event contains invalid JSON data.');
+            }
+            $aggregateBytes += strlen($encodedEvent);
+            if ($aggregateBytes > self::MAX_BATCH_PAYLOAD_BYTES) {
+                throw new UnprocessableEntityHttpException('Sync batch event payloads exceed the 256 KiB aggregate limit.');
+            }
             if (!self::isCanonicalEventId($event['eventId'])) {
                 throw new UnprocessableEntityHttpException('eventId must be a UUID.');
             }
