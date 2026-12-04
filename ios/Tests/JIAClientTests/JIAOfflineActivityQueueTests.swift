@@ -18,6 +18,31 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         super.tearDown()
     }
 
+    func testQueueOwnerBindingPersistsAndPreventsCrossAccountOrAcademySync() throws {
+        let owner = "60000000-0000-0000-0000-000000000001"
+        XCTAssertTrue(queue.bindOwner(userID: owner, appCode: "JIA_IOS"))
+        XCTAssertTrue(queue.enqueueBookmark(slug: "owned-lesson", bookmarked: true))
+
+        let reopened = JIAOfflineActivityQueue(fileURL: fileURL)
+        XCTAssertTrue(reopened.bindOwner(userID: owner, appCode: "JIA_IOS"))
+        XCTAssertFalse(reopened.bindOwner(userID: "60000000-0000-0000-0000-000000000002", appCode: "JIA_IOS"))
+        XCTAssertFalse(reopened.bindOwner(userID: owner, appCode: "JIA_ANDROID"))
+        XCTAssertEqual(reopened.pendingCount, 1)
+    }
+
+    func testQueueCanBindToAnotherLearnerAfterAllPendingEventsAreAcknowledged() {
+        XCTAssertTrue(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000001", appCode: "JIA_IOS"))
+        XCTAssertTrue(queue.enqueueBookmark(slug: "owned-lesson", bookmarked: true))
+        let snapshot = queue.pendingBookmarks().first!
+        XCTAssertTrue(queue.acknowledge(snapshot))
+        XCTAssertTrue(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000002", appCode: "JIA_IOS"))
+    }
+
+    func testQueueOwnerBindingRejectsMalformedIdentity() {
+        XCTAssertFalse(queue.bindOwner(userID: "not-a-uuid", appCode: "JIA_IOS"))
+        XCTAssertFalse(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000001", appCode: "../tenant"))
+    }
+
     @MainActor
     func testSyncRunGateRejectsOverlappingRunsAndCanBeReacquired() {
         let gate = JIASyncRunGate()

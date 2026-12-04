@@ -75,13 +75,16 @@ public struct JIAAppShell: View {
                                 messages.append("Content download failed; prior release remains active: \(error.localizedDescription)")
                             }
                             await authSession.ensureAccessToken()
-                            if let token = authSession.accessToken {
+                            if let token = authSession.accessToken,
+                               let user = authSession.user,
+                               let identity = JIAAcademyAppIdentity.fromBundle(),
+                               offlineActivityQueue.bindOwner(userID: user.id.uuidString, appCode: identity.appCode) {
                                 let activity = JIAOfflineActivitySyncService(client: client, queue: offlineActivityQueue)
                                 let report = await activity.syncPending(token: token)
                                 messages.append("Synced \(report.progress) progress and \(report.bookmarks) bookmarks; \(report.failures) remain queued.")
                             } else if !offlineActivityQueue.pendingProgress().isEmpty ||
                                         !offlineActivityQueue.pendingBookmarks().isEmpty {
-                                messages.append("Learner activity remains queued until sign-in.")
+                                messages.append("Offline activity is retained. Sign in with the original account in the registered academy app to synchronize it.")
                             }
                             offlineSyncMessage = messages.joined(separator: " ")
                             isSyncingOffline = false
@@ -96,7 +99,10 @@ public struct JIAAppShell: View {
             .task {
                 await authSession.restoreSession()
                 await authSession.refreshIfNeeded()
-                if let token = authSession.accessToken {
+                if let token = authSession.accessToken,
+                   let user = authSession.user,
+                   let identity = JIAAcademyAppIdentity.fromBundle(),
+                   offlineActivityQueue.bindOwner(userID: user.id.uuidString, appCode: identity.appCode) {
                     let activity = JIAOfflineActivitySyncService(client: client, queue: offlineActivityQueue)
                     _ = await activity.syncPending(token: token)
                 }

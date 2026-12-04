@@ -17,6 +17,39 @@ final class JIAClientModelTests: XCTestCase {
         XCTAssertNil(request.value(forHTTPHeaderField: "X-Academy-Id"))
     }
 
+    func testAPIClientAppliesRegisteredAcademyIdentityToEveryRequest() throws {
+        let identity = try XCTUnwrap(JIAAcademyAppIdentity(
+            appCode: "JIA_IOS",
+            applicationId: "com.example.jia"
+        ))
+        let client = JIAAPIClient(
+            baseURL: URL(string: "https://api.example.test")!,
+            appIdentity: identity
+        )
+        let request = try client.makeRequest(
+            "/api/v1/me/progress-events/batch",
+            token: "access-token",
+            method: "POST",
+            body: Data("{}".utf8)
+        )
+
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-App"), "JIA_IOS")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Platform"), "IOS")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Academy-Application-Id"), "com.example.jia")
+        XCTAssertEqual(request.httpMethod, "POST")
+    }
+
+    func testAPIClientDoesNotInventAcademyIdentityWhenBundleIsUnregistered() throws {
+        let client = JIAAPIClient(
+            baseURL: URL(string: "https://api.example.test")!,
+            appIdentity: nil
+        )
+        let request = try client.makeRequest("/api/v1/technologies")
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Academy-App"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Academy-Platform"))
+        XCTAssertNil(request.value(forHTTPHeaderField: "X-Academy-Application-Id"))
+    }
+
     func testInvalidIOSRegistryIdentityIsNotConstructed() {
         XCTAssertNil(JIAAcademyAppIdentity(appCode: "../tenant", applicationId: "com.example.jia"))
         XCTAssertNil(JIAAcademyAppIdentity(appCode: "JIA_IOS", applicationId: ""))
