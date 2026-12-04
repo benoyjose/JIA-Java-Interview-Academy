@@ -29,19 +29,23 @@ The M2 batch above covers the Java API, Laravel compatibility API, Admin dashboa
 
 ## Next implementation focus
 
-Continue with issue [#244](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244): finish offline learner progress reconciliation and conflict recovery. The current work extends immutable event identity checks, academy-app queue partitioning, concurrent queue safety, and admin session recovery coverage.
+Continue with issue [#219](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/219): complete offline content integrity and version reconciliation. The latest batch adds server-side manifest guardrails, atomic Android cache activation, iOS store serialization, and a bounded bulk-publishing workflow for the Admin CMS. Laravel remains intentionally outside the offline release writer boundary.
 
-## Active implementation batch — offline reconciliation (#244)
+## Completed implementation batch — offline progress reconciliation (#244)
+
+PRs [#473](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/473) through [#477](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/477) are merged across Java, Laravel, Admin, Android and iOS. The five-application batch is complete (5/5); it adds immutable event identity regression coverage, Laravel receipt conflict coverage, admin refresh-session cleanup coverage, Android academy-app queue partitioning, and serialized iOS offline queue mutations.
+
+## Active implementation batch — offline content and bulk CMS hardening
 
 The following five application PRs are open and in validation:
 
 | Application | PR | Current slice |
 |---|---:|---|
-| Java / Spring Boot | [#473](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/473) | Immutable event identity regression coverage |
-| Laravel | [#474](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/474) | Receipt identity conflict regression coverage |
-| Admin web | [#475](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/475) | Rejected refresh rotation and session cleanup coverage |
-| Android | [#476](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/476) | Offline queue partitioning by academy app |
-| iOS | [#477](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/477) | Serialized offline queue mutations |
+| Java / Spring Boot | [#478](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/478) | Offline manifest item, identity, slug and byte-budget guardrails |
+| Laravel | [#479](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/479) | Enforced Spring-first offline release boundary; no second writer |
+| Admin web | [#480](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/480) | Bounded parallel bulk publishing with per-item failure isolation |
+| Android | [#481](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/481) | Atomic cache commit after full offline release validation |
+| iOS | [#482](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/482) | Thread-safe offline content store and release lifecycle |
 
 This batch is **in progress and not counted as completed** until all five PRs pass required checks on their latest heads and are merged. The previously reported M2 mastery/review batch remains 100% complete; the overall M2 milestone percentage remains unquantified until milestone issue ownership and acceptance criteria are mapped explicitly.
 
