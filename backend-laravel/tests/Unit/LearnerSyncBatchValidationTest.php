@@ -127,6 +127,31 @@ final class LearnerSyncBatchValidationTest extends TestCase
     }
 
 
+    public function test_excessively_nested_or_wide_event_payloads_are_rejected_before_database_work(): void
+    {
+        $event = ['eventId' => '7a000000-0000-0000-0000-000000000051', 'kind' => 'PROGRESS',
+            'lessonSlug' => 'java-streams', 'updatedAt' => 100,
+            'contentRevision' => 1, 'progressPercent' => 20];
+        $nested = 'leaf';
+        for ($index = 0; $index < 18; $index++) {
+            $nested = ['child' => $nested];
+        }
+        try {
+            (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$event + ['metadata' => $nested]]);
+            $this->fail('Deeply nested event metadata must be rejected before DB access.');
+        } catch (UnprocessableEntityHttpException) {
+            $this->assertTrue(true);
+        }
+
+        $wide = $event + ['metadata' => array_fill(0, 1_001, 'x')];
+        try {
+            (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$wide]);
+            $this->fail('Oversized event metadata must be rejected before DB access.');
+        } catch (UnprocessableEntityHttpException) {
+            $this->assertTrue(true);
+        }
+    }
+
     public function test_event_id_must_use_canonical_uuid_grouping_and_hex_digits(): void
     {
         foreach ([
