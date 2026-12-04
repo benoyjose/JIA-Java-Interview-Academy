@@ -153,4 +153,20 @@ class ProgressEventValidationTest {
                 java.time.Instant.parse("2026-11-24T10:00:00Z"), UUID.fromString("00000000-0000-0000-0000-000000000002"),
                 java.time.Instant.parse("2026-11-24T10:00:00Z"), UUID.fromString("00000000-0000-0000-0000-000000000001")));
     }
+    @Test void eventIdentityCannotBeReusedForAnotherLessonOrTimestamp() throws Exception {
+        UUID id = UUID.randomUUID();
+        var occurredAt = java.time.Instant.parse("2026-12-03T10:00:00Z");
+        var payload = mapper.createObjectNode().put("contentRevision", 1).put("progressPercent", 20);
+        var original = new ProgressEventService.EventRequest(id, "LESSON_STARTED",
+                occurredAt, "streams", payload);
+        var otherLesson = new ProgressEventService.EventRequest(id, "LESSON_STARTED",
+                occurredAt, "collections", payload);
+        var otherTime = new ProgressEventService.EventRequest(id, "LESSON_STARTED",
+                occurredAt.plusSeconds(1), "streams", payload);
+
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateBatchEventIdentity(List.of(original, otherLesson)));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateBatchEventIdentity(List.of(original, otherTime)));
+    }
 }
