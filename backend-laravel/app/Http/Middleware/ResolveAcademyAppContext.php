@@ -28,11 +28,20 @@ final class ResolveAcademyAppContext
             return ApiErrorResponse::forStatus(400, 'Academy app identity headers must be supplied together.');
         }
 
-        $identity = DB::table('academy_apps')
+        $normalizedAppCode = trim($appCode);
+        $normalizedPlatform = strtoupper(trim($platform));
+        $normalizedApplicationId = trim($applicationId);
+        if (! preg_match('/^[A-Z][A-Z0-9_]{2,39}$/', $normalizedAppCode)
+            || ! in_array($normalizedPlatform, ['ANDROID', 'IOS', 'WEB'], true)
+            || mb_strlen($normalizedApplicationId) > 255) {
+            return ApiErrorResponse::forStatus(400, 'Invalid academy app identity headers.');
+        }
+
+        $matches = DB::table('academy_apps')
             ->join('academies', 'academies.id', '=', 'academy_apps.academy_id')
-            ->where('academy_apps.app_code', trim($appCode))
-            ->where('academy_apps.platform', strtoupper(trim($platform)))
-            ->where('academy_apps.application_id', trim($applicationId))
+            ->where('academy_apps.app_code', $normalizedAppCode)
+            ->where('academy_apps.platform', $normalizedPlatform)
+            ->where('academy_apps.application_id', $normalizedApplicationId)
             ->select([
                 'academy_apps.app_code',
                 'academy_apps.academy_id',
@@ -41,11 +50,15 @@ final class ResolveAcademyAppContext
                 'academy_apps.status as app_status',
                 'academies.status as academy_status',
             ])
-            ->first();
+            ->get();
 
-        if ($identity === null) {
+        if ($matches->isEmpty()) {
             return ApiErrorResponse::forStatus(404, 'Registered academy app identity not found.');
         }
+        if ($matches->count() > 1) {
+            return ApiErrorResponse::forStatus(409, 'Registered academy app identity is ambiguous.');
+        }
+        $identity = $matches->first();
         if (in_array($identity->app_status, ['SUSPENDED', 'RETIRED'], true)
             || $identity->academy_status !== 'ACTIVE') {
             return ApiErrorResponse::forStatus(410, 'This academy application is not active.');
