@@ -327,3 +327,25 @@ Additional required-check-green PRs merged:
 Replacement PRs: Java [#555](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/555), Laravel [#556](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/556), and iOS [#557](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/557). Active PR count remains four per application: Java #531/#549/#550/#555; Laravel #551/#552/#553/#556; Admin #537/#538/#539/#554; Android #540–#543; iOS #545–#547/#557.
 
 Admin mastery dashboard #537's TypeScript errors were corrected; its type-check passed on the latest head. Android and remaining iOS checks are still running or queued. Do not merge any PR until all required workflows on the latest head are green.
+
+
+### M3 active PR quota and CI checkpoint
+
+Open M3 PR count verified: **20 total, exactly four per application**.
+
+| Application | Active PRs |
+|---|---|
+| Java / Spring Boot | #531, #549, #550, #555 |
+| Laravel compatibility | #551, #552, #553, #556 |
+| Admin Web | #537, #538, #539, #554 |
+| Android | #540, #541, #542, #543 |
+| iOS | #545, #546, #547, #557 |
+
+CI checkpoint:
+- Java #530 passed all workflows after its test correction and merged.
+- Laravel #548 passed and merged; #553 Laravel API CI is green but remains open to preserve the four-PR quota.
+- Admin #537 TypeScript type-check passed after the strict typing correction; remaining container workflows are pending. #538/#539 have web CI green with container workflows pending.
+- iOS #544 passed and merged; #545 is running and #546/#547/#557 are queued.
+- Android #540 unit-test job reported 37 failures with Gradle `MavenArtifactFetcher` I/O exceptions across offline-download tests; emulator instrumentation was still running. This appears to be dependency-fetch infrastructure, not evidence that the new policy tests failed. Keep #540–#543 unmerged until the CI jobs finish and any infrastructure retry is green.
+
+The five application quotas are currently satisfied. Merge only fully green PRs, creating a replacement PR before each merge so the relevant application remains at four open workstreams.
