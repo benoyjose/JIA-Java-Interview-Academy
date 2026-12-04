@@ -10,8 +10,9 @@ _Last updated: 2026-12-04_
 | M2 offline progress-reconciliation increment (#483–#487) | 5 merged PRs | 5 PRs | **100%** |
 | M2 offline content/CMS hardening batch (#478–#482) | 5 merged PRs | 5 PRs | **100%** |
 | M2 explicit atomic-batch contract increment (#493–#497) | 5 merged PRs | 5 PRs | **100%** |
+| M2 #244 recovery-hardening increment (#498–#502) | 4 merged PRs | 5 PRs | **80%** |
 | Open-issue audit | 16 issues inspected | 16 open issues returned | **100% audited** |
-| Open implementation PRs after this batch | 0 | 5 batch PRs | **0 outstanding** |
+| Open implementation PRs in latest increment (#498–#502) | 1 | 5 batch PRs | **1 outstanding** |
 
 The 100% figures above are batch/audit completion figures, not full issue or milestone completion. The five PRs in the latest offline-progress batch passed their applicable GitHub Actions workflows on the PR heads and were squash-merged:
 - Java #483 — merge commit `8ed61e71b3e65544ed7f28644609e9e4e439dc65`
@@ -34,13 +35,27 @@ This five-application increment makes the batch transaction boundary explicit an
 
 The increment does not complete #244. Process-death recovery, queue/account/academy isolation evidence, and PostgreSQL rollback/concurrent-duplicate integration tests remain outstanding. Laravel remains compatibility-only; Spring Boot is the sole production writer.
 
+## Active implementation increment — #244 recovery hardening (#498–#502)
+
+This five-application increment adds regression evidence for transaction rollback, concurrent duplicate delivery, UUID identity normalization, non-retryable conflicts, and process-restart queue recovery. Four PRs have passed their applicable CI workflows and are merged; Android #501 remains open while Android build and instrumentation workflows complete. **80%** is this increment's PR completion only, not overall M2 or issue #244 completion.
+
+| Application | PR | Scope | Status |
+|---|---:|---|---|
+| Java / Spring Boot | [#498](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/498) | PostgreSQL tests for atomic rollback and concurrent identical event delivery | Merged; backend CI, OpenAPI validation, container image and compose checks passed |
+| Laravel compatibility | [#499](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/499) | Normalize UUID hex casing before batch identity checks and receipt hashing | Merged; Laravel API CI passed; compatibility-only |
+| Admin web | [#500](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/500) | Regression test: HTTP 409 event identity conflict remains permanent despite Retry-After | Merged; Admin Web CI, container image and compose checks passed |
+| Android | [#501](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/501) | Verify academy-bound queue identity and deterministic event ID survive store recreation | Open; Android unit tests and lint passed; release packaging and emulator instrumentation still running at last check |
+| iOS | [#502](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/502) | Verify in-flight progress/bookmark rows survive queue recreation and mismatched ack cannot delete them | Merged; iOS Client CI passed |
+
+The merged tests strengthen evidence but do not close #244. The Android PR remains the final application slice in this increment. Laravel remains compatibility-only; Spring Boot is the sole production writer.
+
 ## M2 issue audit and five-application mapping
 
 The repository query returned 16 open issues. Every issue was fetched and inspected; none has a GitHub milestone assignment, so “M2-related” below means relevant to the current learner-platform delivery plan, not a confirmed GitHub milestone membership.
 
 | Issue | Java / Spring Boot | Laravel | Admin web | Android | iOS | Incomplete acceptance criteria / next gap |
 |---|---|---|---|---|---|---|
-| [#244 Offline progress reconciliation](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244) | Receipt states, transaction rollback, idempotency and conflict semantics | Contract/compatibility tests only; no second production writer | Queue health, per-event status and recovery diagnostics | Durable queue states, jittered retry, worker coordination, process-death recovery | Durable queue states, receipt parsing, retry and restart recovery | Latest PRs add validation, compatibility tests, session cleanup and queue safety. Still missing complete per-event receipt lifecycle, partial/rollback handling, 409 conflict recovery, bounded retry policy, process-death and authorization/academy isolation integration tests. |
+| [#244 Offline progress reconciliation](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/244) | Receipt states, transaction rollback, idempotency and conflict semantics | Contract/compatibility tests only; no second production writer | Queue health, per-event status and recovery diagnostics | Durable queue states, jittered retry, worker coordination, process-death recovery | Durable queue states, receipt parsing, retry and restart recovery | Latest merged PRs add rollback/concurrent-duplicate PostgreSQL evidence, UUID identity normalization, 409 retry classification, and iOS restart/acknowledgement coverage. Android restart/academy test is pending CI. Still missing complete per-event receipt lifecycle, durable retry scheduling, and end-to-end authorization/academy isolation integration tests. |
 | [#219 Offline content integrity/versioning](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/219) | Canonical manifests, version/checksum validation and release API | Document/test compatibility boundary only | Release publishing, validation feedback, library/revocation operations | Resumable downloads, integrity checks, cache migration and eviction | Same offline library and integrity lifecycle | Interrupted/resumable download, storage management, revocation/entitlement expiry, migration and end-to-end tests remain to be evidenced. |
 | [#226 Spring/Laravel parity](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/226) | Canonical OpenAPI and production API behavior | Equivalent behavior only where marked parity-required | API consumer contract tests and parity reporting | API contract compatibility tests | API contract compatibility tests | Full success/validation/401/403/404/pagination contract suite, PostgreSQL migration compatibility, catalogue/assessment parity review and drift CI are not yet demonstrated. Spring Boot remains the only production writer. |
 | [#186 Curriculum sequencing/mastery](https://github.com/benoyjose/JIA-Java-Interview-Academy/issues/186) | Versioned mastery model and deterministic study-plan API | Compatibility tests for shared API only | Curriculum prerequisite/order controls and analytics | Learner plan, mastery and review UX/API tests | Learner plan parity and tests | End-to-end prerequisite-aware plans, explainable next actions, review scheduling, duplicate/out-of-order sync stability and versioned historical interpretation remain incomplete. |
