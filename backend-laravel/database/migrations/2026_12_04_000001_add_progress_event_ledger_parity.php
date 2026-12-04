@@ -27,7 +27,7 @@ return new class extends Migration
         DB::statement("INSERT INTO academy_memberships(user_id, academy_id, status, is_default, joined_at) SELECT users.id, academies.id, 'ACTIVE', TRUE, now() FROM users CROSS JOIN academies WHERE academies.code = 'JIA' AND academies.status = 'ACTIVE' ON CONFLICT (user_id, academy_id) DO NOTHING");
         DB::unprepared(<<<'SQL'
             CREATE OR REPLACE FUNCTION assign_default_academy_membership()
-            RETURNS TRIGGER AS $
+            RETURNS TRIGGER AS $$
             BEGIN
                 INSERT INTO academy_memberships(user_id, academy_id, is_default)
                 SELECT NEW.id, a.id, TRUE FROM academies a
@@ -35,7 +35,7 @@ return new class extends Migration
                 ON CONFLICT (user_id, academy_id) DO NOTHING;
                 RETURN NEW;
             END;
-            $ LANGUAGE plpgsql
+            $$ LANGUAGE plpgsql
             SQL);
         DB::statement("DROP TRIGGER IF EXISTS trg_users_default_academy_membership ON users");
         DB::statement("CREATE TRIGGER trg_users_default_academy_membership AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION assign_default_academy_membership()");
