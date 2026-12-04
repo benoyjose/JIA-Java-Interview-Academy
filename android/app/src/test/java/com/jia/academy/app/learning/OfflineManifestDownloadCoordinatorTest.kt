@@ -82,6 +82,19 @@ class OfflineManifestDownloadCoordinatorTest {
         assertEquals(emptyList<String>(), store.cachedLessonLibrary().map { it.slug })
     }
 
+    @Test fun legacyManifestWithoutByteSizesStillEnforcesUtf8AggregateStorageBudget() = runBlocking {
+        // Three e-acute characters occupy six UTF-8 bytes, despite having only three Unicode scalars.
+        val content = "ééé"
+        val manifest = manifest("unicode-lesson", 1, content)
+        val coordinator = OfflineManifestDownloadCoordinator(store, maximumTotalBytes = 5L) {
+            lesson(it, 1, content)
+        }
+
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { coordinator.download(manifest) } }
+        assertEquals(0L, store.lastValidatedManifestVersion())
+        assertEquals(emptyList<String>(), store.cachedLessonLibrary().map { it.slug })
+    }
+
     @Test fun checksumMismatchPreservesPreviousCachedRevision() = runBlocking {
         val oldContent = """{"revision":"old"}"""
         store.cacheLesson(lesson("unit-lesson", 2, oldContent))
