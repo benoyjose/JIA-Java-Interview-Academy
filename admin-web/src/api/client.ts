@@ -28,11 +28,15 @@ let refreshInFlight: Promise<string | null> | null = null;
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly retryable: boolean;
   constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    // Retry only transient transport/server throttling failures. A 409 conflict
+    // requires reconciliation, while 4xx validation/auth failures are permanent.
+    this.retryable = status === 0 || status === 408 || status === 429 || status >= 500;
   }
 }
 export function getStoredToken(): string | null { return window.sessionStorage.getItem(TOKEN_KEY); }
