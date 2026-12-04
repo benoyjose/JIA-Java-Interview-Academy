@@ -238,6 +238,24 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
         }
     }
 
+    /// Reuses a verified lesson from the active release when every manifest identity field matches.
+    /// A mismatch returns nil so the sync service fetches and verifies the newer payload.
+    public func reusableLesson(for item: JIAContentReleaseItem) -> JIAReleasedLesson? {
+        guard let cached = cachedLesson(slug: item.slug),
+              cached.slug == item.slug,
+              cached.contentRevision == item.contentRevision,
+              cached.checksum.caseInsensitiveCompare(item.checksum) == .orderedSame else {
+            return nil
+        }
+        let byteSize = Int64(cached.contentJson.utf8.count)
+        guard byteSize > 0, byteSize <= Self.maximumItemBytes,
+              item.byteSize.map({ $0 == byteSize }) ?? true else {
+            return nil
+        }
+        return JIAReleasedLesson(slug: cached.slug, contentRevision: cached.contentRevision,
+                                 contentJson: cached.contentJson)
+    }
+
     private func withLock<T>(_ operation: () throws -> T) rethrows -> T {
         lock.lock()
         defer { lock.unlock() }
@@ -291,12 +309,17 @@ public final class JIAOfflineSyncService {
             guard JIAOfflineContentStore.isSafeLessonSlug(item.slug) else {
                 throw JIAOfflineContentError.invalidSlug(item.slug)
             }
-            let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
-            guard let encodedSlug = item.slug.addingPercentEncoding(withAllowedCharacters: allowed) else {
-                throw JIAOfflineContentError.invalidSlug(item.slug)
+            let lesson: JIAReleasedLesson
+            if let reusable = store.reusableLesson(for: item) {
+                lesson = reusable
+            } else {
+                let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+                guard let encodedSlug = item.slug.addingPercentEncoding(withAllowedCharacters: allowed) else {
+                    throw JIAOfflineContentError.invalidSlug(item.slug)
+                }
+                lesson = try await client.request(
+                    "/api/v1/content/releases/\(release.version)/lessons/\(encodedSlug)")
             }
-            let lesson: JIAReleasedLesson = try await client.request(
-                "/api/v1/content/releases/\(release.version)/lessons/\(encodedSlug)")
             try Task.checkCancellation()
             let byteSize = Int64(lesson.contentJson.utf8.count)
             guard byteSize > 0, byteSize <= JIAOfflineContentStore.maximumItemBytes,
