@@ -82,25 +82,27 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
         withLock { load().bookmarks.values.sorted { $0.lessonSlug < $1.lessonSlug } }
     }
 
-    public func acknowledge(_ snapshot: JIAQueuedProgress) {
+    /// Returns true only when the exact snapshot matched and its removal was durably saved.
+    @discardableResult
+    public func acknowledge(_ snapshot: JIAQueuedProgress) -> Bool {
         withLock {
-        var state = load()
-        if state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
-           state.progress[snapshot.lessonSlug]?.eventId == snapshot.eventId {
+            var state = load()
+            guard state.progress[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
+                  state.progress[snapshot.lessonSlug]?.eventId == snapshot.eventId else { return false }
             state.progress.removeValue(forKey: snapshot.lessonSlug)
-            _ = save(state)
-        }
+            return save(state)
         }
     }
 
-    public func acknowledge(_ snapshot: JIAQueuedBookmark) {
+    /// Returns true only when the exact snapshot matched and its removal was durably saved.
+    @discardableResult
+    public func acknowledge(_ snapshot: JIAQueuedBookmark) -> Bool {
         withLock {
-        var state = load()
-        if state.bookmarks[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
-           state.bookmarks[snapshot.lessonSlug]?.eventId == snapshot.eventId {
+            var state = load()
+            guard state.bookmarks[snapshot.lessonSlug]?.updatedAt == snapshot.updatedAt,
+                  state.bookmarks[snapshot.lessonSlug]?.eventId == snapshot.eventId else { return false }
             state.bookmarks.removeValue(forKey: snapshot.lessonSlug)
-            save(state)
-        }
+            return save(state)
         }
     }
 
@@ -257,12 +259,12 @@ public final class JIAOfflineActivitySyncService {
                 // Parse and validate the complete receipt set before acknowledging any row.
                 for event in batch where acknowledged.contains(event.eventId) {
                     if let snapshot = event.progressSnapshot {
-                        queue.acknowledge(snapshot)
-                        progressCount += 1
+                        if queue.acknowledge(snapshot) { progressCount += 1 }
+                        else { failures += 1 }
                     }
                     if let snapshot = event.bookmarkSnapshot {
-                        queue.acknowledge(snapshot)
-                        bookmarkCount += 1
+                        if queue.acknowledge(snapshot) { bookmarkCount += 1 }
+                        else { failures += 1 }
                     }
                 }
             } catch {
