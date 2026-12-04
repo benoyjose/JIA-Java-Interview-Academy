@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ProgressEventService {
     public static final String BATCH_ATOMICITY = "ALL_OR_NOTHING";
+    static final int MAX_BATCH_PAYLOAD_BYTES = 256 * 1024;
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
 
@@ -35,6 +36,7 @@ public class ProgressEventService {
         if (requests.stream().anyMatch(java.util.Objects::isNull)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Batch cannot contain null events");
         }
+        validateBatchPayloadBytes(requests);
         validateBatchEventIdentity(requests);
         java.util.List<EventReceipt> receipts = new java.util.ArrayList<>(requests.size());
         int accepted = 0;
@@ -301,6 +303,18 @@ public class ProgressEventService {
 
     static ResponseStatusException eventIdConflict(String detail) {
         return new ResponseStatusException(HttpStatus.CONFLICT, "PROGRESS_EVENT_ID_CONFLICT: " + detail);
+    }
+
+    static void validateBatchPayloadBytes(java.util.List<EventRequest> requests) {
+        long totalBytes = 0;
+        for (EventRequest request : requests) {
+            String payload = request.payload() == null ? "{}" : request.payload().toString();
+            totalBytes += payload.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            if (totalBytes > MAX_BATCH_PAYLOAD_BYTES) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Batch event payloads exceed the 256 KiB aggregate limit");
+            }
+        }
     }
 
     static void validateBatchSize(java.util.List<EventRequest> requests) {
