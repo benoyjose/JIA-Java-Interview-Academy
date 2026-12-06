@@ -24,7 +24,7 @@ This closes the initial M3 PR wave only. The repository still has **16 open issu
 | Laravel compatibility | [#561](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/561) | #226, #244 | Feature tests require authenticated learner and registered academy context before progress batch ingestion |
 | Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision |
 
-At the time of this update, #558–#562 are open and CI is running or awaiting workflow dispatch. Merge only after all required checks pass on the latest head SHA. These are incremental acceptance-criteria slices, not closure of their parent issues.
+Merge/CI checkpoint: #558 passed backend, container image and staging workflows and merged as `cc96cba458c33bc653c7d6dcfaee06e251eb02c0`; #560 passed iOS Client CI and merged as `2caedb5a5a51628196137f80e560f31ee0b833b2`; #561 passed Laravel API CI and merged as `5614b07c3967186b5115e75de67db26125895d12`. Android #559 is still running unit/instrumentation CI; Admin #562 has passed Admin Web CI and its container/staging workflows are still running. PR #563 carries this status correction. These are incremental acceptance-criteria slices, not closure of their parent issues.
 
 
 _Last updated: 2026-12-04_
