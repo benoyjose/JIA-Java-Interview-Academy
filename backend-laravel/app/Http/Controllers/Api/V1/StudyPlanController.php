@@ -17,7 +17,9 @@ final class StudyPlanController
             'dailyMinutes' => ['nullable', 'integer', 'min:10', 'max:180'],
         ]);
 
-        $academyId = '50000000-0000-0000-0000-000000000001';
+        $context = $request->attributes->get('jia_academy_context');
+        abort_if($context === null || empty($context->academyId), 400, 'Registered academy-app context is required for study plans.');
+        $academyId = (string) $context->academyId;
         $availableMinutes = (int) ($validated['dailyMinutes'] ?? 30);
         $preferences = DB::table('learner_reminder_preferences')->where('user_id', $user->id)->first();
         $dailyGoalMinutes = (int) ($preferences->daily_goal_minutes ?? 30);
