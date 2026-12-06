@@ -20,6 +20,19 @@ final class LearnerSyncBatchValidationTest extends TestCase
         (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', array_fill(0, 101, []));
     }
 
+    public function test_future_client_timestamps_are_bounded_to_five_minutes(): void
+    {
+        $now = 1_800_000_000_000;
+        $this->assertSame(
+            $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS,
+            LearnerSyncBatch::validateUpdatedAt(
+                $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS, $now),
+        );
+        $this->expectException(UnprocessableEntityHttpException::class);
+        LearnerSyncBatch::validateUpdatedAt(
+            $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS + 1, $now);
+    }
+
     public function test_aggregate_batch_payload_bytes_are_bounded_before_database_work(): void
     {
         $events = [];

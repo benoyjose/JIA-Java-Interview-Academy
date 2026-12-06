@@ -14,11 +14,25 @@ final class LearnerSyncBatch
 {
     public const BATCH_ATOMICITY = 'ALL_OR_NOTHING';
     public const MAX_BATCH_PAYLOAD_BYTES = 262144;
+    public const MAX_FUTURE_CLOCK_SKEW_MS = 300_000;
 
     public static function isCanonicalEventId(mixed $eventId): bool
     {
         return is_string($eventId)
             && preg_match('/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i', $eventId) === 1;
+    }
+
+    public static function validateUpdatedAt(mixed $value, ?int $nowMilliseconds = null): int
+    {
+        $updatedAt = filter_var($value, FILTER_VALIDATE_INT);
+        if ($updatedAt === false || $updatedAt < 1) {
+            throw new UnprocessableEntityHttpException('updatedAt must be a positive Unix-millisecond timestamp.');
+        }
+        $now = $nowMilliseconds ?? (int) floor(microtime(true) * 1000);
+        if ($updatedAt > $now + self::MAX_FUTURE_CLOCK_SKEW_MS) {
+            throw new UnprocessableEntityHttpException('updatedAt exceeds the allowed five-minute client clock skew.');
+        }
+        return $updatedAt;
     }
 
     public function apply(string $userId, array $events): array
@@ -37,10 +51,7 @@ final class LearnerSyncBatch
             if (!in_array($event['kind'], ['PROGRESS', 'BOOKMARK'], true)) {
                 throw new UnprocessableEntityHttpException('Unsupported offline event kind.');
             }
-            $updatedAt = filter_var($event['updatedAt'], FILTER_VALIDATE_INT);
-            if ($updatedAt === false || $updatedAt < 1) {
-                throw new UnprocessableEntityHttpException('updatedAt must be a positive Unix-millisecond timestamp.');
-            }
+            $updatedAt = self::validateUpdatedAt($event['updatedAt']);
             if ($event['kind'] === 'PROGRESS') {
                 $revision = filter_var($event['contentRevision'] ?? null, FILTER_VALIDATE_INT);
                 $percent = filter_var($event['progressPercent'] ?? null, FILTER_VALIDATE_FLOAT);
