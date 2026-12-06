@@ -2,7 +2,14 @@ import {useState} from "react";
 export type DraftLesson={id:string;title:string;status:"DRAFT"|"IN_REVIEW"|"APPROVED"|"PUBLISHED"|"ARCHIVED";version:number};
 export type PublishResult={published:string[];failed:{id:string;message:string}[]};
 type Props={items:DraftLesson[];publish:(id:string,expectedVersion:number)=>Promise<void>;refresh:()=>void};
-export function eligibleBulkPublishItems(items:DraftLesson[]):DraftLesson[]{return items.filter(item=>item.status==="APPROVED").slice(0,100);}
+export function eligibleBulkPublishItems(items:DraftLesson[]):DraftLesson[]{
+ const seen=new Set<string>();
+ return items.filter(item=>{
+  if(item.status!=="APPROVED"||!item.id.trim()||!Number.isSafeInteger(item.version)||item.version<1||seen.has(item.id))return false;
+  seen.add(item.id);
+  return true;
+ }).slice(0,100);
+}
 /**
  * Publishes reviewed items with bounded concurrency. Per-item expected revisions remain
  * authoritative, and one failure never prevents the remaining selected items from running.
