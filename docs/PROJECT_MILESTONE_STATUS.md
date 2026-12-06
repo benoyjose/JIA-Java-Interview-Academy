@@ -1,5 +1,32 @@
 # Project milestone status
 
+## M3 wave 1 closure and next acceptance-criteria increment — 2026-12-06
+
+The initial M3 parallel wave is fully merged: **20/20 PRs merged**, four PRs per application. The final two PRs (#537 Admin and #540 Android) initially failed in CI; failed jobs were rerun successfully and both PRs were squash-merged after all workflows passed.
+
+| Application | Merged PRs |
+|---|---|
+| Java / Spring Boot | #531, #549, #550, #555 |
+| Laravel compatibility | #551, #552, #553, #556 |
+| Admin Web | #537, #538, #539, #554 |
+| Android | #540, #541, #542, #543 |
+| iOS | #545, #546, #547, #557 |
+
+This closes the initial M3 PR wave only. The repository still has **16 open issues** and no GitHub milestone assignments; an overall milestone completion percentage cannot be calculated from repository metadata. Do not mark M3 complete based on PR count.
+
+## Follow-up acceptance-criteria batch — opened 2026-12-06
+
+| Application | PR | Issue | Increment |
+|---|---:|---|---|
+| Java / Spring Boot | [#558](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/558) | #244, #226 | PostgreSQL test: single and batch progress events reject a foreign academy and create no ledger/projection rows |
+| Android | [#559](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/559) | #244 | Verify academy-app queue binding survives store recreation and pending events remain preserved |
+| iOS | [#560](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/560) | #244 | Verify academy rebinding is permitted only after the queue is fully acknowledged |
+| Laravel compatibility | [#561](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/561) | #226, #244 | Feature tests require authenticated learner and registered academy context before progress batch ingestion |
+| Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision |
+
+At the time of this update, #558–#562 are open and CI is running or awaiting workflow dispatch. Merge only after all required checks pass on the latest head SHA. These are incremental acceptance-criteria slices, not closure of their parent issues.
+
+
 _Last updated: 2026-12-04_
 
 ## Five-workstream M2 implementation batch — opened (2026-12-04)
