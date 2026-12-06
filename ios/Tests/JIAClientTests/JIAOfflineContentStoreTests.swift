@@ -237,6 +237,29 @@ final class JIAOfflineContentStoreTests: XCTestCase {
         XCTAssertEqual(store.activeReleaseVersion, 2)
     }
 
+    func testActivationRejectsOlderReleaseWithoutChangingActiveContent() throws {
+        let oldContent = #"{\"revision\":\"old\"}"#
+        let currentContent = #"{\"revision\":\"current\"}"#
+        let oldLesson = JIAReleasedLesson(slug: "rollback-lesson", contentRevision: 1, contentJson: oldContent)
+        let currentLesson = JIAReleasedLesson(slug: "rollback-lesson", contentRevision: 2, contentJson: currentContent)
+        try store.activate(manifest(version: 4, slug: oldLesson.slug, revision: 1, content: oldContent),
+                           lessons: [oldLesson.slug: oldLesson])
+        try store.activate(manifest(version: 6, slug: currentLesson.slug, revision: 2, content: currentContent),
+                           lessons: [currentLesson.slug: currentLesson])
+
+        XCTAssertThrowsError(try store.activate(
+            manifest(version: 5, slug: oldLesson.slug, revision: 1, content: oldContent),
+            lessons: [oldLesson.slug: oldLesson]
+        )) { error in
+            XCTAssertEqual(error as? JIAOfflineContentError,
+                           .releaseVersionRollback(current: 6, incoming: 5))
+        }
+
+        XCTAssertEqual(store.activeReleaseVersion, 6)
+        XCTAssertEqual(store.cachedLesson(slug: "rollback-lesson")?.contentRevision, 2)
+        XCTAssertEqual(store.cachedLesson(slug: "rollback-lesson")?.contentJson, currentContent)
+    }
+
     private func manifest(version: Int, slug: String, revision: Int, content: String) -> JIAContentRelease {
         JIAContentRelease(version: version, createdAt: "2026-11-22T00:00:00Z", items: [
             JIAContentReleaseItem(id: UUID(), slug: slug, title: slug, contentRevision: revision,
