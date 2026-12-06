@@ -6,6 +6,16 @@ describe("eligibleBulkPublishItems",()=>{
   const items:DraftLesson[]=[{id:"d",title:"Draft",status:"DRAFT",version:1},{id:"r",title:"Review",status:"IN_REVIEW",version:2},{id:"a",title:"Approved",status:"APPROVED",version:3},{id:"p",title:"Published",status:"PUBLISHED",version:4}];
   expect(eligibleBulkPublishItems(items).map(item=>item.id)).toEqual(["a"]);
  });
+ it("excludes duplicate identities and invalid revisions from bulk publishing",()=>{
+  const items:DraftLesson[]=[
+   {id:"same",title:"First",status:"APPROVED",version:1},
+   {id:"same",title:"Duplicate",status:"APPROVED",version:2},
+   {id:"zero",title:"Invalid revision",status:"APPROVED",version:0},
+   {id:"",title:"Missing identity",status:"APPROVED",version:1},
+   {id:"valid",title:"Valid",status:"APPROVED",version:3},
+  ];
+  expect(eligibleBulkPublishItems(items).map(item=>item.id)).toEqual(["same","valid"]);
+ });
  it("caps each run at one hundred items",()=>{
   const items=Array.from({length:125},(_,i):DraftLesson=>({id:String(i),title:"lesson",status:"APPROVED",version:1}));
   expect(eligibleBulkPublishItems(items)).toHaveLength(100);
