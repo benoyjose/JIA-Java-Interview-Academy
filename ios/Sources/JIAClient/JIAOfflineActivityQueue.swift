@@ -74,7 +74,10 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     @discardableResult
     public func enqueueProgress(slug: String, revision: Int, percent: Double,
                                lastPosition: [String: JIAJSONValue]) -> Bool {
-        withLock {
+        guard JIAOfflineContentStore.isSafeLessonSlug(slug), revision > 0, percent.isFinite, (0...100).contains(percent) else {
+            return false
+        }
+        return withLock {
         var state = load()
         let current = state.progress[slug]
         guard current != nil || state.progress.count + state.bookmarks.count < maximumPendingItems else { return false }
@@ -93,7 +96,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
 
     @discardableResult
     public func enqueueBookmark(slug: String, bookmarked: Bool) -> Bool {
-        withLock {
+        guard JIAOfflineContentStore.isSafeLessonSlug(slug) else { return false }
+        return withLock {
         var state = load()
         let current = state.bookmarks[slug]
         guard current != nil || state.progress.count + state.bookmarks.count < maximumPendingItems else { return false }
