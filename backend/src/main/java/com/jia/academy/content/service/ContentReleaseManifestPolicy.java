@@ -15,6 +15,14 @@ public final class ContentReleaseManifestPolicy {
 
     private ContentReleaseManifestPolicy() {}
 
+    /** A release remains immutable, but an explicitly unpublished lesson is revoked from delivery. */
+    static List<Item> retainPublishedItems(List<Item> items, Set<java.util.UUID> publishedLessonIds) {
+        if (items == null || publishedLessonIds == null) {
+            throw new IllegalArgumentException("Release items and published lesson identities are required");
+        }
+        return items.stream().filter(item -> publishedLessonIds.contains(item.id())).toList();
+    }
+
     public static void validate(List<Item> items) {
         if (items == null) {
             throw new IllegalArgumentException("Content release items are required");
