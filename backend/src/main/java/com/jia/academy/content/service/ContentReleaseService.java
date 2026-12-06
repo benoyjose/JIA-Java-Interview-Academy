@@ -120,7 +120,7 @@ public class ContentReleaseService {
                 JOIN technologies t ON t.id=c.technology_id
                 JOIN lesson_revisions r ON r.lesson_id=l.id
                     AND r.revision_number=(item.value->>'contentRevision')::integer
-                WHERE cr.academy_id=? AND t.academy_id=? AND cr.version=? AND l.slug=?
+                WHERE cr.academy_id=? AND t.academy_id=? AND cr.version=? AND l.slug=? AND l.status='PUBLISHED'
                 """, (rs, row) -> new LessonDetailResponse(
                 rs.getObject("id", UUID.class), rs.getString("slug"), rs.getString("title"),
                 rs.getString("summary"), rs.getString("difficulty"), rs.getInt("revision_number"),
@@ -165,6 +165,14 @@ public class ContentReleaseService {
      */
     private List<Item> filterEntitledItems(List<Item> items, CurrentUser user, UUID academyId) {
         if (items.isEmpty()) return items;
+        Set<UUID> publishedLessonIds = new HashSet<>(jdbc.query("""
+                SELECT l.id FROM lessons l
+                JOIN categories c ON c.id=l.category_id
+                JOIN technologies t ON t.id=c.technology_id
+                WHERE t.academy_id=? AND l.status='PUBLISHED'
+                """, (rs, row) -> rs.getObject(1, UUID.class), academyId));
+        List<Item> publishedItems = ContentReleaseManifestPolicy.retainPublishedItems(items, publishedLessonIds);
+        if (publishedItems.isEmpty()) return List.of();
         Map<UUID, Set<String>> requiredByLesson = new HashMap<>();
         jdbc.query("""
                 SELECT req.lesson_id,req.entitlement_code
@@ -178,7 +186,7 @@ public class ContentReleaseService {
                         .computeIfAbsent(requirement.getKey(), ignored -> new HashSet<>())
                         .add(requirement.getValue()));
         Set<String> granted = activeEntitlements(user, academyId);
-        return items.stream().filter(item -> {
+        return publishedItems.stream().filter(item -> {
             Set<String> required = requiredByLesson.getOrDefault(item.id(), Set.of());
             return required.isEmpty() || (user != null && granted.containsAll(required));
         }).toList();
