@@ -14,6 +14,7 @@ final class LearnerSyncBatch
 {
     public const BATCH_ATOMICITY = 'ALL_OR_NOTHING';
     public const MAX_BATCH_PAYLOAD_BYTES = 262144;
+    public const MAX_FUTURE_CLOCK_SKEW_MS = 300_000;
 
     public static function isCanonicalEventId(mixed $eventId): bool
     {
@@ -40,6 +41,10 @@ final class LearnerSyncBatch
             $updatedAt = filter_var($event['updatedAt'], FILTER_VALIDATE_INT);
             if ($updatedAt === false || $updatedAt < 1) {
                 throw new UnprocessableEntityHttpException('updatedAt must be a positive Unix-millisecond timestamp.');
+            }
+            $maximumAllowedTimestamp = (int) floor(microtime(true) * 1000) + self::MAX_FUTURE_CLOCK_SKEW_MS;
+            if ($updatedAt > $maximumAllowedTimestamp) {
+                throw new UnprocessableEntityHttpException('updatedAt exceeds the allowed five-minute client clock skew.');
             }
             if ($event['kind'] === 'PROGRESS') {
                 $revision = filter_var($event['contentRevision'] ?? null, FILTER_VALIDATE_INT);
