@@ -64,6 +64,15 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         gate.end()
     }
 
+    func testQueueRejectsInvalidProgressAndBookmarkSnapshotsBeforePersistence() {
+        XCTAssertFalse(queue.enqueueProgress(slug: "../escape", revision: 1, percent: 50, lastPosition: [:]))
+        XCTAssertFalse(queue.enqueueProgress(slug: "valid-lesson", revision: 0, percent: 50, lastPosition: [:]))
+        XCTAssertFalse(queue.enqueueProgress(slug: "valid-lesson", revision: 1, percent: .nan, lastPosition: [:]))
+        XCTAssertFalse(queue.enqueueProgress(slug: "valid-lesson", revision: 1, percent: 101, lastPosition: [:]))
+        XCTAssertFalse(queue.enqueueBookmark(slug: "../escape", bookmarked: true))
+        XCTAssertEqual(queue.pendingCount, 0)
+    }
+
     func testQueuePersistsAndMergesProgressMonotonically() {
         queue.enqueueProgress(slug: "lesson-1", revision: 4, percent: 40,
             lastPosition: ["block": .number(3)])
