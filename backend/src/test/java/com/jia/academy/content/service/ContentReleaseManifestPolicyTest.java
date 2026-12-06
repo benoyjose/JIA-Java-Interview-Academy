@@ -67,6 +67,26 @@ class ContentReleaseManifestPolicyTest {
     }
 
     @Test
+    void filtersUnpublishedLessonsFromReleaseDeliveryWithoutMutatingStoredManifest() {
+        Item published = item("published-lesson", 2, "a".repeat(64), 120L);
+        Item revoked = item("revoked-lesson", 1, "b".repeat(64), 100L);
+        List<Item> storedManifest = List.of(published, revoked);
+
+        List<Item> deliverable = ContentReleaseManifestPolicy.retainPublishedItems(
+                storedManifest, java.util.Set.of(published.id()));
+
+        org.assertj.core.api.Assertions.assertThat(deliverable).containsExactly(published);
+        org.assertj.core.api.Assertions.assertThat(storedManifest).containsExactly(published, revoked);
+    }
+
+    @Test
+    void rejectsMissingPublishedLessonIdentitySet() {
+        assertThatThrownBy(() -> ContentReleaseManifestPolicy.retainPublishedItems(
+                List.of(item("lesson", 1, "a".repeat(64), 1L)), null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void rejectsAggregateManifestSizeAboveClientBudget() {
         long each = ContentReleaseManifestPolicy.MAX_ITEM_BYTES;
         List<Item> items = java.util.stream.IntStream.range(0, 11)
