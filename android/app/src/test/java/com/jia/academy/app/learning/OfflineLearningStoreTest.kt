@@ -202,6 +202,22 @@ class OfflineLearningStoreTest {
     }
 
     @Test
+    fun academyAppBindingSurvivesStoreRecreationAndPreservesPendingEvents() {
+        store.enqueueProgress("academy-restart-progress", 1, 42.0)
+        store.bindQueueAppCode("JIA_ANDROID")
+        store.close()
+        store = OfflineLearningStore(context)
+
+        val error = assertThrows(IllegalStateException::class.java) {
+            store.bindQueueAppCode("OTHER_ANDROID")
+        }
+
+        assertTrue(error.message.orEmpty().contains("another academy app"))
+        assertEquals("academy-restart-progress", store.pendingProgress().single().lessonSlug)
+        store.bindQueueAppCode("JIA_ANDROID")
+    }
+
+    @Test
     fun queueOwnershipSurvivesStoreRecreationAndBlocksCrossAccountSync() {
         store.enqueueProgress("process-death-progress", 1, 58.0)
         store.bindQueueOwner("account-before-restart")
