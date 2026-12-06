@@ -14,20 +14,24 @@ The initial M3 parallel wave is fully merged: **20/20 PRs merged**, four PRs per
 
 This closes the initial M3 PR wave only. The repository still has **16 open issues** and no GitHub milestone assignments; an overall milestone completion percentage cannot be calculated from repository metadata. Do not mark M3 complete based on PR count.
 
-## Follow-up acceptance-criteria batch — opened 2026-12-06
+## Follow-up acceptance-criteria batch — 2026-12-06
 
-| Application | PR | Issue | Increment |
-|---|---:|---|---|
-| Java / Spring Boot | [#558](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/558) | #244, #226 | PostgreSQL test: single and batch progress events reject a foreign academy and create no ledger/projection rows |
-| Android | [#559](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/559) | #244 | Verify academy-app queue binding survives store recreation and pending events remain preserved |
-| iOS | [#560](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/560) | #244 | Verify academy rebinding is permitted only after the queue is fully acknowledged |
-| Laravel compatibility | [#561](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/561) | #226, #244 | Feature tests require authenticated learner and registered academy context before progress batch ingestion |
-| Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision |
+The follow-up batch has **six feature PRs merged**, one documentation PR merged, and one new iOS content-integrity PR awaiting CI. These are acceptance-criteria increments, not closure of their parent issues.
 
-Merge/CI checkpoint: #558 passed backend, container image and staging workflows and merged as `cc96cba458c33bc653c7d6dcfaee06e251eb02c0`; #560 passed iOS Client CI and merged as `2caedb5a5a51628196137f80e560f31ee0b833b2`; #561 passed Laravel API CI and merged as `5614b07c3967186b5115e75de67db26125895d12`. Android #559 is still running unit/instrumentation CI; Admin #562 has passed Admin Web CI and its container/staging workflows are still running. PR #563 carries this status correction. These are incremental acceptance-criteria slices, not closure of their parent issues.
+| Application | PR | Issue | Increment | Status |
+|---|---:|---|---|---|
+| Java / Spring Boot | [#558](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/558) | #244, #226 | PostgreSQL test: single and batch progress events reject a foreign academy without ledger/projection writes | Merged |
+| Android | [#559](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/559) | #244 | Academy-app queue binding survives store recreation; pending events remain preserved | Merged |
+| iOS | [#560](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/560) | #244 | Academy rebinding is permitted only after the queue is fully acknowledged | Merged |
+| Laravel compatibility | [#561](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/561) | #226, #244 | Require authenticated learner and registered academy context before progress batch ingestion | Merged |
+| Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision | Merged |
+| Documentation | [#563](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/563) | Project tracking | Record M3 wave and offline protocol evidence | Merged |
+| Laravel compatibility | [#564](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/564) | #186, #226 | Remove hard-coded academy UUID; scope study-plan queries to registered request context | Merged |
+| iOS | [#565](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/565) | #219 | Reject older offline content release activation at the storage boundary; preserve active content | Open; CI pending |
 
+PRs #559 and #564 both passed their complete required workflows before squash merge. #559 passed Android unit tests, lint, debug/release APK assembly and isolated-emulator instrumentation. #564 passed Laravel application boot, PostgreSQL migrations and rollback/reapply validation, dependency audit, PHP syntax and feature tests. PR #565 adds a storage-layer rollback guard that protects callers other than the sync service; merge only after iOS Client CI passes.
 
-_Last updated: 2026-12-04_
+The initial M3 wave remains **20/20 PRs merged**. The follow-up work improves specific acceptance criteria, but the parent issues remain open until their complete definitions are satisfied. The repository currently has 16 open issues and no GitHub milestone assignments, so an overall milestone completion percentage cannot be calculated from repository metadata.
 
 ## Five-workstream M2 implementation batch — opened (2026-12-04)
 
