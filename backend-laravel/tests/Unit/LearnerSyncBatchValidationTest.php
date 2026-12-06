@@ -22,26 +22,15 @@ final class LearnerSyncBatchValidationTest extends TestCase
 
     public function test_future_client_timestamps_are_bounded_to_five_minutes(): void
     {
-        $base = ['eventId' => '7a000000-0000-0000-0000-000000000061',
-            'kind' => 'PROGRESS', 'lessonSlug' => 'java-streams',
-            'contentRevision' => 1, 'progressPercent' => 25];
-
-        $withinSkew = [...$base, 'updatedAt' => (int) floor(microtime(true) * 1000)
-            + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS - 1];
-        $tooFarAhead = [...$base, 'eventId' => '7a000000-0000-0000-0000-000000000062',
-            'updatedAt' => (int) floor(microtime(true) * 1000)
-                + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS + 60_000];
-
-        try {
-            (new LearnerSyncBatch())->apply('60000000-0000-0000-0000-000000000001', [$tooFarAhead]);
-            $this->fail('Future-dated events must not manipulate learner projection ordering.');
-        } catch (UnprocessableEntityHttpException $exception) {
-            $this->assertStringContainsString('five-minute', $exception->getMessage());
-        }
-
-        // Invalid timestamps are rejected before any database lookup; this call also
-        // verifies the inclusive five-minute boundary remains accepted by validation.
-        $this->assertTrue($withinSkew['updatedAt'] > 0);
+        $now = 1_800_000_000_000;
+        $this->assertSame(
+            $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS,
+            LearnerSyncBatch::validateUpdatedAt(
+                $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS, $now),
+        );
+        $this->expectException(UnprocessableEntityHttpException::class);
+        LearnerSyncBatch::validateUpdatedAt(
+            $now + LearnerSyncBatch::MAX_FUTURE_CLOCK_SKEW_MS + 1, $now);
     }
 
     public function test_aggregate_batch_payload_bytes_are_bounded_before_database_work(): void
