@@ -31,6 +31,7 @@ public struct JIAOfflineCachedLesson: Codable, Sendable, Equatable {
 
 public enum JIAOfflineContentError: Error, Equatable {
     case invalidReleaseVersion
+    case releaseVersionRollback(current: Int, incoming: Int)
     case invalidSlug(String)
     case missingLesson(String)
     case revisionMismatch(String)
@@ -115,6 +116,9 @@ public final class JIAOfflineContentStore: @unchecked Sendable {
     public func activate(_ release: JIAContentRelease, lessons: [String: JIAReleasedLesson]) throws {
         try withLock {
         guard release.version > 0 else { throw JIAOfflineContentError.invalidReleaseVersion }
+        if let currentVersion = activeReleaseVersion, release.version < currentVersion {
+            throw JIAOfflineContentError.releaseVersionRollback(current: currentVersion, incoming: release.version)
+        }
         guard release.items.count <= Self.maximumManifestItems else { throw JIAOfflineContentError.corruptManifest }
         try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
         let staging = root.appendingPathComponent("staging-\(release.version)", isDirectory: true)
