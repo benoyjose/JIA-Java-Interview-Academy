@@ -184,6 +184,36 @@ class LearningServiceAcademyIsolationPostgresTest {
 
 
     @Test
+    void progressEventAndBatchCannotWriteOutsideAuthenticatedAcademy() throws Exception {
+        CurrentUser eventLearner = createLearner("academy-event-isolation");
+        String slug = createPublishedLesson("academy-event-isolation");
+        ProgressEventService events = new ProgressEventService(jdbc, new ObjectMapper());
+        UUID eventId = UUID.randomUUID();
+        var payload = new ObjectMapper().readTree("""
+                {"contentRevision":1,"progressPercent":35}
+                """);
+        var request = new ProgressEventService.EventRequest(
+                eventId, "LESSON_STARTED", Instant.now().minusSeconds(10), slug, payload);
+
+        assertThatThrownBy(() -> events.append(eventLearner, otherAcademyId, request))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(403));
+        assertThatThrownBy(() -> events.appendBatch(eventLearner, otherAcademyId, List.of(request)))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(403));
+
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_progress_events
+                WHERE user_id=? AND event_id=?
+                """, Integer.class, eventLearner.id(), eventId)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learner_lesson_progress p
+                JOIN lessons l ON l.id=p.lesson_id
+                WHERE p.user_id=? AND l.slug=?
+                """, Integer.class, eventLearner.id(), slug)).isZero();
+    }
+
+    @Test
     void progressEventProjectionIsStableForOutOfOrderDeliveryAndDuplicateSync() throws Exception {
         // Keep this projection fixture isolated from the shared learner used by the
         // academy-isolation assertions in this test class.
