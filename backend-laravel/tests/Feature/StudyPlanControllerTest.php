@@ -16,6 +16,7 @@ final class StudyPlanControllerTest extends TestCase
 {
     private const USER = '63000000-0000-0000-0000-000000000001';
     private const ACADEMY = '50000000-0000-0000-0000-000000000001';
+    private const OTHER_ACADEMY = '50000000-0000-0000-0000-000000000002';
 
     protected function setUp(): void
     {
@@ -101,10 +102,20 @@ final class StudyPlanControllerTest extends TestCase
         self::assertSame(['streams'], $payload['tasks'][0]['unlocksLessonSlugs']);
     }
 
-    private function show(int $availableMinutes): array
+    public function test_planUsesTheRegisteredAcademyInsteadOfAHardCodedTenant(): void
+    {
+        $this->createLesson('other-academy-java', 'Other academy Java', self::OTHER_ACADEMY);
+
+        $payload = $this->show(30, self::OTHER_ACADEMY);
+
+        self::assertSame('other-academy-java', $payload['tasks'][0]['lessonSlug']);
+    }
+
+    private function show(int $availableMinutes, string $academyId = self::ACADEMY): array
     {
         $request = Request::create('/api/v1/me/study-plan', 'GET', ['dailyMinutes' => $availableMinutes]);
         $request->attributes->set('jia_user', (object) ['id' => self::USER]);
+        $request->attributes->set('jia_academy_context', (object) ['academyId' => $academyId]);
         return (new StudyPlanController())->show($request, new StudyPlanBuilder())->getData(true);
     }
 
@@ -118,13 +129,13 @@ final class StudyPlanControllerTest extends TestCase
     }
 
     /** @return array{id:string,slug:string} */
-    private function createLesson(string $slug, string $title): array
+    private function createLesson(string $slug, string $title, string $academyId = self::ACADEMY): array
     {
         $technologyId = (string) \Illuminate\Support\Str::uuid();
         $categoryId = (string) \Illuminate\Support\Str::uuid();
         $lessonId = (string) \Illuminate\Support\Str::uuid();
         DB::table('technologies')->insert([
-            'id' => $technologyId, 'academy_id' => self::ACADEMY,
+            'id' => $technologyId, 'academy_id' => $academyId,
             'slug' => 'java-tech', 'name' => 'Java', 'sort_order' => 1,
         ]);
         DB::table('categories')->insert([
