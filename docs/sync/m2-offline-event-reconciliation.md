@@ -24,7 +24,7 @@ Only remove or compact an event after a server receipt confirms accepted/duplica
 - At most one active sync worker per local account/academy queue.
 - Use bounded batches, connectivity-aware scheduling and retry caps; expose last sync, pending count and failure category without exposing answer content.
 - Queue storage limits must be explicit. At capacity, preserve existing events and warn the learner; never silently drop.
-- Changing account or academy partitions queues. Sign-out must not upload one user's events under another identity. Android now persists a one-way SHA-256 account binding for its coalesced queue, validates the authenticated account before upload, retains pending rows on mismatch, and clears the binding only after the final receipt is acknowledged. Academy partitioning remains a separate follow-up.
+- Changing account or registered academy-app context partitions queues. Sign-out must not upload one user's events under another identity. Android persists one-way SHA-256 account and registered app-code bindings for its coalesced queue; iOS persists corresponding account and app-code hashes in its file-backed queue. Both clients retain pending rows when a different account or app code attempts to claim them, and permit rebinding only after the queue is empty. The server resolves the registered app code to an academy and checks that the authenticated learner belongs to that academy. The current follow-up adds explicit Android process-recreation coverage, iOS post-acknowledgement rebinding coverage, and PostgreSQL foreign-academy write rejection coverage.
 
 ## Conflict/reconciliation rules
 - Event identity is immutable; server receipt is durable and idempotent.
