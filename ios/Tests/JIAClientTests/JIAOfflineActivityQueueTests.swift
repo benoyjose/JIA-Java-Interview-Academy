@@ -38,6 +38,17 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         XCTAssertTrue(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000002", appCode: "JIA_IOS"))
     }
 
+    func testQueueCanRebindAcademyAppAfterAllPendingEventsAreAcknowledged() {
+        XCTAssertTrue(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000001", appCode: "JIA_IOS"))
+        XCTAssertTrue(queue.enqueueBookmark(slug: "academy-switch", bookmarked: true))
+        let pending = queue.pendingBookmarks().first!
+        XCTAssertTrue(queue.acknowledge(pending))
+
+        XCTAssertTrue(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000001", appCode: "OTHER_IOS"))
+        XCTAssertTrue(queue.enqueueBookmark(slug: "new-academy-lesson", bookmarked: false))
+        XCTAssertEqual(queue.pendingBookmarks().first?.lessonSlug, "new-academy-lesson")
+    }
+
     func testQueueOwnerBindingRejectsMalformedIdentity() {
         XCTAssertFalse(queue.bindOwner(userID: "not-a-uuid", appCode: "JIA_IOS"))
         XCTAssertFalse(queue.bindOwner(userID: "60000000-0000-0000-0000-000000000001", appCode: "../tenant"))
