@@ -26,18 +26,18 @@ data class StudyGoalPreferences(
     }
 
     fun validateReminderSettings(): StudyGoalPreferences {
-        require(timezone == "UTC" || timezone in ZoneId.getAvailableZoneIds()) {
+        val zone = runCatching { ZoneId.of(timezone) }.getOrNull()
+        require(zone != null && (timezone == "UTC" || timezone.contains('/') || timezone == "GMT")) {
             "Timezone must be a valid IANA zone."
         }
-        require(Regex("^(?:[01]\\\\d|2[0-3]):[0-5]\\\\d$").matches(reminderTime)) {
+        require(isValidWallClock(reminderTime)) {
             "Reminder time must use HH:mm."
         }
         val hasStart = quietStart.isNotBlank()
         val hasEnd = quietEnd.isNotBlank()
         require(hasStart == hasEnd) { "Quiet start and end must both be set or both be empty." }
         if (hasStart) {
-            require(Regex("^(?:[01]\\\\d|2[0-3]):[0-5]\\\\d$").matches(quietStart) &&
-                Regex("^(?:[01]\\\\d|2[0-3]):[0-5]\\\\d$").matches(quietEnd)) {
+            require(isValidWallClock(quietStart) && isValidWallClock(quietEnd)) {
                 "Quiet hours must use HH:mm."
             }
             require(LocalTime.parse(quietStart) != LocalTime.parse(quietEnd)) {
@@ -45,6 +45,11 @@ data class StudyGoalPreferences(
             }
         }
         return this
+    }
+
+    private fun isValidWallClock(value: String): Boolean {
+        val parsed = runCatching { LocalTime.parse(value) }.getOrNull() ?: return false
+        return parsed.toString() == value
     }
 
     fun toJson(): JSONObject = JSONObject()
