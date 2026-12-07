@@ -13,7 +13,7 @@ const templates: Record<string, LessonBlockRecord> = {
   list: { type: "list", title: "Checklist", items: [""] },
   interviewAnswer: { type: "interviewAnswer", title: "Interview answer", body: [""], expandedExplanation: "" },
   diagram: { type: "diagram", title: "Architecture", source: "" },
-  resourceLink: { type: "resourceLink", title: "Further reading", url: "https://", label: "" },
+  resourceLink: { type: "resourceLink", title: "Further reading", url: "https://", label: "", sourceTitle: "", authorPublisher: "", accessedAt: "", licenseNotes: "" },
 };
 
 export function parseLessonBlocks(raw: string): LessonBlockRecord[] {
@@ -112,7 +112,13 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
         {block.type === "list" && <label>List items (one per line)<textarea rows={5} value={Array.isArray(block.items) ? block.items.map(String).join("\n") : ""} onChange={event => changeBlock(index, { items: event.target.value.split("\n") })} /></label>}
         {block.type === "interviewAnswer" && <><label>Answer points (one per line)<textarea rows={5} value={Array.isArray(block.body) ? block.body.map(String).join("\n") : Array.isArray(block.points) ? block.points.map(String).join("\n") : ""} onChange={event => changeBlock(index, { body: event.target.value.split("\n") })} /></label><label>Expanded explanation<textarea rows={3} value={String(block.expandedExplanation ?? "")} onChange={event => changeBlock(index, { expandedExplanation: event.target.value })} /></label></>}
         {["diagram","resourceLink","image","video"].includes(block.type) && <label>Source / URL<input value={String(block.source ?? block.url ?? "")} onChange={event => changeBlock(index, block.type === "diagram" ? { source: event.target.value } : { url: event.target.value })} /></label>}
-        {block.type === "resourceLink" && <label>Descriptive reference label<input maxLength={200} value={String(block.label ?? "")} onChange={event => changeBlock(index, { label: event.target.value })} /></label>}
+        {block.type === "resourceLink" && <>
+          <label>Descriptive reference label<input maxLength={200} value={String(block.label ?? "")} onChange={event => changeBlock(index, { label: event.target.value })} /></label>
+          <label>Source title<input maxLength={300} value={String(block.sourceTitle ?? "")} onChange={event => changeBlock(index, { sourceTitle: event.target.value })} /></label>
+          <label>Author / publisher (when known)<input maxLength={200} value={String(block.authorPublisher ?? "")} onChange={event => changeBlock(index, { authorPublisher: event.target.value })} /></label>
+          <label>Accessed on<input type="date" value={String(block.accessedAt ?? "")} onChange={event => changeBlock(index, { accessedAt: event.target.value })} /></label>
+          <label>License / permission notes<textarea rows={2} maxLength={1000} value={String(block.licenseNotes ?? "")} onChange={event => changeBlock(index, { licenseNotes: event.target.value })} /></label>
+        </>}
         {!Object.hasOwn(templates, block.type) && <p className="muted small-copy">This advanced block is preserved without transformation. Use raw JSON to edit its schema.</p>}
       </article>)}
     <div className="workbench-add"><select aria-label="New block type" value={selectedType} onChange={event => setSelectedType(event.target.value)}>{Object.keys(templates).map(type => <option key={type} value={type}>{type}</option>)}</select>
