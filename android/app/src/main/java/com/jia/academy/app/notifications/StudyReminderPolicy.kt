@@ -1,6 +1,5 @@
 package com.jia.academy.app.notifications
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -12,22 +11,24 @@ object StudyReminderPolicy {
     /**
      * Returns the next local reminder time, moving a reminder to the end of the quiet window
      * rather than skipping an entire day. The supplied zone resolves DST gaps/overlaps.
+     * Invalid or incomplete quiet windows are rejected by returning no schedule.
      */
     fun nextOccurrence(preferences: Preferences, now: LocalDateTime, zone: ZoneId): LocalDateTime? {
         if (!preferences.enabled) return null
+        val start = preferences.quietStart
+        val end = preferences.quietEnd
+        if ((start == null) != (end == null) || (start != null && start == end)) return null
+
         var candidate = now.toLocalDate().atTime(preferences.localTime)
         if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
 
-        val start = preferences.quietStart
-        val end = preferences.quietEnd
-        if (start != null && end != null && start != end && isQuiet(candidate.toLocalTime(), start, end)) {
+        if (start != null && end != null && isQuiet(candidate.toLocalTime(), start, end)) {
             val quietEndDate = when {
                 start < end -> candidate.toLocalDate()
                 candidate.toLocalTime() >= start -> candidate.toLocalDate().plusDays(1)
                 else -> candidate.toLocalDate()
             }
             candidate = quietEndDate.atTime(end)
-            // A malformed or edge-case timezone transition must never return a past instant.
             if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
         }
 
