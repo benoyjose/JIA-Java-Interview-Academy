@@ -17,7 +17,7 @@ public enum JIAOfflineDownloadResumePolicy {
   guard releaseVersion>0,!slug.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,!checksum.isEmpty,expectedBytes>0 else{return .reject}
   guard let checkpoint else{return .restart}
   guard checkpoint.releaseVersion==releaseVersion,checkpoint.slug==slug,
-   checkpoint.expectedChecksum.caseInsensitiveCompare(checksum)==.orderedSame,
+   checkpoint.expectedChecksum.caseInsensitiveCompare(checksum) == .orderedSame,
    checkpoint.totalBytes==expectedBytes,checkpoint.downloadedBytes>=0,checkpoint.downloadedBytes<=expectedBytes else{return .restart}
   if checkpoint.downloadedBytes==expectedBytes{return .reuseComplete}
   return checkpoint.downloadedBytes>0 ? .resumePartial : .restart
