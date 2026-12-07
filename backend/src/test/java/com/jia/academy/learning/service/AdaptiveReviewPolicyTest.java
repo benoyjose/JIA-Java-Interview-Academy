@@ -17,4 +17,8 @@ class AdaptiveReviewPolicyTest {
   assertEquals("weak",AdaptiveReviewPolicy.due(List.of(stable,weak),now,10).get(0).questionId());
  }
  @Test void rejectsInvalidLimit(){assertThrows(IllegalArgumentException.class,()->AdaptiveReviewPolicy.due(List.of(),Instant.now(),0));}
+ @Test void rejectsConfidenceOutsideTheEvidenceContract() {
+  assertThrows(IllegalArgumentException.class, () -> new AdaptiveReviewPolicy.Evidence("low", null, 0, 0, -1));
+  assertThrows(IllegalArgumentException.class, () -> new AdaptiveReviewPolicy.Evidence("high", null, 0, 0, 101));
+ }
 }

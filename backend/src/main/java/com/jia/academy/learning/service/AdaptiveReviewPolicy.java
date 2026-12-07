@@ -13,7 +13,9 @@ public final class AdaptiveReviewPolicy {
         public Evidence {
             if (questionId == null || questionId.isBlank()) throw new IllegalArgumentException("questionId is required");
             if (recentWrong < 0 || correctStreak < 0) throw new IllegalArgumentException("counts cannot be negative");
-            confidencePercent = Math.max(0, Math.min(100, confidencePercent));
+            if (confidencePercent < 0 || confidencePercent > 100) {
+                throw new IllegalArgumentException("confidencePercent must be between 0 and 100");
+            }
         }
     }
     public record Candidate(String questionId, Instant dueAt, int priority, String reason) {}
