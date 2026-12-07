@@ -8,7 +8,27 @@ public struct JIAStudyPlanTask: Codable, Sendable, Equatable, Identifiable {
     public let topicSlug: String?
     public let minutes: Int
     public let reason: String
+    public let dueAt: String?
+    public let reasonCode: String?
+    public let unlocksLessonSlugs: [String]?
+    public let offlineAvailable: Bool?
     public var id: String { (lessonSlug ?? topicSlug ?? title) + ":" + kind }
+
+    public init(kind: String, title: String, lessonSlug: String?, topicSlug: String?,
+                minutes: Int, reason: String, dueAt: String? = nil,
+                reasonCode: String? = nil, unlocksLessonSlugs: [String]? = nil,
+                offlineAvailable: Bool? = nil) {
+        self.kind = kind
+        self.title = title
+        self.lessonSlug = lessonSlug
+        self.topicSlug = topicSlug
+        self.minutes = minutes
+        self.reason = reason
+        self.dueAt = dueAt
+        self.reasonCode = reasonCode
+        self.unlocksLessonSlugs = unlocksLessonSlugs
+        self.offlineAvailable = offlineAvailable
+    }
 }
 public struct JIAStudyPlanResponse: Codable, Sendable, Equatable {
     public let dailyMinutes: Int
@@ -24,7 +44,9 @@ public enum JIAStudyPlanBudget {
             let allotted = min(max(1, task.minutes), remaining)
             remaining -= allotted
             return JIAStudyPlanTask(kind: task.kind, title: task.title, lessonSlug: task.lessonSlug,
-                topicSlug: task.topicSlug, minutes: allotted, reason: task.reason)
+                topicSlug: task.topicSlug, minutes: allotted, reason: task.reason, dueAt: task.dueAt,
+                reasonCode: task.reasonCode, unlocksLessonSlugs: task.unlocksLessonSlugs,
+                offlineAvailable: task.offlineAvailable)
         }
     }
 }
@@ -51,6 +73,13 @@ public struct JIAStudyPlanView: View {
                             Text(task.title).font(.headline)
                             Text(String(task.minutes) + " minutes").font(.caption).foregroundStyle(.secondary)
                             Text(task.reason).font(.subheadline)
+                            if let dueAt = task.dueAt { Text("Due: " + dueAt).font(.caption).foregroundStyle(.secondary) }
+                            if let unlocks = task.unlocksLessonSlugs, !unlocks.isEmpty {
+                                Text("Unlocks: " + unlocks.joined(separator: ", ")).font(.caption)
+                            }
+                            if let available = task.offlineAvailable {
+                                Text(available ? "Available offline" : "Not downloaded").font(.caption).foregroundStyle(.secondary)
+                            }
                         }.padding(.vertical, 4)
                     }
                 }
