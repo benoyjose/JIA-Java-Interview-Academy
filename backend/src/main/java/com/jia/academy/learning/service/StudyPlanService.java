@@ -41,6 +41,8 @@ public class StudyPlanService {
 
     private static final Comparator<Task> PLAN_ORDER =
             Comparator.comparingInt(Task::priority).reversed()
+                    // Among equally prioritized tasks, never let an older review hide behind a newer one.
+                    .thenComparing(Task::dueAt, Comparator.nullsLast(Comparator.naturalOrder()))
                     .thenComparing(Task::kind, Comparator.nullsLast(String::compareTo))
                     .thenComparing(Task::topicSlug, Comparator.nullsLast(String::compareTo))
                     .thenComparing(Task::lessonSlug, Comparator.nullsLast(String::compareTo))
