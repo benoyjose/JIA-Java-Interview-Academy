@@ -12,15 +12,15 @@ The next five-application reminder increment **#577–#581 is fully merged** aft
 | Android | [#580](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/580) | Reject incomplete and empty quiet-hour settings | Merged |
 | iOS | [#581](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/581) | Validate reminder quiet-hour configuration | Merged |
 
-The next five-application study-plan and taxonomy increment is open as PRs **#587–#591**. All five are mergeable and their applicable CI workflows have started; none is merged yet.
+The next five-application study-plan and taxonomy increment was opened as PRs **#587–#591**. Java, Laravel, Admin Web and iOS have passed their required CI and merged; Android #590 remains open while unit/lint and isolated-emulator checks complete.
 
 | Application | PR | Increment | Related issues | Status |
 |---|---:|---|---|---|
-| Java / Spring Boot | [#587](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/587) | Order equal-priority review tasks by earliest due instant | #186 | CI running |
-| Laravel compatibility | [#588](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/588) | Match Java due-review ordering using parsed timestamps | #186, #226 | CI running |
-| Admin Web | [#589](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/589) | Bulk expand/collapse controls for the curriculum taxonomy tree | #190, #196 | CI running |
-| Android | [#590](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/590) | Group study-plan task details into a single TalkBack announcement | #186, #196 | CI queued/running |
-| iOS | [#591](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/591) | Preserve and display due dates, reason codes, prerequisite unlocks and offline availability | #186, #8 | CI running |
+| Java / Spring Boot | [#587](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/587) | Order equal-priority review tasks by earliest due instant | #186 | Merged |
+| Laravel compatibility | [#588](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/588) | Match Java due-review ordering using parsed timestamps | #186, #226 | Merged |
+| Admin Web | [#589](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/589) | Bulk expand/collapse controls for the curriculum taxonomy tree | #190, #196 | Merged |
+| Android | [#590](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/590) | Group study-plan task details into a single TalkBack announcement | #186, #196 | CI running; unit tests passed, lint and emulator checks pending |
+| iOS | [#591](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/591) | Preserve and display due dates, reason codes, prerequisite unlocks and offline availability | #186, #8 | Merged |
 
 These are scoped acceptance-criteria increments, not parent-issue closures. M3 remains in progress. The PR target completion figures above must not be represented as overall milestone completion; issue-level completion requires satisfying each complete acceptance definition. Laravel remains compatibility-only and Spring Boot remains the sole production writer.
 
