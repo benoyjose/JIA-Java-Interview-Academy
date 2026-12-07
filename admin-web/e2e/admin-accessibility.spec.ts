@@ -65,4 +65,9 @@ test("taxonomy actions expose item-specific accessible names", async ({ page }) 
   await expect(page.getByRole("button", { name: "Archive category Streams" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit technology Java" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Archive technology Java" })).toBeVisible();
+
+  const technologyForm = page.locator("form.technology-form");
+  const categoryForm = page.locator("form.editor-form");
+  await expect(technologyForm).toHaveAttribute("aria-busy", "false");
+  await expect(categoryForm).toHaveAttribute("aria-busy", "false");
 });
