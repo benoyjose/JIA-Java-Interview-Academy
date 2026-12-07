@@ -75,4 +75,14 @@ class StudyPlanServiceTest {
         assertThat(service.allocate(List.of(due), 10).getFirst().dueAt()).isEqualTo(dueAt);
     }
 
+    @Test void equallyPrioritizedReviewsAreOrderedByEarliestDueInstant() {
+        var later = new StudyPlanService.Task("SPACED_REVIEW", "Review", "z-review", null, 10,
+                "due later", 110, Instant.parse("2026-12-10T09:00:00Z"));
+        var earlier = new StudyPlanService.Task("SPACED_REVIEW", "Review", "a-review", null, 10,
+                "due first", 110, Instant.parse("2026-12-08T09:00:00Z"));
+        assertThat(service.allocate(List.of(later, earlier), 30))
+                .extracting(StudyPlanService.Task::lessonSlug)
+                .containsExactly("a-review", "z-review");
+    }
+
 }
