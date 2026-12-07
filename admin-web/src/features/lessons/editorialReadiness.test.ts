@@ -15,9 +15,21 @@ describe("editorial readiness", () => {
       { type: "markdown", editorialRole: "explanation", body: "A sufficiently detailed explanation of the memory model, visibility, ordering and atomicity. ".repeat(3) },
       { type: "interviewAnswer", body: ["Use happens-before edges to prove thread visibility."] },
       { type: "markdown", editorialRole: "practice", body: "Diagnose a data race and repair it using a synchronization primitive." },
-      { type: "resourceLink", url: "https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html", label: "Java Language Specification — Threads and Locks" },
+      { type: "resourceLink", url: "https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html", label: "Java Language Specification — Threads and Locks", sourceTitle: "Java Language Specification, Chapter 17", accessedAt: "2026-12-07", licenseNotes: "Oracle specification; link to the official public specification, no copied text." },
     ]);
     expect(result.every(item => item.ready)).toBe(true);
+  });
+
+  it("requires source title, valid access date and rights notes for provenance", () => {
+    const base = { type: "resourceLink", url: "https://example.org/reference", label: "Reference" };
+    for (const extra of [
+      { sourceTitle: "Reference", accessedAt: "2026-12-07" },
+      { sourceTitle: "Reference", licenseNotes: "Public reference" },
+      { sourceTitle: "Reference", accessedAt: "2026-02-30", licenseNotes: "Public reference" },
+    ]) {
+      const result = evaluateEditorialReadiness([{ ...base, ...extra }]);
+      expect(result.find(item => item.id === "attribution")?.ready).toBe(false);
+    }
   });
 
   it("rejects credential-bearing and local reference URLs", () => {
