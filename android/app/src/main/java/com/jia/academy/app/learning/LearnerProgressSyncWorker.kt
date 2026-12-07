@@ -65,33 +65,29 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
         }
     }
 
-    private fun downloadReleaseLessons(baseUrl: String, token: String, store: OfflineLearningStore) {
+    private suspend fun downloadReleaseLessons(baseUrl: String, token: String, store: OfflineLearningStore) {
         val connectivity = applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         if (connectivity.isActiveNetworkMetered && !store.downloadsOnMeteredNetwork()) return
         val manifestResponse = request(baseUrl, "/content/releases/latest", token, "GET")
         if (manifestResponse.first == 404) return
         if (manifestResponse.first !in 200..299) throw IOException("Content manifest request failed")
         val manifest = OfflineReleaseManifest.parse(JSONObject(manifestResponse.second))
-        for (item in manifest.items) {
-            val slug = item.slug
-            val checksum = item.checksum
-            if (store.hasCachedLesson(slug, checksum)) continue
-            val path = "/content/releases/${manifest.version}/lessons/" + URLEncoder.encode(slug, Charsets.UTF_8.name())
+        val coordinator = OfflineManifestDownloadCoordinator(store) { slug ->
+            val path = "/content/releases/${manifest.version}/lessons/" +
+                URLEncoder.encode(slug, Charsets.UTF_8.name())
             val (status, response) = request(baseUrl, path, token, "GET")
             if (status !in 200..299) throw IOException("Lesson download failed: HTTP $status")
             val json = JSONObject(response)
-            val lesson = com.jia.academy.app.catalogue.LessonDetail(
+            com.jia.academy.app.catalogue.LessonDetail(
                 json.getString("id"), json.getString("slug"), json.getString("title"),
                 json.optString("summary").takeIf(String::isNotBlank),
                 json.optString("difficulty", "Not specified"), json.optInt("contentRevision", 1),
                 json.optString("sourceType", "Unknown"),
                 json.optString("contentJson").takeIf(String::isNotBlank)
             )
-            require(lesson.contentRevision == item.contentRevision) {
-                "Downloaded lesson revision does not match release manifest"
-            }
-            store.cacheLesson(lesson, checksum)
         }
+        // Stage and verify the complete release before changing cached content or its watermark.
+        coordinator.download(manifest)
     }
 
     /**
