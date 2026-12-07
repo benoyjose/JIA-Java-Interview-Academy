@@ -119,6 +119,20 @@ class ProgressEventValidationTest {
                 "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":\"50\"}")));
     }
 
+    @Test void occurredAtFutureSkewUsesAnExactDeterministicFiveMinuteBoundary() {
+        Instant now = Instant.parse("2026-12-07T10:00:00Z");
+        Clock clock = Clock.fixed(now, ZoneOffset.UTC);
+
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(now, clock));
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(now.plusSeconds(300), clock));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateOccurredAt(now.plusSeconds(301), clock));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateOccurredAt(null, clock));
+        assertThrows(IllegalArgumentException.class,
+                () -> ProgressEventService.validateOccurredAt(now, null));
+    }
+
     @Test void batchCannotReuseEventIdForDifferentPayload() throws Exception {
         UUID id = UUID.randomUUID();
         var time = java.time.Instant.now();
