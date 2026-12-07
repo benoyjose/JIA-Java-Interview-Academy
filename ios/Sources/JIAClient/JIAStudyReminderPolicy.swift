@@ -14,6 +14,10 @@ public struct JIAStudyReminderPreferences: Sendable, Equatable {
 public enum JIAStudyReminderPolicy {
     public static func nextDate(preferences: JIAStudyReminderPreferences, now: Date, calendar input: Calendar) -> Date? {
         guard preferences.enabled, (0...23).contains(preferences.hour), (0...59).contains(preferences.minute) else { return nil }
+        if (preferences.quietStartMinute == nil) != (preferences.quietEndMinute == nil) { return nil }
+        if let start = preferences.quietStartMinute, let end = preferences.quietEndMinute {
+            guard (0..<1440).contains(start), (0..<1440).contains(end), start != end else { return nil }
+        }
         var calendar = input
         let current = calendar.dateComponents([.year, .month, .day], from: now)
         guard let today = calendar.date(from: current) else { return nil }
@@ -46,7 +50,7 @@ public enum JIAStudyReminderPolicy {
     }
 
     private static func isQuiet(_ value: Int, start: Int?, end: Int?) -> Bool {
-        guard let start, let end, (0..<1440).contains(start), (0..<1440).contains(end), start != end else { return false }
+        guard let start, let end else { return false }
         return start < end ? value >= start && value < end : value >= start || value < end
     }
 }
