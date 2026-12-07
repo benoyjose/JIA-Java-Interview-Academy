@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Services\LearnerReminderPreferencePolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,7 @@ final class LearnerReminderPreferencesController
     {
         $user = $request->attributes->get('jia_user');
         abort_if($user === null, 401, 'Unauthenticated');
-
         $row = DB::table('learner_reminder_preferences')->where('user_id', $user->id)->first();
-
         return response()->json([
             'enabled' => (bool) ($row->enabled ?? false),
             'timezone' => (string) ($row->timezone ?? 'UTC'),
@@ -33,7 +32,6 @@ final class LearnerReminderPreferencesController
     {
         $user = $request->attributes->get('jia_user');
         abort_if($user === null, 401, 'Unauthenticated');
-
         $values = $request->validate([
             'enabled' => ['required', 'boolean'],
             'timezone' => ['required', 'string', 'timezone', 'max:64'],
@@ -43,16 +41,11 @@ final class LearnerReminderPreferencesController
             'dailyGoalMinutes' => ['required', 'integer', 'min:0', 'max:240'],
             'weeklyGoalDays' => ['required', 'integer', 'min:1', 'max:7'],
         ]);
-
-        $hasQuietStart = ($values['quietStart'] ?? null) !== null;
-        $hasQuietEnd = ($values['quietEnd'] ?? null) !== null;
-        if ($hasQuietStart !== $hasQuietEnd) {
-            abort(422, 'quietStart and quietEnd must both be set or both be empty.');
+        try {
+            LearnerReminderPreferencePolicy::validate($values);
+        } catch (\InvalidArgumentException $error) {
+            abort(422, $error->getMessage());
         }
-        if ($hasQuietStart && $values['quietStart'] === $values['quietEnd']) {
-            abort(422, 'quietStart and quietEnd must differ.');
-        }
-
         DB::table('learner_reminder_preferences')->updateOrInsert(
             ['user_id' => $user->id],
             [
@@ -66,16 +59,11 @@ final class LearnerReminderPreferencesController
                 'updated_at' => now(),
             ],
         );
-
         return $this->show($request);
     }
 
     private function timeValue(mixed $value, string $default): string
     {
-        if ($value === null || $value === '') {
-            return $default;
-        }
-
-        return substr((string) $value, 0, 5);
+        return $value === null || $value === '' ? $default : substr((string) $value, 0, 5);
     }
 }
