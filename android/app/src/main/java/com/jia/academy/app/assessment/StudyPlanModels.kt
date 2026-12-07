@@ -33,3 +33,16 @@ object StudyPlanBudget {
   }
  }
 }
+
+
+/** A single spoken summary keeps all recommendation details together for TalkBack users. */
+internal object StudyPlanTaskAccessibility {
+ fun summary(task: JiaStudyPlanTask): String = buildList {
+  add(task.title)
+  add("${task.minutes} minutes")
+  add(task.reason)
+  task.dueAt?.takeIf(String::isNotBlank)?.let { add("Due $it") }
+  if (task.unlocksLessonSlugs.isNotEmpty()) add("Unlocks ${task.unlocksLessonSlugs.joinToString()}")
+  task.offlineAvailable?.let { add(if (it) "Available offline" else "Not downloaded") }
+ }.joinToString(". ")
+}

@@ -41,4 +41,11 @@ class StudyPlanBudgetTest {
   assertEquals("a".repeat(32), plan.curriculumFingerprint)
   assertEquals("2026-11-30T12:00:00Z", plan.tasks.single().dueAt)
  }
+
+ @Test fun taskAccessibilitySummaryIncludesReasonDueDateUnlocksAndOfflineState() {
+  val task = JiaStudyPlanTask("SPACED_REVIEW", "Review Java", "java-review", "java", 10,
+   "Retention check", "2026-12-08T09:00:00Z", "REVIEW_DUE", listOf("streams"), false)
+  assertEquals("Review Java. 10 minutes. Retention check. Due 2026-12-08T09:00:00Z. Unlocks streams. Not downloaded",
+   StudyPlanTaskAccessibility.summary(task))
+ }
 }

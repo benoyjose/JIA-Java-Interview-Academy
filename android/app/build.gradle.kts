@@ -40,6 +40,12 @@ android {
         buildConfigField("String", "JIA_GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
     }
     buildFeatures { compose = true; buildConfig = true; resValues = true }
+    testOptions {
+        // ComposeHostActivity-based UI tests share one emulator activity. Run each
+        // instrumentation test in its own process so concurrent launches cannot
+        // background another test before its Compose assertions complete.
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -75,6 +81,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     testImplementation("androidx.test:core:1.6.1")
