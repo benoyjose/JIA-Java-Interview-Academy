@@ -40,6 +40,30 @@ final class LearnerReminderScheduleTest extends TestCase
         self::assertSame('2026-11-25T08:00:00+05:30', $next->toIso8601String());
     }
 
+    public function testQuietWindowIncludesStartAndExcludesEndBoundary(): void
+    {
+        $policy = new LearnerReminderSchedule();
+        $now = CarbonImmutable::parse('2026-11-24T10:00:00+05:30');
+
+        $atStart = $policy->nextAt('18:00', 'Asia/Kolkata', $now, '18:00', '20:00');
+        $atEnd = $policy->nextAt('20:00', 'Asia/Kolkata', $now, '18:00', '20:00');
+
+        self::assertSame('2026-11-24T20:00:00+05:30', $atStart->toIso8601String());
+        self::assertSame('2026-11-24T20:00:00+05:30', $atEnd->toIso8601String());
+    }
+
+    public function testOvernightQuietWindowIncludesLateStartAndExcludesMorningEnd(): void
+    {
+        $policy = new LearnerReminderSchedule();
+        $now = CarbonImmutable::parse('2026-11-24T10:00:00+05:30');
+
+        $atStart = $policy->nextAt('22:00', 'Asia/Kolkata', $now, '22:00', '08:00');
+        $atEnd = $policy->nextAt('08:00', 'Asia/Kolkata', $now, '22:00', '08:00');
+
+        self::assertSame('2026-11-25T08:00:00+05:30', $atStart->toIso8601String());
+        self::assertSame('2026-11-25T08:00:00+05:30', $atEnd->toIso8601String());
+    }
+
     public function testRejectsInvalidWallClock(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -68,6 +68,7 @@ final class LearnerReminderSchedule
         }
     }
 
+    /** Quiet hours use a half-open interval: start is quiet, end is available. */
     private function isQuiet(string $time, string $start, string $end): bool
     {
         return $start < $end
