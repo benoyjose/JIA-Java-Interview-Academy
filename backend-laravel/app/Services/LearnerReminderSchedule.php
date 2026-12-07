@@ -30,6 +30,10 @@ final class LearnerReminderSchedule
             }
         }
 
+        $ianaZones = DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC);
+        if ($timezone !== 'UTC' && !in_array($timezone, $ianaZones, true)) {
+            throw new InvalidArgumentException('A valid IANA timezone is required.');
+        }
         try {
             $zone = new DateTimeZone($timezone);
         } catch (Throwable $error) {
@@ -45,8 +49,6 @@ final class LearnerReminderSchedule
 
         if ($quietStart !== null && $quietEnd !== null
             && $this->isQuiet($candidate->format('H:i'), $quietStart, $quietEnd)) {
-            // For a daytime window the end is today; for an overnight window
-            // an occurrence after quietStart exits quiet time tomorrow.
             $endDate = $quietStart < $quietEnd || $candidate->format('H:i') < $quietStart
                 ? $candidate->startOfDay()
                 : $candidate->startOfDay()->addDay();
