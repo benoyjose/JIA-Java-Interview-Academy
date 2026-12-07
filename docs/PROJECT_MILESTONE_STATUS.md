@@ -14,15 +14,15 @@ All five application PRs were merged after their required checks passed. Android
 
 ## Current implementation wave — PRs #582–#586
 
-Five new application PRs are open; CI is in progress at the time of this update.
+Four application PRs (#582, #583, #584 and #586) have passed their required workflows and merged. Android PR #585's first unit-test run exposed a wall-clock validation test failure; validation was changed to strict LocalTime parsing, and the corrected run has passed unit tests while lint and isolated-emulator instrumentation continue.
 
 | Application | PR | Issue | Increment | Status |
 |---|---:|---|---|---|
-| Java / Spring Boot | [#582](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/582) | #222 | Reject equal quiet-hour boundaries at the learner preferences API boundary | Open; CI running |
-| Laravel compatibility | [#583](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/583) | #222, #226 | Match Java quiet-window validation and reject invalid preferences before persistence | Open; CI running |
-| Admin Web | [#584](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/584) | #187 | Require source title, valid access date and rights/permission notes in editorial readiness; expose authoring fields | Open; CI running |
+| Java / Spring Boot | [#582](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/582) | #222 | Reject equal quiet-hour boundaries at the learner preferences API boundary | Merged |
+| Laravel compatibility | [#583](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/583) | #222, #226 | Match Java quiet-window validation and reject invalid preferences before persistence | Merged |
+| Admin Web | [#584](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/584) | #187 | Require source title, valid access date and rights/permission notes in editorial readiness; expose authoring fields | Merged |
 | Android | [#585](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/585) | #222 | Validate reminder timezone, wall-clock values and quiet-window configuration before API writes | Open; CI running |
-| iOS | [#586](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/586) | #222 | Use calendar-day arithmetic for next reminder across daylight-saving transitions | Open; CI running |
+| iOS | [#586](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/586) | #222 | Use calendar-day arithmetic for next reminder across daylight-saving transitions | Merged |
 
 These are bounded acceptance-criteria increments. They do not complete notification delivery, device-token lifecycle, editorial server-side provenance enforcement, or the parent issues.
 
@@ -30,7 +30,7 @@ These are bounded acceptance-criteria increments. They do not complete notificat
 
 - PR #565 (iOS offline content release rollback guard) is **merged**; the stale "Open; CI pending" entry in the earlier follow-up section is corrected below.
 - Documentation PRs #563 and #566 are both merged.
-- Application PRs #567–#586 are merged except the currently open wave #582–#586.
+- Application PRs #567–#584 and #586 are merged; #585 remains open pending its complete Android CI run.
 - The repository still has 16 open issues and no GitHub milestone assignments. An overall M3 completion percentage cannot be calculated honestly from PR counts; M3 remains in progress and parent issues must remain open until their full acceptance criteria are satisfied.
 - Laravel remains compatibility-only; Spring Boot is the sole production writer.
 
