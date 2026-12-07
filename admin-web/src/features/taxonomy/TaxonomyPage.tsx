@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { CategoryItem, TechnologyItem } from "../../api/types";
-import { analyzeTaxonomyIntegrity, buildCategoryTree } from "./categoryTree";
+import { analyzeTaxonomyIntegrity, buildCategoryTree, getCategoryBranchIds } from "./categoryTree";
 import { summarizeTaxonomy } from "./taxonomySummary";
 
 const empty = { technologySlug: "", parentId: "", slug: "", name: "", sortOrder: "0" };
@@ -39,6 +39,8 @@ export function TaxonomyPage() {
   useEffect(() => { void load(); }, []);
   const visible = categories.filter(item => item.technologySlug === technology);
   const categoryRows = buildCategoryTree(visible, categorySearch, categoryStatus, collapsedCategoryIds);
+  const categoryBranchIds = getCategoryBranchIds(visible);
+  const filtersActive = categorySearch.trim() !== "" || categoryStatus !== "ALL";
   const summary = summarizeTaxonomy(visible);
   const integrity = analyzeTaxonomyIntegrity(visible);
   const parents = visible.filter(item => item.id !== editingId && item.status !== "ARCHIVED");
@@ -148,6 +150,12 @@ export function TaxonomyPage() {
         <select id="taxonomy-technology" aria-labelledby="taxonomy-categories-heading" value={technology} onChange={event => setTechnology(event.target.value)}>
           {technologies.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
         </select>
+        <div className="row-actions" aria-label="Curriculum tree controls">
+          <button type="button" className="button button-secondary" disabled={categoryBranchIds.length === 0 || filtersActive}
+            onClick={() => setCollapsedCategoryIds(new Set(categoryBranchIds))}>Collapse all</button>
+          <button type="button" className="button button-secondary" disabled={categoryBranchIds.length === 0 || collapsedCategoryIds.size === 0}
+            onClick={() => setCollapsedCategoryIds(new Set())}>Expand all</button>
+        </div>
         <div className="taxonomy-filters"><label>Search categories<input type="search" value={categorySearch} onChange={event => setCategorySearch(event.target.value)} placeholder="Name, slug or status" /></label><label>Status<select value={categoryStatus} onChange={event => setCategoryStatus(event.target.value)}><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select></label></div>
         {loading ? <p className="muted" role="status" aria-live="polite">Loading taxonomy…</p> : visible.length === 0 ?
           <p className="muted">No categories found for this technology.</p> :
