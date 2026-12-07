@@ -35,6 +35,14 @@ class LearnerReminderPreferencesControllerTest {
         assertEquals(400, error.getStatusCode().value());
     }
 
+    @Test void rejectsEqualQuietWindowBoundaries() {
+        var request = new LearnerReminderPreferencesController.ReminderPreferencesRequest(
+            true, "UTC", "19:00", "22:00", "22:00", 30, 5);
+        var error = assertThrows(ResponseStatusException.class, () ->
+            LearnerReminderPreferencesController.validate(request));
+        assertEquals(400, error.getStatusCode().value());
+    }
+
     @Test void boundsStudyGoals() {
         assertThrows(ResponseStatusException.class, () ->
             LearnerReminderPreferencesController.validate(new LearnerReminderPreferencesController.ReminderPreferencesRequest(
