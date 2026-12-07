@@ -84,3 +84,10 @@ export function analyzeTaxonomyIntegrity(categories: CategoryItem[]): TaxonomyIn
   for (const item of categories) visit(item.id);
   return { missingParentIds, cycleIds: [...cycleIds].sort(), duplicateSlugs };
 }
+
+
+/** Returns the stable set of category IDs that own at least one child row. */
+export function getCategoryBranchIds(categories: CategoryItem[]): string[] {
+  const ids = new Set(categories.map(item => item.id));
+  return [...new Set(categories.map(item => item.parentId).filter((id): id is string => id !== null && ids.has(id)))].sort();
+}
