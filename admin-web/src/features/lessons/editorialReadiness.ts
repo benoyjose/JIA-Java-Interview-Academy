@@ -30,7 +30,10 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
     (["exercise", "practice", "codingExercise", "designExercise"].includes(String(block.type))
       || (block.type === "markdown" && block.editorialRole === "practice")) && hasBody(block));
   const attribution = blocks.some(block => {
-    if (block.type !== "resourceLink" || !text(block.label)) return false;
+    if (block.type !== "resourceLink" || !text(block.label) || !text(block.sourceTitle)
+      || !text(block.licenseNotes) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(text(block.accessedAt))) return false;
+    const accessed = new Date(text(block.accessedAt) + "T00:00:00Z");
+    if (!Number.isFinite(accessed.getTime()) || accessed.toISOString().slice(0, 10) !== text(block.accessedAt)) return false;
     try {
       const url = new URL(text(block.url));
       return url.protocol === "https:" && !!url.hostname && !url.username && !url.password
@@ -48,6 +51,6 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
     { id: "practice", label: "Hands-on practice", ready: practice,
       detail: practice ? "A practice task is present." : "Add an exercise, coding task or design exercise." },
     { id: "attribution", label: "Attributed reference", ready: attribution,
-      detail: attribution ? "A labelled public HTTPS reference is present." : "Add a descriptive HTTPS reference and verify its provenance." },
+      detail: attribution ? "Reference title, access date and rights/permission notes are recorded." : "Add a labelled HTTPS reference, source title, valid access date and license/permission notes." },
   ];
 }
