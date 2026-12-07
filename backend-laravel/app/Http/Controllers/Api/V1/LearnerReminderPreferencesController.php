@@ -38,7 +38,7 @@ final class LearnerReminderPreferencesController
             'reminderTime' => ['required', 'date_format:H:i'],
             'quietStart' => ['nullable', 'date_format:H:i'],
             'quietEnd' => ['nullable', 'date_format:H:i'],
-            'dailyGoalMinutes' => ['required', 'integer', 'min:5', 'max:240'],
+            'dailyGoalMinutes' => ['required', 'integer', 'min:0', 'max:240'],
             'weeklyGoalDays' => ['required', 'integer', 'min:1', 'max:7'],
         ]);
         try {
