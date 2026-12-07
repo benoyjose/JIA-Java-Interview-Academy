@@ -16,19 +16,19 @@ public struct JIAReviewSlot:Sendable,Equatable {public let id:String;public let 
 public enum JIAReviewSchedulingPolicy {
  public static func due(_ signals:[JIAReviewSignal],now:Date,limit:Int=30)->[JIAReviewSlot] {
   guard (1...100).contains(limit) else{return []}
-  let ordered=signals.filter{
+  let ordered:[JIAReviewSlot]=signals.filter{
    !$0.id.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
     && $0.wrongAnswers>=0 && $0.correctStreak>=0 && (0...100).contains($0.confidence)
-  }.compactMap{s in
+  }.compactMap{s -> JIAReviewSlot? in
    let days=s.wrongAnswers>0 || s.confidence<50 || s.correctStreak==0 ? 1:(s.confidence<75 || s.correctStreak==1 ? 2:min(30,4*(1+min(6,s.correctStreak-2))))
    guard let last=s.lastReviewedAt else{return nil}
    let due=last.addingTimeInterval(Double(days)*86400)
    guard due<=now else{return nil}
    return JIAReviewSlot(id:s.id,dueAt:due,priority:min(100,50+s.wrongAnswers*10+(100-s.confidence)/2))
-  }.sorted{
-   if $0.priority != $1.priority{return $0.priority>$1.priority}
-   if $0.dueAt != $1.dueAt{return $0.dueAt<$1.dueAt}
-   return $0.id<$1.id
+  }.sorted{ (lhs:JIAReviewSlot,rhs:JIAReviewSlot) in
+   if lhs.priority != rhs.priority{return lhs.priority>rhs.priority}
+   if lhs.dueAt != rhs.dueAt{return lhs.dueAt<rhs.dueAt}
+   return lhs.id<rhs.id
   }
   var seen=Set<String>()
   return ordered.filter{seen.insert($0.id).inserted}.prefix(limit).map{$0}
