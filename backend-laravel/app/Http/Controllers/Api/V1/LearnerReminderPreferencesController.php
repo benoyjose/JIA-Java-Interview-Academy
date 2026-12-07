@@ -49,6 +49,9 @@ final class LearnerReminderPreferencesController
         if ($hasQuietStart !== $hasQuietEnd) {
             abort(422, 'quietStart and quietEnd must both be set or both be empty.');
         }
+        if ($hasQuietStart && $values['quietStart'] === $values['quietEnd']) {
+            abort(422, 'quietStart and quietEnd must differ.');
+        }
 
         DB::table('learner_reminder_preferences')->updateOrInsert(
             ['user_id' => $user->id],

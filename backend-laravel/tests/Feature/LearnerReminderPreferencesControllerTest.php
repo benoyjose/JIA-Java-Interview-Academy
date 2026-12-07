@@ -83,6 +83,21 @@ final class LearnerReminderPreferencesControllerTest extends TestCase
         (new LearnerReminderPreferencesController())->update($request);
     }
 
+    public function test_equal_quiet_window_boundaries_are_rejected_before_persistence(): void
+    {
+        $request = Request::create('/api/v1/me/reminder-preferences', 'PUT', [
+            'enabled' => true, 'timezone' => 'UTC', 'reminderTime' => '19:00',
+            'quietStart' => '22:00', 'quietEnd' => '22:00', 'dailyGoalMinutes' => 30, 'weeklyGoalDays' => 5,
+        ]);
+        $request->attributes->set('jia_user', (object) ['id' => self::USER]);
+        try {
+            (new LearnerReminderPreferencesController())->update($request);
+            self::fail('Expected equal quiet-hour boundaries to be rejected.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException) {
+            $this->assertDatabaseMissing('learner_reminder_preferences', ['user_id' => self::USER]);
+        }
+    }
+
     public function test_preferences_require_an_authenticated_learner(): void
     {
         $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
