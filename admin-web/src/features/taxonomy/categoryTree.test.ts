@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CategoryItem } from "../../api/types";
-import { analyzeTaxonomyIntegrity, buildCategoryTree } from "./categoryTree";
+import { analyzeTaxonomyIntegrity, buildCategoryTree, getCategoryBranchIds } from "./categoryTree";
 
 const item = (id: string, name: string, parentId: string | null, sortOrder = 0, status = "ACTIVE"): CategoryItem => ({
   id, name, parentId, parentSlug: null, technologyId: "t", technologySlug: "java",
@@ -50,6 +50,19 @@ describe("buildCategoryTree", () => {
   });
 });
 
+
+describe("getCategoryBranchIds", () => {
+  it("returns only parent categories in stable order and ignores dangling parent references", () => {
+    expect(getCategoryBranchIds([
+      item("child-z", "Child Z", "z-parent"), item("z-parent", "Z parent", null),
+      item("child-a", "Child A", "a-parent"), item("a-parent", "A parent", null),
+      item("orphan", "Orphan", "missing"),
+    ])).toEqual(["a-parent", "z-parent"]);
+  });
+  it("returns an empty list for a flat taxonomy", () => {
+    expect(getCategoryBranchIds([item("one", "One", null), item("two", "Two", null)])).toEqual([]);
+  });
+});
 
 describe("analyzeTaxonomyIntegrity", () => {
   it("reports missing parents, parent cycles and duplicate slugs deterministically", () => {
