@@ -42,6 +42,30 @@ class StudyGoalPreferencesTest {
     }
 
     @Test
+    fun rejectsInvalidReminderTimezoneAndWallClockValues() {
+        assertThrows(IllegalArgumentException::class.java) {
+            StudyGoalPreferences(timezone = "PST").validateReminderSettings()
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            StudyGoalPreferences(reminderTime = "25:00").validateReminderSettings()
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            StudyGoalPreferences(quietStart = "22:00").validateReminderSettings()
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            StudyGoalPreferences(quietStart = "22:00", quietEnd = "22:00").validateReminderSettings()
+        }
+    }
+
+    @Test
+    fun acceptsValidOvernightReminderWindow() {
+        val preferences = StudyGoalPreferences(
+            timezone = "Asia/Kolkata", reminderTime = "20:30", quietStart = "22:00", quietEnd = "07:00"
+        )
+        assertEquals(preferences, preferences.validateReminderSettings())
+    }
+
+    @Test
     fun rejectsGoalsOutsideServerValidationBounds() {
         val current = StudyGoalPreferences()
         assertEquals(0, current.withGoals(0, 5).dailyGoalMinutes)

@@ -7,6 +7,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalTime
+import java.time.ZoneId
 
 data class StudyGoalPreferences(
     val enabled: Boolean = false,
@@ -21,6 +23,33 @@ data class StudyGoalPreferences(
         require(dailyMinutes in 0..240) { "Daily study goal must be between 0 and 240 minutes." }
         require(weeklyDays in 1..7) { "Weekly study goal must be between 1 and 7 days." }
         return copy(dailyGoalMinutes = dailyMinutes, weeklyGoalDays = weeklyDays)
+    }
+
+    fun validateReminderSettings(): StudyGoalPreferences {
+        val zone = runCatching { ZoneId.of(timezone) }.getOrNull()
+        require(zone != null && (timezone == "UTC" || timezone.contains('/') || timezone == "GMT")) {
+            "Timezone must be a valid IANA zone."
+        }
+        require(isValidWallClock(reminderTime)) {
+            "Reminder time must use HH:mm."
+        }
+        val hasStart = quietStart.isNotBlank()
+        val hasEnd = quietEnd.isNotBlank()
+        require(hasStart == hasEnd) { "Quiet start and end must both be set or both be empty." }
+        if (hasStart) {
+            require(isValidWallClock(quietStart) && isValidWallClock(quietEnd)) {
+                "Quiet hours must use HH:mm."
+            }
+            require(LocalTime.parse(quietStart) != LocalTime.parse(quietEnd)) {
+                "Quiet start and end must differ."
+            }
+        }
+        return this
+    }
+
+    private fun isValidWallClock(value: String): Boolean {
+        val parsed = runCatching { LocalTime.parse(value) }.getOrNull() ?: return false
+        return parsed.toString() == value
     }
 
     fun toJson(): JSONObject = JSONObject()
@@ -62,6 +91,7 @@ class StudyGoalPreferencesRepository(private val context: Context) {
     private fun request(baseUrl: String, method: String, body: JSONObject?): StudyGoalPreferences {
         val token = SecureSessionStore(context).accessToken()?.takeIf(String::isNotBlank)
             ?: throw IllegalStateException("Sign in to manage your study goals.")
+        if (body != null) StudyGoalPreferences.fromJson(body).validateReminderSettings()
         val connection = (URL(baseUrl.trimEnd('/') + "/api/v1/me/reminder-preferences")
             .openConnection() as HttpURLConnection).apply {
             requestMethod = method
