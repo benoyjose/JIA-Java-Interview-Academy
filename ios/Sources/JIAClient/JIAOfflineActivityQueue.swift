@@ -30,6 +30,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     // The queue is shared by sync and UI tasks; serialize read-modify-write cycles so
     // concurrent enqueue/acknowledge calls cannot overwrite each other's snapshots.
     private let lock = NSRecursiveLock()
+    // Never replace unreadable persisted queue data with an empty state implicitly.
+    private var storageCorrupted = false
     public let maximumPendingItems: Int
 
     public init(fileURL: URL? = nil, maximumPendingItems: Int = 2_000) {
@@ -68,6 +70,25 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     }
 
     /// Pending coalesced records across progress and bookmark queues.
+    public var hasCorruptedStorage: Bool { withLock { _ = load(); return storageCorrupted } }
+
+    /// Explicitly discards an unreadable queue file after the learner chooses to reset local activity.
+    @discardableResult
+    public func resetCorruptedStorage() -> Bool {
+        withLock {
+            guard storageCorrupted else { return true }
+            do {
+                if FileManager.default.fileExists(atPath: fileURL.path) {
+                    try FileManager.default.removeItem(at: fileURL)
+                }
+                storageCorrupted = false
+                return true
+            } catch {
+                return false
+            }
+        }
+    }
+
     public var pendingCount: Int { withLock { let state = load(); return state.progress.count + state.bookmarks.count } }
     public var isAtCapacity: Bool { withLock { let state = load(); return state.progress.count + state.bookmarks.count >= maximumPendingItems } }
 
@@ -149,8 +170,15 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     private func now() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
     private func load() -> QueueState {
-        guard let data = try? Data(contentsOf: fileURL),
-              var state = try? decoder.decode(QueueState.self, from: data) else { return QueueState() }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return QueueState() }
+        guard let data = try? Data(contentsOf: fileURL) else {
+            storageCorrupted = true
+            return QueueState()
+        }
+        guard var state = try? decoder.decode(QueueState.self, from: data) else {
+            storageCorrupted = true
+            return QueueState()
+        }
         // One-time migration for queue files written before stable event IDs existed.
         // Persist generated IDs immediately so a process restart cannot change a retry body.
         var migrated = false
@@ -172,6 +200,8 @@ public final class JIAOfflineActivityQueue: @unchecked Sendable {
     }
 
     private func save(_ state: QueueState) -> Bool {
+        // Keep the original bytes intact until an explicit reset acknowledges data loss.
+        guard !storageCorrupted else { return false }
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                    withIntermediateDirectories: true)
