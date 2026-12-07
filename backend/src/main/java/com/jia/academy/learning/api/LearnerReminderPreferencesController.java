@@ -90,6 +90,8 @@ public class LearnerReminderPreferencesController {
             badRequest("quietStart and quietEnd must both be set or both be empty");
         if (!blank(request.quietStart()) && request.quietStart().equals(request.quietEnd()))
             badRequest("quietStart and quietEnd must differ");
+        if (!blank(request.quietStart()) && request.quietStart().equals(request.quietEnd()))
+            badRequest("quietStart and quietEnd must differ");
     }
 
     private static Map<String, Object> defaultPreferences() {
