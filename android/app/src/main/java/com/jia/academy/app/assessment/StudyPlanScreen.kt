@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
@@ -28,19 +30,23 @@ fun StudyPlanScreen(plan: JiaStudyPlan, modifier: Modifier = Modifier) {
   )
    if (plan.tasks.isEmpty()) Text("Great work—no weak topics or unfinished lessons were returned.")
    plan.tasks.forEachIndexed { index, task ->
-    Text((index + 1).toString() + ". " + task.title + " · " + task.minutes + " min", style = MaterialTheme.typography.bodyMedium)
-    Text(task.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (task.unlocksLessonSlugs.isNotEmpty()) {
-     Text("Unlocks: " + task.unlocksLessonSlugs.joinToString(), style = MaterialTheme.typography.labelSmall)
+    Column(Modifier.semantics(mergeDescendants = true) {
+     contentDescription = StudyPlanTaskAccessibility.summary(task)
+    }) {
+     Text((index + 1).toString() + ". " + task.title + " · " + task.minutes + " min", style = MaterialTheme.typography.bodyMedium)
+     Text(task.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+     if (task.unlocksLessonSlugs.isNotEmpty()) {
+      Text("Unlocks: " + task.unlocksLessonSlugs.joinToString(), style = MaterialTheme.typography.labelSmall)
+     }
+     task.offlineAvailable?.let { available ->
+      Text(
+       if (available) "Available offline" else "Not downloaded · connect to open this lesson",
+       style = MaterialTheme.typography.labelSmall,
+       color = MaterialTheme.colorScheme.onSurfaceVariant
+      )
+     }
+     task.dueAt?.take(10)?.let { dueDate -> Text("Due: " + dueDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
     }
-    task.offlineAvailable?.let { available ->
-     Text(
-      if (available) "Available offline" else "Not downloaded · connect to open this lesson",
-      style = MaterialTheme.typography.labelSmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant
-     )
-    }
-    task.dueAt?.take(10)?.let { dueDate -> Text("Due: " + dueDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
    }
   }
  }
