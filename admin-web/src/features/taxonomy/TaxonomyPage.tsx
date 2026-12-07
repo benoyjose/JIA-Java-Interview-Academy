@@ -125,7 +125,7 @@ export function TaxonomyPage() {
         <div><button className="text-button" aria-label={`Edit technology ${item.name}`} onClick={() => editTechnology(item)} disabled={item.status === "ARCHIVED"}>Edit</button>
           <button className="text-button danger-text" aria-label={`Archive technology ${item.name}`} onClick={() => void archiveTechnology(item)} disabled={item.status === "ARCHIVED"}>Archive</button></div>
       </div>)}</div>
-      <form className="technology-form" onSubmit={event => void saveTechnology(event)}>
+      <form className="technology-form" aria-busy={technologySaving} onSubmit={event => void saveTechnology(event)}>
         <h3>{editingTechnologyId ? "Edit technology" : "Add technology"}</h3>
         <div className="technology-fields">
           <label>Name<input required maxLength={140} value={technologyForm.name} onChange={event => setTechnologyForm(v => ({ ...v, name: event.target.value }))} /></label>
@@ -174,7 +174,7 @@ export function TaxonomyPage() {
               <button className="text-button danger-text" aria-label={`Archive category ${item.name}`} onClick={() => void archive(item)} disabled={item.status === "ARCHIVED"}>Archive</button></td>
           </tr>)}</tbody></table></div>}
       </div>
-      <form className="panel editor-form" onSubmit={event => void save(event)}>
+      <form className="panel editor-form" aria-busy={saving} onSubmit={event => void save(event)}>
         <div className="panel-heading"><h2>{editingId ? "Edit category" : "New category"}</h2>
           {editingId && <button type="button" className="text-button" onClick={reset}>Cancel edit</button>}</div>
         <label>Technology<select required value={form.technologySlug} onChange={event => setForm(v => ({ ...v, technologySlug: event.target.value, parentId: "" }))}>
