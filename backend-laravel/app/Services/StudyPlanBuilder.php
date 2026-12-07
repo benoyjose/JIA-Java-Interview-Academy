@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use DateTimeImmutable;
+
 final class StudyPlanBuilder
 {
     /**
@@ -107,6 +109,7 @@ final class StudyPlanBuilder
         usort($tasks, static function (array $a, array $b): int {
             foreach ([
                 ['priority', -1],
+                ['dueAt', 1],
                 ['kind', 1],
                 ['topicSlug', 1],
                 ['lessonSlug', 1],
@@ -114,9 +117,17 @@ final class StudyPlanBuilder
             ] as [$key, $direction]) {
                 $left = $a[$key] ?? '';
                 $right = $b[$key] ?? '';
-                $comparison = is_numeric($left) && is_numeric($right)
-                    ? ((float) $left <=> (float) $right)
-                    : strcmp((string) $left, (string) $right);
+                if ($key === 'dueAt') {
+                    $leftDue = isset($a['dueAt']) ? new DateTimeImmutable((string) $a['dueAt']) : null;
+                    $rightDue = isset($b['dueAt']) ? new DateTimeImmutable((string) $b['dueAt']) : null;
+                    $comparison = $leftDue === null
+                        ? ($rightDue === null ? 0 : 1)
+                        : ($rightDue === null ? -1 : ($leftDue <=> $rightDue));
+                } else {
+                    $comparison = is_numeric($left) && is_numeric($right)
+                        ? ((float) $left <=> (float) $right)
+                        : strcmp((string) $left, (string) $right);
+                }
                 if ($comparison !== 0) {
                     return $comparison * $direction;
                 }
