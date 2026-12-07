@@ -93,7 +93,7 @@ final class LearnerReminderPreferencesControllerTest extends TestCase
         try {
             (new LearnerReminderPreferencesController())->update($request);
             self::fail('Expected equal quiet-hour boundaries to be rejected.');
-        } catch (\\Symfony\\Component\\HttpKernel\\Exception\\HttpException) {
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException) {
             $this->assertDatabaseMissing('learner_reminder_preferences', ['user_id' => self::USER]);
         }
     }
