@@ -3,6 +3,9 @@ package com.jia.academy.learning.service;
 import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
+import java.time.Instant;
+import java.time.Clock;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
@@ -117,6 +120,20 @@ class ProgressEventValidationTest {
                 "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\" \",\"confidencePercent\":50}")));
         assertThrows(ResponseStatusException.class, () -> ProgressEventService.validateConfidenceEvent(
                 "CONFIDENCE_RECORDED", mapper.readTree("{\"topicSlug\":\"streams\",\"confidencePercent\":\"50\"}")));
+    }
+
+    @Test void occurredAtFutureSkewUsesAnExactDeterministicFiveMinuteBoundary() {
+        Instant now = Instant.parse("2026-12-07T10:00:00Z");
+        Clock clock = Clock.fixed(now, ZoneOffset.UTC);
+
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(now, clock));
+        assertDoesNotThrow(() -> ProgressEventService.validateOccurredAt(now.plusSeconds(300), clock));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateOccurredAt(now.plusSeconds(301), clock));
+        assertThrows(ResponseStatusException.class,
+                () -> ProgressEventService.validateOccurredAt(null, clock));
+        assertThrows(IllegalArgumentException.class,
+                () -> ProgressEventService.validateOccurredAt(now, null));
     }
 
     @Test void batchCannotReuseEventIdForDifferentPayload() throws Exception {

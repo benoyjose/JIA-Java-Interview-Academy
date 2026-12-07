@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.security.CurrentUser;
 import java.time.Instant;
+import java.time.Clock;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -132,10 +133,18 @@ public class ProgressEventService {
 
     /** Reject client timestamps more than five minutes ahead of server time. */
     static void validateOccurredAt(Instant occurredAt) {
+        validateOccurredAt(occurredAt, Clock.systemUTC());
+    }
+
+    /** Clock-injected variant keeps the five-minute future-skew boundary deterministic in tests. */
+    static void validateOccurredAt(Instant occurredAt, Clock clock) {
         if (occurredAt == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "occurredAt is required");
         }
-        if (occurredAt.isAfter(Instant.now().plusSeconds(300))) {
+        if (clock == null) {
+            throw new IllegalArgumentException("clock is required");
+        }
+        if (occurredAt.isAfter(clock.instant().plusSeconds(300))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event timestamp exceeds allowed clock skew");
         }
     }
