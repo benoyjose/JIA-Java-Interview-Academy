@@ -1,3 +1,41 @@
+# M3 follow-up waves — 2026-12-07
+
+## Verified merged wave — PRs #577–#581
+
+All five application PRs were merged after their required checks passed. Android PR #580 initially failed 38 unrelated Robolectric-backed unit tests because the test runner could not download instrumented Android framework artifacts. The test configuration was updated to use Google's Maven Central mirror with an override property; the rerun passed both Android unit tests and isolated-emulator instrumentation.
+
+| Application | PR | Scope | Status |
+|---|---:|---|---|
+| Java / Spring Boot | [#577](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/577) | Timezone-aware reminder scheduling policy and quiet-window validation | Merged |
+| Laravel compatibility | [#578](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/578) | Canonical IANA timezone validation for reminder scheduling | Merged |
+| Admin Web | [#579](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/579) | Screen-reader semantics for mastery metrics | Merged |
+| Android | [#580](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/580) | Reject incomplete/equal quiet-hour settings; deterministic DST policy behavior | Merged |
+| iOS | [#581](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/581) | Validate quiet-hour configuration | Merged |
+
+## Current implementation wave — PRs #582–#586
+
+Five new application PRs are open; CI is in progress at the time of this update.
+
+| Application | PR | Issue | Increment | Status |
+|---|---:|---|---|---|
+| Java / Spring Boot | [#582](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/582) | #222 | Reject equal quiet-hour boundaries at the learner preferences API boundary | Open; CI running |
+| Laravel compatibility | [#583](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/583) | #222, #226 | Match Java quiet-window validation and reject invalid preferences before persistence | Open; CI running |
+| Admin Web | [#584](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/584) | #187 | Require source title, valid access date and rights/permission notes in editorial readiness; expose authoring fields | Open; CI running |
+| Android | [#585](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/585) | #222 | Validate reminder timezone, wall-clock values and quiet-window configuration before API writes | Open; CI running |
+| iOS | [#586](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/586) | #222 | Use calendar-day arithmetic for next reminder across daylight-saving transitions | Open; CI running |
+
+These are bounded acceptance-criteria increments. They do not complete notification delivery, device-token lifecycle, editorial server-side provenance enforcement, or the parent issues.
+
+## Tracking corrections and current milestone status
+
+- PR #565 (iOS offline content release rollback guard) is **merged**; the stale "Open; CI pending" entry in the earlier follow-up section is corrected below.
+- Documentation PRs #563 and #566 are both merged.
+- Application PRs #567–#586 are merged except the currently open wave #582–#586.
+- The repository still has 16 open issues and no GitHub milestone assignments. An overall M3 completion percentage cannot be calculated honestly from PR counts; M3 remains in progress and parent issues must remain open until their full acceptance criteria are satisfied.
+- Laravel remains compatibility-only; Spring Boot is the sole production writer.
+
+---
+
 # Project milestone status
 
 ## M3 wave 1 closure and next acceptance-criteria increment — 2026-12-06
@@ -16,7 +54,7 @@ This closes the initial M3 PR wave only. The repository still has **16 open issu
 
 ## Follow-up acceptance-criteria batch — 2026-12-06
 
-The follow-up batch has **six feature PRs merged**, one documentation PR merged, and one new iOS content-integrity PR awaiting CI. These are acceptance-criteria increments, not closure of their parent issues.
+The follow-up batch has **seven feature PRs merged** (#558–#562, #564 and #565) and documentation PRs #563 and #566 merged. These are acceptance-criteria increments, not closure of their parent issues.
 
 | Application | PR | Issue | Increment | Status |
 |---|---:|---|---|---|
@@ -27,9 +65,9 @@ The follow-up batch has **six feature PRs merged**, one documentation PR merged,
 | Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision | Merged |
 | Documentation | [#563](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/563) | Project tracking | Record M3 wave and offline protocol evidence | Merged |
 | Laravel compatibility | [#564](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/564) | #186, #226 | Remove hard-coded academy UUID; scope study-plan queries to registered request context | Merged |
-| iOS | [#565](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/565) | #219 | Reject older offline content release activation at the storage boundary; preserve active content | Open; CI pending |
+| iOS | [#565](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/565) | #219 | Reject older offline content release activation at the storage boundary; preserve active content | Merged |
 
-PRs #559 and #564 both passed their complete required workflows before squash merge. #559 passed Android unit tests, lint, debug/release APK assembly and isolated-emulator instrumentation. #564 passed Laravel application boot, PostgreSQL migrations and rollback/reapply validation, dependency audit, PHP syntax and feature tests. PR #565 adds a storage-layer rollback guard that protects callers other than the sync service; merge only after iOS Client CI passes.
+PRs #559 and #564 passed their complete required workflows before squash merge. #559 passed Android unit tests, lint, debug/release APK assembly and isolated-emulator instrumentation. #564 passed Laravel application boot, PostgreSQL migrations and rollback/reapply validation, dependency audit, PHP syntax and feature tests. PR #565 added a storage-layer rollback guard that protects callers other than the sync service and was merged after iOS Client CI passed.
 
 The initial M3 wave remains **20/20 PRs merged**. The follow-up work improves specific acceptance criteria, but the parent issues remain open until their complete definitions are satisfied. The repository currently has 16 open issues and no GitHub milestone assignments, so an overall milestone completion percentage cannot be calculated from repository metadata.
 
