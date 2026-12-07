@@ -1,5 +1,30 @@
 # Project milestone status
 
+## M3 follow-up delivery — 2026-12-07
+
+The next five-application reminder increment **#577–#581 is fully merged** after each PR's required workflows passed. Android PR #580 initially exposed Robolectric framework-artifact download failures across unrelated unit tests; the CI test repository was redirected to Google's Maven Central mirror, after which both Android unit tests and isolated-emulator instrumentation passed.
+
+| Application | PR | Increment | Status |
+|---|---:|---|---|
+| Java / Spring Boot | [#577](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/577) | Timezone-aware daily reminder scheduling and quiet-window handling | Merged |
+| Laravel compatibility | [#578](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/578) | Canonical IANA timezone validation for reminder scheduling | Merged |
+| Admin Web | [#579](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/579) | Screen-reader semantics for mastery metrics | Merged |
+| Android | [#580](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/580) | Reject incomplete and empty quiet-hour settings | Merged |
+| iOS | [#581](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/581) | Validate reminder quiet-hour configuration | Merged |
+
+The next five-application study-plan and taxonomy increment is open as PRs **#587–#591**. All five are mergeable and their applicable CI workflows have started; none is merged yet.
+
+| Application | PR | Increment | Related issues | Status |
+|---|---:|---|---|---|
+| Java / Spring Boot | [#587](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/587) | Order equal-priority review tasks by earliest due instant | #186 | CI running |
+| Laravel compatibility | [#588](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/588) | Match Java due-review ordering using parsed timestamps | #186, #226 | CI running |
+| Admin Web | [#589](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/589) | Bulk expand/collapse controls for the curriculum taxonomy tree | #190, #196 | CI running |
+| Android | [#590](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/590) | Group study-plan task details into a single TalkBack announcement | #186, #196 | CI queued/running |
+| iOS | [#591](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/591) | Preserve and display due dates, reason codes, prerequisite unlocks and offline availability | #186, #8 | CI running |
+
+These are scoped acceptance-criteria increments, not parent-issue closures. M3 remains in progress. The PR target completion figures above must not be represented as overall milestone completion; issue-level completion requires satisfying each complete acceptance definition. Laravel remains compatibility-only and Spring Boot remains the sole production writer.
+
+
 ## M3 wave 1 closure and next acceptance-criteria increment — 2026-12-06
 
 The initial M3 parallel wave is fully merged: **20/20 PRs merged**, four PRs per application. The final two PRs (#537 Admin and #540 Android) initially failed in CI; failed jobs were rerun successfully and both PRs were squash-merged after all workflows passed.
@@ -27,9 +52,9 @@ The follow-up batch has **six feature PRs merged**, one documentation PR merged,
 | Admin Web | [#562](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/562) | #187 | Require source attribution and approval tied to the exact current lesson revision | Merged |
 | Documentation | [#563](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/563) | Project tracking | Record M3 wave and offline protocol evidence | Merged |
 | Laravel compatibility | [#564](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/564) | #186, #226 | Remove hard-coded academy UUID; scope study-plan queries to registered request context | Merged |
-| iOS | [#565](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/565) | #219 | Reject older offline content release activation at the storage boundary; preserve active content | Open; CI pending |
+| iOS | [#565](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/565) | #219 | Reject older offline content release activation at the storage boundary; preserve active content | Merged |
 
-PRs #559 and #564 both passed their complete required workflows before squash merge. #559 passed Android unit tests, lint, debug/release APK assembly and isolated-emulator instrumentation. #564 passed Laravel application boot, PostgreSQL migrations and rollback/reapply validation, dependency audit, PHP syntax and feature tests. PR #565 adds a storage-layer rollback guard that protects callers other than the sync service; merge only after iOS Client CI passes.
+PRs #559 and #564 both passed their complete required workflows before squash merge. #559 passed Android unit tests, lint, debug/release APK assembly and isolated-emulator instrumentation. #564 passed Laravel application boot, PostgreSQL migrations and rollback/reapply validation, dependency audit, PHP syntax and feature tests. PR #565 added a storage-layer rollback guard that protects callers other than the sync service; iOS Client CI passed and the PR was squash-merged.
 
 The initial M3 wave remains **20/20 PRs merged**. The follow-up work improves specific acceptance criteria, but the parent issues remain open until their complete definitions are satisfied. The repository currently has 16 open issues and no GitHub milestone assignments, so an overall milestone completion percentage cannot be calculated from repository metadata.
 
