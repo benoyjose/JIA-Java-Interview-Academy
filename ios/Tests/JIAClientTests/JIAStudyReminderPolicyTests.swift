@@ -16,7 +16,6 @@ final class JIAStudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(calendar.component(.hour, from: next), 20)
         XCTAssertEqual(calendar.component(.minute, from: next), 0)
     }
-
     func testReminderInsideOvernightQuietWindowMovesToNextMorningBoundary() {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
         let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 6))!
@@ -25,7 +24,6 @@ final class JIAStudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: next), 25)
         XCTAssertEqual(calendar.component(.hour, from: next), 8)
     }
-
     func testPastReminderMovesToTomorrowInConfiguredCalendar() {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
         let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 24, hour: 9))!
@@ -34,17 +32,20 @@ final class JIAStudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: next), 25)
         XCTAssertEqual(calendar.component(.hour, from: next), 8)
     }
-
     func testInvalidClockComponentsNeverSchedule() {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
         let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 9))!
-        XCTAssertNil(JIAStudyReminderPolicy.nextDate(
-            preferences: JIAStudyReminderPreferences(enabled: true, hour: 24, minute: 0),
-            now: now, calendar: calendar
-        ))
-        XCTAssertNil(JIAStudyReminderPolicy.nextDate(
-            preferences: JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 60),
-            now: now, calendar: calendar
-        ))
+        XCTAssertNil(JIAStudyReminderPolicy.nextDate(preferences: JIAStudyReminderPreferences(enabled: true, hour: 24, minute: 0), now: now, calendar: calendar))
+        XCTAssertNil(JIAStudyReminderPolicy.nextDate(preferences: JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 60), now: now, calendar: calendar))
+    }
+    func testIncompleteOrInvalidQuietWindowNeverSchedules() {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 9))!
+        let invalid = [
+            JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 0, quietStartMinute: 22 * 60),
+            JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 0, quietStartMinute: 8 * 60, quietEndMinute: 8 * 60),
+            JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 0, quietStartMinute: 1500, quietEndMinute: 8 * 60)
+        ]
+        invalid.forEach { XCTAssertNil(JIAStudyReminderPolicy.nextDate(preferences: $0, now: now, calendar: calendar)) }
     }
 }
