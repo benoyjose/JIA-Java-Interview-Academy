@@ -43,4 +43,16 @@ final class StudyPlanBuilderTest extends TestCase
             self::assertSame(10, $plan[0]['minutes']);
         }
     }
+
+    public function test_equal_priority_reviews_are_ordered_by_earliest_due_instant(): void
+    {
+        $plan = (new StudyPlanBuilder())->build([], [], 30, [], [
+            ['lessonSlug' => 'z-review', 'topicSlug' => 'java', 'title' => 'Review',
+                'dueAt' => '2026-12-10T09:00:00Z'],
+            ['lessonSlug' => 'a-review', 'topicSlug' => 'java', 'title' => 'Review',
+                'dueAt' => '2026-12-08T09:00:00Z'],
+        ]);
+
+        self::assertSame(['a-review', 'z-review'], array_column($plan, 'lessonSlug'));
+    }
 }
