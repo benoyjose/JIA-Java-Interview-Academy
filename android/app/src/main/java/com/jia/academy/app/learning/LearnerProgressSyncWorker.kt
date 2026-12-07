@@ -218,6 +218,10 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
     }
 }
 
+internal object LearnerSyncSchedulingPolicy {
+    val existingWorkPolicy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP
+}
+
 object LearnerSyncScheduler {
     fun enqueue(context: Context, baseUrl: String) {
         val request = OneTimeWorkRequestBuilder<LearnerProgressSyncWorker>()
@@ -227,7 +231,9 @@ object LearnerSyncScheduler {
             .build()
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
             LearnerProgressSyncWorker.UNIQUE_WORK_NAME,
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            // One worker drains the complete durable queue. Appending one worker per
+            // enqueue can build an unbounded chain when progress changes rapidly.
+            LearnerSyncSchedulingPolicy.existingWorkPolicy,
             request
         )
     }
