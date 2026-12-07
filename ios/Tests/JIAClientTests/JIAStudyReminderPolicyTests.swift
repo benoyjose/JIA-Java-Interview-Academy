@@ -32,6 +32,18 @@ final class JIAStudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: next), 25)
         XCTAssertEqual(calendar.component(.hour, from: next), 8)
     }
+    func testTomorrowIsResolvedByCalendarAcrossSpringForwardDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 3, day: 28, hour: 23, minute: 30))!
+        let preferences = JIAStudyReminderPreferences(enabled: true, hour: 8, minute: 0)
+        let next = JIAStudyReminderPolicy.nextDate(preferences: preferences, now: now, calendar: calendar)!
+        XCTAssertEqual(calendar.component(.year, from: next), 2026)
+        XCTAssertEqual(calendar.component(.month, from: next), 3)
+        XCTAssertEqual(calendar.component(.day, from: next), 29)
+        XCTAssertEqual(calendar.component(.hour, from: next), 8)
+    }
+
     func testInvalidClockComponentsNeverSchedule() {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
         let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 9))!

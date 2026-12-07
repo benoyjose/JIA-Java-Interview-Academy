@@ -24,7 +24,8 @@ public enum JIAStudyReminderPolicy {
         var components = DateComponents(); components.hour = preferences.hour; components.minute = preferences.minute
         var candidate = calendar.nextDate(after: today.addingTimeInterval(-1), matching: components, matchingPolicy: .nextTime, repeatedTimePolicy: .first, direction: .forward)
         if let first = candidate, first <= now {
-            candidate = calendar.nextDate(after: today.addingTimeInterval(24 * 60 * 60 - 1), matching: components, matchingPolicy: .nextTime, repeatedTimePolicy: .first, direction: .forward)
+            guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
+            candidate = calendar.nextDate(after: tomorrow.addingTimeInterval(-1), matching: components, matchingPolicy: .nextTime, repeatedTimePolicy: .first, direction: .forward)
         }
         guard let date = candidate else { return nil }
         let local = calendar.dateComponents([.hour, .minute], from: date)
