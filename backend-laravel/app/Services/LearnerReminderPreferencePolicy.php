@@ -16,7 +16,7 @@ final class LearnerReminderPreferencePolicy
   if($start!==null){self::wallClock($start,'Quiet start');self::wallClock($end,'Quiet end');if($start===$end)throw new InvalidArgumentException('Quiet start and end must differ.');}
   $daily=filter_var($values['dailyGoalMinutes']??null,FILTER_VALIDATE_INT);
   $weekly=filter_var($values['weeklyGoalDays']??null,FILTER_VALIDATE_INT);
-  if($daily===false||$daily<5||$daily>240)throw new InvalidArgumentException('Daily goal must be between 5 and 240 minutes.');
+  if($daily===false||$daily<0||$daily>240)throw new InvalidArgumentException('Daily goal must be between 0 and 240 minutes.');
   if($weekly===false||$weekly<1||$weekly>7)throw new InvalidArgumentException('Weekly goal must be between 1 and 7 days.');
  }
  private static function wallClock(mixed $value,string $label):void
