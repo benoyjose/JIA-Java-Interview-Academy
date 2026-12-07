@@ -34,4 +34,16 @@ class StudyReminderPolicyTest {
         val next = StudyReminderPolicy.nextOccurrence(p, LocalDateTime.of(2026, 11, 25, 9, 0), ZoneId.of("Asia/Kolkata"))
         assertEquals(LocalDateTime.of(2026, 11, 26, 8, 0), next)
     }
+
+    @Test fun incompleteOrEmptyQuietWindowIsRejected() {
+        val now = LocalDateTime.of(2026, 11, 25, 9, 0)
+        assertNull(StudyReminderPolicy.nextOccurrence(StudyReminderPolicy.Preferences(true, LocalTime.of(8, 0), LocalTime.of(22, 0), null), now, ZoneId.of("UTC")))
+        assertNull(StudyReminderPolicy.nextOccurrence(StudyReminderPolicy.Preferences(true, LocalTime.of(8, 0), LocalTime.of(8, 0), LocalTime.of(8, 0)), now, ZoneId.of("UTC")))
+    }
+
+    @Test fun daylightSavingGapResolvesToFirstValidLocalTime() {
+        val p = StudyReminderPolicy.Preferences(true, LocalTime.of(2, 30), null, null)
+        val next = StudyReminderPolicy.nextOccurrence(p, LocalDateTime.of(2026, 3, 29, 0, 0), ZoneId.of("Europe/Berlin"))
+        assertEquals(LocalDateTime.of(2026, 3, 29, 3, 30), next)
+    }
 }
