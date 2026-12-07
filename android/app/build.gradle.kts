@@ -46,11 +46,13 @@ android {
     }
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+val robolectricRepository = providers.gradleProperty("ROBOLECTRIC_DEPENDENCY_REPO_URL")
+    .orElse("https://maven-central.storage-download.googleapis.com/maven2")
 tasks.withType<Test>().configureEach {
     // Robolectric downloads instrumented Android framework jars at test runtime.
-    // Use Maven Central's canonical hostname rather than repo1.maven.org, which
-    // was returning HTTP 429 to GitHub-hosted runners.
-    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+    // Use Google's Maven Central mirror to avoid intermittent Maven Central
+    // throttling on hosted CI runners; allow an explicit override for local/CI use.
+    systemProperty("robolectric.dependency.repo.url", robolectricRepository.get())
 }
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
