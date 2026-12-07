@@ -227,7 +227,9 @@ object LearnerSyncScheduler {
             .build()
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
             LearnerProgressSyncWorker.UNIQUE_WORK_NAME,
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            // One worker drains the complete durable queue. Appending one worker per
+            // enqueue can build an unbounded chain when progress changes rapidly.
+            ExistingWorkPolicy.KEEP,
             request
         )
     }
