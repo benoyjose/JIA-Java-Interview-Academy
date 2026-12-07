@@ -46,10 +46,16 @@ final class LearnerReminderScheduleTest extends TestCase
         (new LearnerReminderSchedule())->nextAt('25:90', 'Asia/Kolkata', CarbonImmutable::now());
     }
 
-    public function testRejectsInvalidTimezone(): void
+    public function testRejectsInvalidTimezoneAndNonIanaAliases(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        (new LearnerReminderSchedule())->nextAt('08:00', 'Not/AZone', CarbonImmutable::now());
+        foreach (['Not/AZone', 'PST', '+05:30'] as $timezone) {
+            try {
+                (new LearnerReminderSchedule())->nextAt('08:00', $timezone, CarbonImmutable::now());
+                self::fail('Expected a canonical IANA timezone to be required');
+            } catch (InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
     }
 
     public function testQuietWindowMustBeValidAndPaired(): void
