@@ -18,6 +18,24 @@ final class JIAOfflineActivityQueueTests: XCTestCase {
         super.tearDown()
     }
 
+
+    func testCorruptQueueFileIsPreservedUntilExplicitReset() throws {
+        let original = Data("{not-valid-json".utf8)
+        try original.write(to: fileURL)
+
+        let recovered = JIAOfflineActivityQueue(fileURL: fileURL)
+        XCTAssertTrue(recovered.hasCorruptedStorage)
+        XCTAssertFalse(recovered.enqueueBookmark(slug: "must-not-overwrite", bookmarked: true))
+        XCTAssertEqual(try Data(contentsOf: fileURL), original)
+        XCTAssertEqual(recovered.pendingCount, 0)
+        XCTAssertTrue(recovered.hasCorruptedStorage)
+
+        XCTAssertTrue(recovered.resetCorruptedStorage())
+        XCTAssertFalse(recovered.hasCorruptedStorage)
+        XCTAssertTrue(recovered.enqueueBookmark(slug: "after-explicit-reset", bookmarked: true))
+        XCTAssertEqual(recovered.pendingBookmarks().first?.lessonSlug, "after-explicit-reset")
+    }
+
     func testQueueOwnerBindingPersistsAndPreventsCrossAccountOrAcademySync() throws {
         let owner = "60000000-0000-0000-0000-000000000001"
         XCTAssertTrue(queue.bindOwner(userID: owner, appCode: "JIA_IOS"))
