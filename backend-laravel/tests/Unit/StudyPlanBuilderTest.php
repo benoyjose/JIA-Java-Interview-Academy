@@ -29,4 +29,18 @@ final class StudyPlanBuilderTest extends TestCase
         );
         self::assertSame([], $plan);
     }
+
+    public function test_invalid_accuracy_is_treated_as_unmeasured_evidence(): void
+    {
+        foreach ([-1, 101, 'not-a-number', NAN] as $accuracy) {
+            $plan = (new StudyPlanBuilder())->build([], [[
+                'topicSlug' => 'java-concurrency',
+                'topicName' => 'Java concurrency',
+                'accuracyPercent' => $accuracy,
+            ]], 10);
+
+            self::assertSame('Build a baseline', $plan[0]['reason']);
+            self::assertSame(10, $plan[0]['minutes']);
+        }
+    }
 }
