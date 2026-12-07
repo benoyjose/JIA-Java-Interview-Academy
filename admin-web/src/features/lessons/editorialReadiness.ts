@@ -31,7 +31,7 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
       || (block.type === "markdown" && block.editorialRole === "practice")) && hasBody(block));
   const attribution = blocks.some(block => {
     if (block.type !== "resourceLink" || !text(block.label) || !text(block.sourceTitle)
-      || !text(block.licenseNotes) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(text(block.accessedAt))) return false;
+      || !text(block.licenseNotes) || !/^\d{4}-\d{2}-\d{2}$/.test(text(block.accessedAt))) return false;
     const accessed = new Date(text(block.accessedAt) + "T00:00:00Z");
     if (!Number.isFinite(accessed.getTime()) || accessed.toISOString().slice(0, 10) !== text(block.accessedAt)) return false;
     try {
