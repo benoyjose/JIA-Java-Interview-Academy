@@ -55,7 +55,7 @@ final class StudyPlanBuilder
         }
 
         foreach ($topics as $topic) {
-            $accuracy = isset($topic['accuracyPercent']) ? (float) $topic['accuracyPercent'] : null;
+            $accuracy = $this->accuracyPercent($topic['accuracyPercent'] ?? null);
             if ($accuracy !== null && $accuracy >= 80) {
                 continue;
             }
@@ -138,5 +138,17 @@ final class StudyPlanBuilder
         }
 
         return $plan;
+    }
+
+    private function accuracyPercent(mixed $value): ?float
+    {
+        if (!is_numeric($value)) {
+            return null;
+        }
+        $accuracy = (float) $value;
+        if (!is_finite($accuracy) || $accuracy < 0 || $accuracy > 100) {
+            return null;
+        }
+        return $accuracy;
     }
 }
