@@ -46,6 +46,21 @@ describe("editorial readiness", () => {
     }
   });
 
+  it("rejects provenance metadata that exceeds the server publication limits", () => {
+    const base = { type: "resourceLink", url: "https://example.org/reference", label: "Reference",
+      sourceTitle: "Reference", accessedAt: "2026-12-08", licenseNotes: "Public source link." };
+    for (const invalid of [
+      { ...base, url: "https://example.org/" + "a".repeat(2050) },
+      { ...base, sourceTitle: "x".repeat(301) },
+      { ...base, author: "x".repeat(201) },
+      { ...base, publisher: "" },
+      { ...base, licenseNotes: "x".repeat(2001) },
+    ]) {
+      const result = evaluateEditorialReadiness([invalid]);
+      expect(result.find(item => item.id === "attribution")?.ready).toBe(false);
+    }
+  });
+
   it("rejects credential-bearing and local reference URLs", () => {
     for (const url of ["https://user:secret@example.com/docs", "https://localhost/docs", "https://preview.local/docs", "http://example.com"]) {
       const result = evaluateEditorialReadiness([{ type: "resourceLink", url, label: "Reference" }]);
