@@ -658,10 +658,8 @@ public class ContentAuthoringService {
                     String licenseNotes = source.path("licenseNotes").asText("");
                     try {
                         var parsed = java.net.URI.create(url);
-                        if (!("https".equalsIgnoreCase(parsed.getScheme())
-                                || "http".equalsIgnoreCase(parsed.getScheme()))
-                                || parsed.getHost() == null) {
-                            throw new IllegalArgumentException("Source URL must be absolute HTTP(S)");
+                        if (!isSafePublicHttpsSource(parsed)) {
+                            throw new IllegalArgumentException("Source URL must be an absolute public HTTPS URL without credentials");
                         }
                         java.time.LocalDate.parse(accessedAt);
                     } catch (RuntimeException invalidMetadata) {
@@ -688,6 +686,31 @@ public class ContentAuthoringService {
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Editorial metadata is invalid");
         }
+    }
+
+    private static boolean isSafePublicHttpsSource(java.net.URI uri) {
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                || uri.getUserInfo() != null) {
+            return false;
+        }
+        String host = uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        if (host.equals("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
+            return false;
+        }
+        // Do not permit provenance links to loopback, private, link-local or multicast IPs.
+        // DNS names are not resolved here: validation must be deterministic and must not
+        // perform network I/O during a publication transaction.
+        if (host.contains(":") || host.matches("\\d{1,3}(\\.\\d{1,3}){3}")) {
+            try {
+                java.net.InetAddress address = java.net.InetAddress.getByName(host);
+                return !address.isAnyLocalAddress() && !address.isLoopbackAddress()
+                        && !address.isLinkLocalAddress() && !address.isSiteLocalAddress()
+                        && !address.isMulticastAddress();
+            } catch (java.net.UnknownHostException invalidAddress) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void validateContent(String contentJson) {
