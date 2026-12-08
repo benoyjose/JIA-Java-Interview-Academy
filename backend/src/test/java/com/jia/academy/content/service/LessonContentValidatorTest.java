@@ -64,14 +64,14 @@ class LessonContentValidatorTest {
             """;
         assertDoesNotThrow(() -> validator.validate(valid));
         for (String invalid : java.util.List.of(
-                valid.replace("\\"label\\":\\"Official guide\\",", ""),
+                valid.replace("\"label\":\"Official guide\",", ""),
                 valid.replace("https://docs.example.com/guide", "https://localhost/guide"),
                 valid.replace("https://docs.example.com/guide", "https://127.0.0.1/guide"),
-                valid.replace("\\"accessedAt\\":\\"2026-12-08\\"", "\\"accessedAt\\":\\"2026-02-30\\""),
-                valid.replace("\\"licenseNotes\\":\\"Public reference link; no content reproduced.\\"",
-                    "\\"licenseNotes\\":\\"" + "x".repeat(1001) + "\\""),
-                valid.replace("\\"authorPublisher\\":\\"Example Org\\"",
-                    "\\"authorPublisher\\":\\"" + "x".repeat(201) + "\\"")
+                valid.replace("\"accessedAt\":\"2026-12-08\"", "\"accessedAt\":\"2026-02-30\""),
+                valid.replace("\"licenseNotes\":\"Public reference link; no content reproduced.\"",
+                    "\"licenseNotes\":\"" + "x".repeat(1001) + "\""),
+                valid.replace("\"authorPublisher\":\"Example Org\"",
+                    "\"authorPublisher\":\"" + "x".repeat(201) + "\"")
         )) {
             assertThrows(ResponseStatusException.class, () -> validator.validate(invalid));
         }
