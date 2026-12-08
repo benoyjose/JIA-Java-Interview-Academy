@@ -82,6 +82,58 @@ class ContentAuthoringPostgresIntegrationTest {
     }
 
     @Test
+    void externalReferencePublicationRequiresPublicHttpsProvenance() {
+        String slug = "external-http-" + UUID.randomUUID();
+        var draft = service.createDraft(editor, externalRequest(slug, "HTTP source",
+                "http://example.org/reference"));
+        UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+        service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+
+        assertThatThrownBy(() -> service.publish(admin, draft.id()))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value())
+                        .isEqualTo(409));
+        assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
+                .isEqualTo("APPROVED");
+    }
+
+    @Test
+    void externalReferencePublicationRejectsCredentialAndLocalNetworkUrls() {
+        for (String url : List.of(
+                "https://user:secret@example.org/reference",
+                "https://localhost/reference",
+                "https://127.0.0.1/reference",
+                "https://192.168.1.10/reference",
+                "https://[::1]/reference")) {
+            String slug = "external-unsafe-" + UUID.randomUUID();
+            var draft = service.createDraft(editor, externalRequest(slug, "Unsafe source", url));
+            UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+            service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+            assertThatThrownBy(() -> service.publish(admin, draft.id()))
+                    .as("publication must reject %s", url)
+                    .isInstanceOf(ResponseStatusException.class)
+                    .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value())
+                            .isEqualTo(409));
+            assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
+                    .isEqualTo("APPROVED");
+        }
+    }
+
+    @Test
+    void externalReferenceWithPublicHttpsProvenanceCanBePublished() {
+        String slug = "external-https-" + UUID.randomUUID();
+        var draft = service.createDraft(editor, externalRequest(slug, "HTTPS source",
+                "https://docs.oracle.com/javase/specs/"));
+        UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+        service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+
+        service.publish(admin, draft.id());
+
+        assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
+                .isEqualTo("PUBLISHED");
+    }
+
+    @Test
     void rejectsDuplicatePendingReviewSubmissionWithoutCreatingAnotherTask() {
         String slug = "duplicate-review-" + UUID.randomUUID();
         var draft = service.createDraft(editor, request(slug, "Review once"));
@@ -476,6 +528,15 @@ class ContentAuthoringPostgresIntegrationTest {
                 id, name, email);
         jdbc.update("INSERT INTO user_roles(user_id,role_id) SELECT ?,id FROM roles WHERE code=?", id, role);
         return new CurrentUser(id, name, email, List.of(role), List.of(), List.of(UUID.fromString("50000000-0000-0000-0000-000000000001")));
+    }
+
+    private static LessonDraftRequest externalRequest(String slug, String title, String sourceUrl) {
+        String content = """
+                {"schemaVersion":1,"blocks":[{"type":"markdown","key":"overview","body":"External reference lesson"}],
+                 "sources":[{"url":"%s","title":"Official source","accessedAt":"2026-12-08","licenseNotes":"Official public documentation; linked, not reproduced."}]}
+                """.formatted(sourceUrl);
+        return new LessonDraftRequest("java-language-fundamentals", slug, title, "External reference test",
+                "BEGINNER", "EXTERNAL_REFERENCE", content, "Editorial provenance test");
     }
 
     private static LessonDraftRequest request(String slug, String title) {
