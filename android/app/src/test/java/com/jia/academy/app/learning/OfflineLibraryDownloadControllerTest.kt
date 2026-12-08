@@ -59,6 +59,36 @@ class OfflineLibraryDownloadControllerTest {
         assertEquals("https://academy.example.test/api/v1/content/releases/8/lessons/$slug", requests[1].first)
     }
 
+    @Test fun transientManifestAndLessonFailuresAreRetriedWithoutLosingTheRelease() = runBlocking {
+        val slug = "controller-retry-lesson"
+        val content = """{"schemaVersion":1,"blocks":[{"type":"text","text":"retry me"}]}"""
+        val checksum = OfflineContentChecksum.sha256(content)
+        var manifestAttempts = 0
+        var lessonAttempts = 0
+        val fake = ProgressSyncHttpTransport { url, _, _, _ ->
+            if (url.endsWith("/content/releases/latest")) {
+                manifestAttempts++
+                if (manifestAttempts == 1) SyncHttpResponse(503, "{}")
+                else SyncHttpResponse(200, JSONObject().put("version", 9).put("items",
+                    JSONArray().put(JSONObject().put("slug", slug).put("contentRevision", 1)
+                        .put("checksum", checksum))).toString())
+            } else {
+                lessonAttempts++
+                if (lessonAttempts == 1) SyncHttpResponse(429, "{}")
+                else SyncHttpResponse(200, JSONObject().put("id", "retry-id").put("slug", slug)
+                    .put("title", "Retry lesson").put("contentRevision", 1)
+                    .put("contentJson", content).toString())
+            }
+        }
+        val controller = OfflineLibraryDownloadController("https://academy.example.test",
+            store, { "token" }, fake, retryDelay = {})
+        val summary = controller.downloadLatest()
+        assertEquals(1, summary.downloadedCount)
+        assertEquals(2, manifestAttempts)
+        assertEquals(2, lessonAttempts)
+        assertEquals("Retry lesson", store.cachedLesson(slug)?.title)
+    }
+
     @Test fun premiumDenialStopsBeforeAnyLessonBodyIsRequested() {
         var lessonRequest = false
         val fake = ProgressSyncHttpTransport { url, _, _, _ ->
@@ -80,7 +110,7 @@ class OfflineLibraryDownloadControllerTest {
     @Test fun transientReleaseFailureRemainsRetryable() {
         val fake = ProgressSyncHttpTransport { _, _, _, _ -> SyncHttpResponse(503, "{}") }
         val controller = OfflineLibraryDownloadController("https://academy.example.test",
-            store, { null }, fake)
+            store, { null }, fake, retryDelay = {})
         assertThrows(java.io.IOException::class.java) {
             runBlocking { controller.downloadLatest() }
         }

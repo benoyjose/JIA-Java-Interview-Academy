@@ -2,7 +2,9 @@ package com.jia.academy.app.learning
 
 import com.jia.academy.app.catalogue.LessonDetail
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URLEncoder
@@ -15,14 +17,34 @@ internal class OfflineLibraryDownloadController(
     private val baseUrl: String,
     private val store: OfflineLearningStore,
     private val accessToken: () -> String?,
-    private val transport: ProgressSyncHttpTransport = UrlConnectionProgressSyncTransport()
+    private val transport: ProgressSyncHttpTransport = UrlConnectionProgressSyncTransport(),
+    private val retryDelay: suspend (Long) -> Unit = { delay(it) }
 ) {
+    private suspend fun executeWithRetry(url: String, token: String?): SyncHttpResponse {
+        var attempt = 1
+        while (true) {
+            val response = try {
+                withContext(Dispatchers.IO) { transport.execute(url, "GET", token, null) }
+            } catch (error: IOException) {
+                if (!ProgressSyncRetryPolicy.shouldRetry(attempt, 503)) throw error
+                null
+            }
+            if (response != null && !ProgressSyncRetryPolicy.shouldRetry(attempt, response.status)) {
+                return response
+            }
+            if (attempt >= ProgressSyncRetryPolicy.MAX_ATTEMPTS) {
+                return response ?: throw IOException("Offline content download failed after bounded retries")
+            }
+            val jitter = Random.nextDouble(0.0, 0.2)
+            retryDelay(ProgressSyncRetryPolicy.delayMillis(attempt, jitter))
+            attempt++
+        }
+    }
+
     suspend fun downloadLatest(onProgress: (OfflineDownloadProgress) -> Unit = {}): OfflineDownloadSummary {
         val apiBase = baseUrl.trimEnd('/') + "/api/v1"
         val token = accessToken()?.takeIf(String::isNotBlank)
-        val manifestResponse = withContext(Dispatchers.IO) {
-            transport.execute("$apiBase/content/releases/latest", "GET", token, null)
-        }
+        val manifestResponse = executeWithRetry("$apiBase/content/releases/latest", token)
         when {
             manifestResponse.status == 404 ->
                 throw IllegalStateException("No published offline content release is available")
@@ -36,10 +58,7 @@ internal class OfflineLibraryDownloadController(
         val manifest = OfflineReleaseManifest.parse(JSONObject(manifestResponse.body))
         val coordinator = OfflineManifestDownloadCoordinator(store, loadLesson = { slug ->
             val encodedSlug = URLEncoder.encode(slug, Charsets.UTF_8.name())
-            val response = withContext(Dispatchers.IO) {
-                transport.execute("$apiBase/content/releases/${manifest.version}/lessons/$encodedSlug",
-                    "GET", token, null)
-            }
+            val response = executeWithRetry("$apiBase/content/releases/${manifest.version}/lessons/$encodedSlug", token)
             when {
                 response.status == 401 || response.status == 403 ->
                     throw IllegalStateException("Your sign-in or premium access is no longer valid for this lesson")
