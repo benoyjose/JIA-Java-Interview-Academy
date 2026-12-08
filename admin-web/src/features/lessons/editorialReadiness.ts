@@ -12,6 +12,34 @@ const hasBody = (block: EditorialBlock): boolean =>
     || (Array.isArray(block.body) && block.body.some(item => text(item).length > 0))
     || (Array.isArray(block.items) && block.items.some(item => text(item).length > 0));
 
+const isPublicIpv4 = (host: string): boolean => {
+  const parts = host.split(".").map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  const [a, b] = parts;
+  return !(a === 0 || a === 10 || a === 127 || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224);
+};
+
+const isPublicHttpsReference = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return false;
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+    if (host.includes(":")) {
+      const normalized = host.split("%")[0];
+      if (normalized === "::" || normalized === "::1" || normalized.startsWith("fc")
+        || normalized.startsWith("fd") || normalized.startsWith("fe8")
+        || normalized.startsWith("fe9") || normalized.startsWith("fea")
+        || normalized.startsWith("feb") || normalized.startsWith("ff")) return false;
+      const mapped = normalized.match(/::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+      return mapped ? isPublicIpv4(mapped[1]) : true;
+    }
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return isPublicIpv4(host);
+    return true;
+  } catch { return false; }
+};
+
 /**
  * Editorial preflight for authors. This is a review aid, not publication approval:
  * server-side revision-bound review and publish authorization remain authoritative.
@@ -34,12 +62,7 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
       || !text(block.licenseNotes) || !/^\d{4}-\d{2}-\d{2}$/.test(text(block.accessedAt))) return false;
     const accessed = new Date(text(block.accessedAt) + "T00:00:00Z");
     if (!Number.isFinite(accessed.getTime()) || accessed.toISOString().slice(0, 10) !== text(block.accessedAt)) return false;
-    try {
-      const url = new URL(text(block.url));
-      return url.protocol === "https:" && !!url.hostname && !url.username && !url.password
-        && url.hostname !== "localhost" && !url.hostname.endsWith(".localhost")
-        && !url.hostname.endsWith(".local");
-    } catch { return false; }
+    return isPublicHttpsReference(text(block.url));
   });
   return [
     { id: "objectives", label: "Measurable learning objectives", ready: objectives,
