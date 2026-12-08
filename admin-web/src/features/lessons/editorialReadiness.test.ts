@@ -32,6 +32,20 @@ describe("editorial readiness", () => {
     }
   });
 
+  it("rejects loopback, private, link-local and multicast IP references", () => {
+    for (const url of [
+      "https://127.0.0.1/reference", "https://10.1.2.3/reference",
+      "https://172.16.0.1/reference", "https://192.168.1.2/reference",
+      "https://169.254.10.20/reference", "https://224.0.0.1/reference",
+      "https://[::1]/reference", "https://[fc00::1]/reference",
+      "https://[fe80::1]/reference", "https://[::ffff:127.0.0.1]/reference",
+    ]) {
+      const result = evaluateEditorialReadiness([{ type: "resourceLink", url, label: "Reference",
+        sourceTitle: "Reference", accessedAt: "2026-12-08", licenseNotes: "Public source link." }]);
+      expect(result.find(item => item.id === "attribution")?.ready, url).toBe(false);
+    }
+  });
+
   it("rejects credential-bearing and local reference URLs", () => {
     for (const url of ["https://user:secret@example.com/docs", "https://localhost/docs", "https://preview.local/docs", "http://example.com"]) {
       const result = evaluateEditorialReadiness([{ type: "resourceLink", url, label: "Reference" }]);
