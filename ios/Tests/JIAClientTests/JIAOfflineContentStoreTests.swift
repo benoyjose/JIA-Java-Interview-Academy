@@ -2,6 +2,22 @@ import Foundation
 import XCTest
 @testable import JIAClient
 
+private final class OfflineRequestCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var counts: [String: Int] = [:]
+    func next(_ key: String) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        counts[key, default: 0] += 1
+        return counts[key, default: 0]
+    }
+    func value(_ key: String) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return counts[key, default: 0]
+    }
+}
+
 final class JIAOfflineContentStoreTests: XCTestCase {
     private var root: URL!
     private var store: JIAOfflineContentStore!
@@ -16,6 +32,30 @@ final class JIAOfflineContentStoreTests: XCTestCase {
     override func tearDown() {
         try? FileManager.default.removeItem(at: root)
         super.tearDown()
+    }
+
+    @MainActor
+    func testTransientManifestAndLessonFailuresRetryBeforeReleaseActivation() async throws {
+        let json = #"{"schemaVersion":1,"blocks":[{"type":"text","text":"retry"}]}"#
+        let lesson = JIAReleasedLesson(slug: "retry-lesson", contentRevision: 2, contentJson: json)
+        let release = manifest(version: 4, slug: lesson.slug, revision: 2, content: json)
+        let counter = OfflineRequestCounter()
+        let client = JIAAPIClient(baseURL: URL(string: "https://academy.example.test")!)
+        let service = JIAOfflineSyncService(client: client, store: store, requestData: { path in
+            if path == "/api/v1/content/releases/latest" {
+                if counter.next("manifest") == 1 { throw JIAAPIError.httpStatus(503) }
+                return try JSONEncoder().encode(release)
+            }
+            if counter.next("lesson") == 1 { throw JIAAPIError.httpStatus(429) }
+            return try JSONEncoder().encode(lesson)
+        }, retrySleep: { _ in })
+
+        let didSync = try await service.syncLatestRelease()
+        XCTAssertTrue(didSync)
+        XCTAssertEqual(counter.value("manifest"), 2)
+        XCTAssertEqual(counter.value("lesson"), 2)
+        XCTAssertEqual(store.activeReleaseVersion, 4)
+        XCTAssertEqual(store.cachedLesson(slug: lesson.slug)?.contentJson, json)
     }
 
     func testVerifiedReleaseActivatesAndCanBeReadOffline() throws {

@@ -285,15 +285,55 @@ public final class JIAOfflineSyncService {
     public private(set) var statusMessage: String?
     private let client: JIAAPIClient
     private let store: JIAOfflineContentStore
+    private let requestData: @Sendable (String) async throws -> Data
+    private let retrySleep: @Sendable (UInt64) async throws -> Void
 
     public init(client: JIAAPIClient, store: JIAOfflineContentStore) {
         self.client = client
         self.store = store
+        self.requestData = { path in try await client.perform(path) }
+        self.retrySleep = { nanoseconds in try await Task.sleep(nanoseconds: nanoseconds) }
+    }
+
+    init(client: JIAAPIClient, store: JIAOfflineContentStore,
+         requestData: @escaping @Sendable (String) async throws -> Data,
+         retrySleep: @escaping @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) }) {
+        self.client = client
+        self.store = store
+        self.requestData = requestData
+        self.retrySleep = retrySleep
+    }
+
+    private func performWithRetry(_ path: String) async throws -> Data {
+        var attempt = 1
+        while true {
+            try Task.checkCancellation()
+            do {
+                return try await requestData(path)
+            } catch {
+                let statusCode: Int
+                if let apiError = error as? JIAAPIError, case .httpStatus(let status) = apiError {
+                    statusCode = status
+                } else if error is URLError {
+                    statusCode = 503
+                } else {
+                    throw error
+                }
+                guard JIAProgressSyncRetryPolicy.shouldRetry(attempt: attempt, statusCode: statusCode),
+                      let seconds = JIAProgressSyncRetryPolicy.delay(
+                        attempt: attempt, jitterFraction: Double.random(in: 0...0.2)) else {
+                    throw error
+                }
+                try await retrySleep(UInt64(seconds * 1_000_000_000))
+                attempt += 1
+            }
+        }
     }
 
     public func syncLatestRelease() async throws -> Bool {
         try Task.checkCancellation()
-        let release: JIAContentRelease = try await client.request("/api/v1/content/releases/latest")
+        let releaseData = try await performWithRetry("/api/v1/content/releases/latest")
+        let release = try JSONDecoder().decode(JIAContentRelease.self, from: releaseData)
         guard release.version > 0, release.items.count <= JIAOfflineContentStore.maximumManifestItems else {
             throw JIAOfflineContentError.corruptManifest
         }
@@ -321,8 +361,9 @@ public final class JIAOfflineSyncService {
                 guard let encodedSlug = item.slug.addingPercentEncoding(withAllowedCharacters: allowed) else {
                     throw JIAOfflineContentError.invalidSlug(item.slug)
                 }
-                lesson = try await client.request(
-                    "/api/v1/content/releases/\(release.version)/lessons/\(encodedSlug)")
+                let path = "/api/v1/content/releases/\(release.version)/lessons/\(encodedSlug)"
+                let lessonData = try await performWithRetry(path)
+                lesson = try JSONDecoder().decode(JIAReleasedLesson.self, from: lessonData)
             }
             try Task.checkCancellation()
             let byteSize = Int64(lesson.contentJson.utf8.count)
