@@ -64,7 +64,7 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
       || text(block.url).length > 2048
       || (block.authorPublisher !== undefined
         && (!text(block.authorPublisher) || text(block.authorPublisher).length > 200))
-      || !/^\\d{4}-\\d{2}-\\d{2}$/.test(text(block.accessedAt))) return false;
+      || !/^\d{4}-\d{2}-\d{2}$/.test(text(block.accessedAt))) return false;
     const accessed = new Date(text(block.accessedAt) + "T00:00:00Z");
     if (!Number.isFinite(accessed.getTime()) || accessed.toISOString().slice(0, 10) !== text(block.accessedAt)) return false;
     return isPublicHttpsReference(text(block.url));
