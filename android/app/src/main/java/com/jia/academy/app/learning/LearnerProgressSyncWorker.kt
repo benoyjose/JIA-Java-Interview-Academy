@@ -51,7 +51,14 @@ class LearnerProgressSyncWorker(context: Context, parameters: WorkerParameters) 
             throw cancelled
         } catch (error: IOException) {
             store.recordSyncFailure(error.message ?: "Network synchronization failed")
-            Result.retry()
+            // WorkManager retries must be bounded as well as the HTTP retry policy:
+            // after the final transient attempt, leave queued rows intact and stop
+            // scheduling an endless worker loop. A later foreground/manual sync can retry.
+            if (ProgressSyncRetryPolicy.shouldRetry(runAttemptCount + 1, 503)) {
+                Result.retry()
+            } else {
+                Result.failure()
+            }
         } catch (error: IllegalStateException) {
             store.recordSyncFailure(error.message ?: "Synchronization was rejected")
             Result.failure()
