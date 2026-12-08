@@ -50,7 +50,8 @@ final class JIAOfflineContentStoreTests: XCTestCase {
             return try JSONEncoder().encode(lesson)
         }, retrySleep: { _ in })
 
-        XCTAssertTrue(try await service.syncLatestRelease())
+        let didSync = try await service.syncLatestRelease()
+        XCTAssertTrue(didSync)
         XCTAssertEqual(counter.value("manifest"), 2)
         XCTAssertEqual(counter.value("lesson"), 2)
         XCTAssertEqual(store.activeReleaseVersion, 4)
