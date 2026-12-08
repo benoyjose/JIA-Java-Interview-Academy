@@ -51,10 +51,11 @@ describe("editorial readiness", () => {
       sourceTitle: "Reference", accessedAt: "2026-12-08", licenseNotes: "Public source link." };
     for (const invalid of [
       { ...base, url: "https://example.org/" + "a".repeat(2050) },
+      { ...base, label: "x".repeat(201) },
       { ...base, sourceTitle: "x".repeat(301) },
-      { ...base, author: "x".repeat(201) },
-      { ...base, publisher: "" },
-      { ...base, licenseNotes: "x".repeat(2001) },
+      { ...base, authorPublisher: "x".repeat(201) },
+      { ...base, authorPublisher: "" },
+      { ...base, licenseNotes: "x".repeat(1001) },
     ]) {
       const result = evaluateEditorialReadiness([invalid]);
       expect(result.find(item => item.id === "attribution")?.ready).toBe(false);
