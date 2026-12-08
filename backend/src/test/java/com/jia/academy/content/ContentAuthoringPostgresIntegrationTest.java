@@ -134,6 +134,22 @@ class ContentAuthoringPostgresIntegrationTest {
     }
 
     @Test
+    void externalReferencePublicationRejectsOversizedProvenanceUrl() {
+        String oversizedUrl = "https://example.org/" + "a".repeat(2050);
+        var draft = service.createDraft(editor, externalRequest(
+                "external-oversized-" + UUID.randomUUID(), "Oversized source", oversizedUrl));
+        UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+        service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+
+        assertThatThrownBy(() -> service.publish(admin, draft.id()))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value())
+                        .isEqualTo(409));
+        assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
+                .isEqualTo("APPROVED");
+    }
+
+    @Test
     void rejectsDuplicatePendingReviewSubmissionWithoutCreatingAnotherTask() {
         String slug = "duplicate-review-" + UUID.randomUUID();
         var draft = service.createDraft(editor, request(slug, "Review once"));

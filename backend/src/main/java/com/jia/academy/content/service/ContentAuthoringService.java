@@ -647,15 +647,23 @@ public class ContentAuthoringService {
             // reference material must carry verifiable provenance before release.
             if ("EXTERNAL_REFERENCE".equalsIgnoreCase(sourceType)) {
                 var sources = root.path("sources");
-                if (!sources.isArray() || sources.isEmpty()) {
+                if (!sources.isArray() || sources.isEmpty() || sources.size() > 20) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "External content requires sources[] provenance");
+                            "External content requires between 1 and 20 sources[] entries");
                 }
                 for (var source : sources) {
+                    if (!source.isObject()) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Each provenance source must be a JSON object");
+                    }
                     String url = source.path("url").asText("");
                     String title = source.path("title").asText("");
                     String accessedAt = source.path("accessedAt").asText("");
                     String licenseNotes = source.path("licenseNotes").asText("");
+                    if (url.length() > 2048 || title.length() > 300) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Each source URL must be at most 2048 characters and title at most 300 characters");
+                    }
                     try {
                         var parsed = java.net.URI.create(url);
                         if (!isSafePublicHttpsSource(parsed)) {
@@ -674,9 +682,10 @@ public class ContentAuthoringService {
                     // they are not fabricated or mandatory when unknown.
                     for (String optional : List.of("author", "publisher")) {
                         var value = source.path(optional);
-                        if (!value.isMissingNode() && (!value.isTextual() || value.asText().isBlank())) {
+                        if (!value.isMissingNode() && (!value.isTextual() || value.asText().isBlank()
+                                || value.asText().length() > 200)) {
                             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                                    "Optional source " + optional + " must be a non-empty string when present");
+                                    "Optional source " + optional + " must be a non-empty string of at most 200 characters when present");
                         }
                     }
                 }
