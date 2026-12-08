@@ -86,10 +86,31 @@ public class LessonContentValidator {
 
     private void validateResourceLink(JsonNode block, int index) {
         requireText(block, "url", index);
+        requireText(block, "label", index);
+        requireText(block, "sourceTitle", index);
+        requireText(block, "accessedAt", index);
+        requireText(block, "licenseNotes", index);
+        if (block.path("url").asText().length() > 2048
+                || block.path("label").asText().length() > 200
+                || block.path("sourceTitle").asText().length() > 300
+                || block.path("licenseNotes").asText().length() > 1000) {
+            badRequest("Resource link block " + index + " exceeds a provenance field length limit");
+        }
+        if (block.has("authorPublisher")
+                && (!block.path("authorPublisher").isTextual()
+                    || block.path("authorPublisher").asText().isBlank()
+                    || block.path("authorPublisher").asText().length() > 200)) {
+            badRequest("Resource link block " + index + " authorPublisher must be non-empty and at most 200 characters when supplied");
+        }
+        try {
+            java.time.LocalDate.parse(block.path("accessedAt").asText());
+        } catch (java.time.DateTimeException ex) {
+            badRequest("Resource link block " + index + " accessedAt must be a valid ISO date");
+        }
         try {
             URI uri = new URI(block.path("url").asText());
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
-                badRequest("Resource link block " + index + " must use an absolute HTTPS URL without embedded credentials");
+            if (!isSafePublicHttpsSource(uri)) {
+                badRequest("Resource link block " + index + " must use an absolute public HTTPS URL without embedded credentials");
             }
         } catch (URISyntaxException ex) {
             badRequest("Resource link block " + index + " must contain a valid HTTPS URL");
@@ -97,6 +118,25 @@ public class LessonContentValidator {
         if (block.has("title") && (!block.path("title").isTextual() || block.path("title").asText().isBlank())) {
             badRequest("Resource link block " + index + " title must be non-empty when supplied");
         }
+    }
+
+    private static boolean isSafePublicHttpsSource(URI uri) {
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
+            return false;
+        }
+        String host = uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        if (host.equals("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+        if (host.contains(":") || host.matches("\\d{1,3}(\\.\\d{1,3}){3}")) {
+            try {
+                java.net.InetAddress address = java.net.InetAddress.getByName(host);
+                return !address.isAnyLocalAddress() && !address.isLoopbackAddress()
+                        && !address.isLinkLocalAddress() && !address.isSiteLocalAddress()
+                        && !address.isMulticastAddress();
+            } catch (java.net.UnknownHostException invalidAddress) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void requireText(JsonNode block, String field, int index) {
