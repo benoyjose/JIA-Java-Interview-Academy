@@ -1,3 +1,14 @@
+# M3 editorial provenance and audit hardening — 2026-12-08
+
+The structured resource-link provenance increment has merged after all required checks passed:
+- [#618 Spring Boot](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/618), merge commit `f95fe4b1cab71878e0ec4dec731be1beba98b513`: validates required resource-link label, source title, ISO access date and rights notes, metadata bounds, and safe public HTTPS URLs.
+- [#619 Admin Web](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/619), merge commit `8881bd2c413f18cdbda86d7582609791d68750ae`: aligns editorial preflight with the backend resource-link provenance fields and limits.
+
+The next Spring Boot increment is open:
+- [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620): adds a PostgreSQL trigger to reject UPDATE/DELETE on `audit_events`, with integration coverage. Required backend, image and staging checks must pass before merge.
+
+These increments improve discrete portions of #187 only. The complete versioned editorial checklist, role/authorization tests, immutable revision snapshots, reviewer-decision traceability, and release membership/checksum validation still require issue-level verification. M3 remains in progress.
+
 # M3 closure sprint update — 2026-12-08
 
 The latest bounded-retry integration increment has passed CI and merged:
