@@ -1,3 +1,29 @@
+# M3 closure sprint update — 2026-12-08
+
+The latest bounded-retry integration increment has passed CI and merged:
+- Android [#609](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/609): WorkManager progress-sync retry attempts are bounded; queued snapshots remain durable after automatic retry exhaustion. Merge commit: `276a476c662f473bc0c5257aa106b89dbabfc38f`.
+- iOS [#610](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/610): offline progress uploads now use bounded transient retry/backoff and exact receipt validation before queue acknowledgement. Merge commit: `7492214c96d23692d47c8ea1b1bd64e9c982c099`.
+
+Spring Boot editorial provenance enforcement [#611](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/611) passed backend CI, container image build, and staging-compose validation and merged as `9222d9e6aef394fa2e015ebc0cbf44b2e65e59b9`. The publication gate now requires absolute public HTTPS source URLs and rejects embedded credentials and local/private/link-local/multicast IP targets. This closes a server-vs-admin policy gap for this specific provenance rule; it does not close issue #187.
+
+Active follow-up PRs:
+- [#612 Admin Web](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/612): align editorial preflight with the server public-HTTPS rule. The first test run exposed an IPv4-mapped IPv6 edge case; the implementation was corrected and the updated head is awaiting full CI.
+- [#613 Android](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/613): bounded retry for transient offline release-manifest and lesson-body download failures. Android unit/lint and emulator checks are running.
+- [#614 iOS](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/614): bounded retry for transient offline release-manifest and lesson-body download failures, with a service-level recovery test. iOS Client CI is queued.
+
+## M3 closure status
+
+M3 remains **in progress**. These PRs are incremental acceptance-criteria slices only:
+- #244 still needs end-to-end queue state transitions, durable process-death recovery, complete per-event receipt semantics, auth/academy switching recovery, and server authorization/rollback integration evidence.
+- #219 still needs true resumable/interrupted download checkpoints, revocation/entitlement expiry behavior, storage/eviction lifecycle and cross-client reconciliation. Bounded transient retries do not equal resumable downloads.
+- #187 still needs the complete versioned editorial checklist, server-side structured block/provenance validation, revision-bound approvals, immutable audit evidence, and release membership validation.
+- #190 still needs the complete authoring UX, revision diff, preview, autosave/recovery, and role-enforced workflow evidence.
+- #159/#191 remain curriculum-content and reviewed release coverage epics; validator presence or small sample content is not sufficient.
+- #222 still needs complete notification token lifecycle, idempotent delivery, opt-out and privacy-safe delivery evidence.
+- #11/#226 still require the full contract, integration, staging, backup/restore, security and release-readiness evidence.
+
+No GitHub M3 milestone is assigned to these issues. Maintain issue-level acceptance evidence and do not close M3 based on PR counts.
+
 # Project milestone status
 
 ## M3 follow-up delivery — 2026-12-07
