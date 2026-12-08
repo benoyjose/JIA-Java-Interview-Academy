@@ -315,26 +315,61 @@ public final class JIAOfflineActivitySyncService {
         var bookmarkCount = 0
         var failures = 0
         for batch in stride(from: 0, to: events.count, by: 100).map({ Array(events[$0..<min($0 + 100, events.count)]) }) {
+            let body: Data
             do {
-                let body = try JSONEncoder().encode(BatchRequest(events: batch))
-                let response = try await client.perform("/api/v1/me/progress-events/batch",
-                    token: token, method: "POST", body: body)
-                let eventIds = batch.map(\.eventId)
-                let acknowledged = try JIAProgressBatchReceiptParser.acknowledgedEventIds(
-                    from: response, expectedEventIds: eventIds)
-                // Parse and validate the complete receipt set before acknowledging any row.
-                for event in batch where acknowledged.contains(event.eventId) {
-                    if let snapshot = event.progressSnapshot {
-                        if queue.acknowledge(snapshot) { progressCount += 1 }
-                        else { failures += 1 }
-                    }
-                    if let snapshot = event.bookmarkSnapshot {
-                        if queue.acknowledge(snapshot) { bookmarkCount += 1 }
-                        else { failures += 1 }
-                    }
-                }
+                body = try JSONEncoder().encode(BatchRequest(events: batch))
             } catch {
                 failures += batch.count
+                continue
+            }
+
+            var attempt = 1
+            while true {
+                do {
+                    let response = try await client.perform("/api/v1/me/progress-events/batch",
+                        token: token, method: "POST", body: body)
+                    let eventIds = batch.map(\.eventId)
+                    let acknowledged = try JIAProgressBatchReceiptParser.acknowledgedEventIds(
+                        from: response, expectedEventIds: eventIds)
+                    // Parse and validate the complete receipt set before acknowledging any row.
+                    for event in batch where acknowledged.contains(event.eventId) {
+                        if let snapshot = event.progressSnapshot {
+                            if queue.acknowledge(snapshot) { progressCount += 1 }
+                            else { failures += 1 }
+                        }
+                        if let snapshot = event.bookmarkSnapshot {
+                            if queue.acknowledge(snapshot) { bookmarkCount += 1 }
+                            else { failures += 1 }
+                        }
+                    }
+                    break
+                } catch {
+                    if Task.isCancelled {
+                        failures += batch.count
+                        break
+                    }
+                    let statusCode: Int
+                    if case JIAAPIError.httpStatus(let status) = error {
+                        statusCode = status
+                    } else if error is URLError {
+                        statusCode = 503
+                    } else {
+                        failures += batch.count
+                        break
+                    }
+                    guard JIAProgressSyncRetryPolicy.shouldRetry(attempt: attempt, statusCode: statusCode),
+                          let delay = JIAProgressSyncRetryPolicy.delay(attempt: attempt, jitterFraction: 0.2) else {
+                        failures += batch.count
+                        break
+                    }
+                    do {
+                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                    } catch {
+                        failures += batch.count
+                        break
+                    }
+                    attempt += 1
+                }
             }
         }
         return (progressCount, bookmarkCount, failures)
