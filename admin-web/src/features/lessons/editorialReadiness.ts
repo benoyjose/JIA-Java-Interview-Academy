@@ -28,8 +28,8 @@ const isPublicHttpsReference = (value: string): boolean => {
     if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
     if (host.includes(":")) {
       const normalized = host.split("%")[0];
-      if (normalized === "::" || normalized === "::1" || normalized.startsWith("fc")
-        || normalized.startsWith("fd") || normalized.startsWith("fe8")
+      if (normalized === "::" || normalized === "::1" || normalized.startsWith("::ffff:")
+        || normalized.startsWith("fc") || normalized.startsWith("fd") || normalized.startsWith("fe8")
         || normalized.startsWith("fe9") || normalized.startsWith("fea")
         || normalized.startsWith("feb") || normalized.startsWith("ff")) return false;
       const mapped = normalized.match(/::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
