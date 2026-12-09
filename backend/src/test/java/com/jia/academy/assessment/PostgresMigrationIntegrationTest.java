@@ -26,7 +26,7 @@ class PostgresMigrationIntegrationTest {
                 .migrate();
 
         assertThat(result.success).isTrue();
-        assertThat(result.migrationsExecuted).isEqualTo(38);
+        assertThat(result.migrationsExecuted).isEqualTo(39);
 
         try (var connection = POSTGRES.createConnection(""); var statement = connection.createStatement()) {
             try (var rows = statement.executeQuery(
@@ -200,6 +200,22 @@ class PostgresMigrationIntegrationTest {
             try (var rows = statement.executeQuery("""
                     SELECT COUNT(*) FROM pg_indexes WHERE schemaname='public'
                       AND indexname IN ('idx_revision_schedule_due','idx_learner_notifications_inbox')
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isEqualTo(2);
+            }
+            try (var rows = statement.executeQuery("""
+                    SELECT COUNT(*) FROM information_schema.tables
+                    WHERE table_schema='public' AND table_name='learner_device_push_tokens'
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isEqualTo(1);
+            }
+            try (var rows = statement.executeQuery("""
+                    SELECT COUNT(*) FROM pg_indexes
+                    WHERE schemaname='public'
+                      AND indexname IN ('learner_device_push_tokens_token_hash_key',
+                                        'learner_device_push_tokens_active_user_idx')
                     """)) {
                 assertThat(rows.next()).isTrue();
                 assertThat(rows.getInt(1)).isEqualTo(2);
