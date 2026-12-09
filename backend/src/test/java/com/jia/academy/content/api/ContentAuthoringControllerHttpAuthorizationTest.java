@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.content.service.ContentAuthoringService;
 import com.jia.academy.content.service.LessonImportService;
+import com.jia.academy.content.service.LessonAuditTrailService;
 import com.jia.academy.content.service.LessonRevisionHistoryService;
 import com.jia.academy.security.SecurityConfiguration;
 import com.jia.academy.security.TokenAuthenticationFilter;
@@ -58,6 +59,19 @@ class ContentAuthoringControllerHttpAuthorizationTest {
     }
 
     @Test
+    void lessonAuditTrailRequiresEditorOrReviewerPermission() throws Exception {
+        mvc.perform(get("/api/v1/admin/lessons/" + java.util.UUID.randomUUID() + "/audit")
+                .with(user("learner").authorities(new SimpleGrantedAuthority("catalogue.read"))))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/lessons/" + java.util.UUID.randomUUID() + "/audit")
+                .with(user("editor").authorities(new SimpleGrantedAuthority("content.create"))))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/lessons/" + java.util.UUID.randomUUID() + "/audit")
+                .with(user("reviewer").authorities(new SimpleGrantedAuthority("content.review"))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void assignedContentPermissionPassesAuthorizationOnActualRoute() throws Exception {
         mvc.perform(get("/api/v1/admin/lessons").with(user("editor")
                 .authorities(new SimpleGrantedAuthority("content.create"))))
@@ -75,5 +89,6 @@ class ContentAuthoringControllerHttpAuthorizationTest {
         @Bean ContentAuthoringService contentAuthoringService() { return Mockito.mock(ContentAuthoringService.class); }
         @Bean LessonImportService lessonImportService() { return Mockito.mock(LessonImportService.class); }
         @Bean LessonRevisionHistoryService lessonRevisionHistoryService() { return Mockito.mock(LessonRevisionHistoryService.class); }
+        @Bean LessonAuditTrailService lessonAuditTrailService() { return Mockito.mock(LessonAuditTrailService.class); }
     }
 }
