@@ -7,7 +7,7 @@ const emptyPage: PageResult<LessonAuditEvent> = {
   items: [], page: 0, size: PAGE_SIZE, totalItems: 0, totalPages: 0,
 };
 
-function metadataSummary(raw: string): string {
+export function formatAuditMetadata(raw: string): string {
   try {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return raw;
@@ -51,7 +51,7 @@ export function LessonAuditTrail({ lessonId }: { lessonId: string }) {
             <strong>{event.action.replaceAll("_", " ")}</strong>
             <small>{new Date(event.occurredAt).toLocaleString()} · {event.actorName || "System"}</small>
             <small>Event {event.eventId} · {event.entityType} {event.entityId}</small>
-            <details><summary>Event metadata</summary><pre>{metadataSummary(event.metadataJson)}</pre></details>
+            <details><summary>Event metadata</summary><pre>{formatAuditMetadata(event.metadataJson)}</pre></details>
           </div>
         </li>)}
       </ol>}
