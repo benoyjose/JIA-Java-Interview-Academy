@@ -1,3 +1,13 @@
+# M3 lesson audit trail API — 2026-12-09
+
+Spring Boot [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620) merged with all required backend, image, and staging checks green. [#621](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/621) also merged after all three required workflows passed; review-decision audit metadata now binds the event to its exact revision and records the revision number, decision, review status, and task ID. The immutable audit row retains the reviewer as its actor.
+
+The next increment adds an academy-scoped, paginated lesson audit-trail read endpoint for users with content-create or content-review permission. It returns event identity, actor, action, entity, timestamp, and metadata; PostgreSQL tests cover pagination and academy isolation, and HTTP tests cover the permission boundary. This advances the audit-trail exposure criterion in #187 but does not close the full editorial workflow.
+
+M3 remains in progress. Remaining #187 work includes the complete versioned editorial checklist, authorization matrix beyond this route, revision-bound approvals across all transitions, and release membership/checksum validation.
+
+---
+
 # M3 editorial provenance and audit hardening — 2026-12-09
 
 Spring Boot PR [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620) merged after Backend CI, container image build, and staging-compose validation passed. The V38 PostgreSQL trigger rejects row-level UPDATE/DELETE mutations to `audit_events`; its integration test verifies the original decision remains intact. Merge commit: `6635148fbe27bbee3381e139c96824841b75913c`.
