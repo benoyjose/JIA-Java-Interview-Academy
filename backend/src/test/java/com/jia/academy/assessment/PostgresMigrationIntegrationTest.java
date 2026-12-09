@@ -26,7 +26,7 @@ class PostgresMigrationIntegrationTest {
                 .migrate();
 
         assertThat(result.success).isTrue();
-        assertThat(result.migrationsExecuted).isEqualTo(39);
+        assertThat(result.migrationsExecuted).isEqualTo(40);
 
         try (var connection = POSTGRES.createConnection(""); var statement = connection.createStatement()) {
             try (var rows = statement.executeQuery(
@@ -219,6 +219,23 @@ class PostgresMigrationIntegrationTest {
                     """)) {
                 assertThat(rows.next()).isTrue();
                 assertThat(rows.getInt(1)).isEqualTo(2);
+            }
+            try (var rows = statement.executeQuery("""
+                    SELECT COUNT(*) FROM information_schema.tables
+                    WHERE table_schema='public' AND table_name='learner_push_notification_outbox'
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isEqualTo(1);
+            }
+            try (var rows = statement.executeQuery("""
+                    SELECT COUNT(*) FROM pg_indexes
+                    WHERE schemaname='public'
+                      AND indexname IN ('idx_learner_push_outbox_pending',
+                                        'idx_learner_push_outbox_expired_lease',
+                                        'idx_learner_push_outbox_user_created')
+                    """)) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isEqualTo(3);
             }
         } catch (Exception ex) {
             throw new AssertionError("Unable to verify migrated PostgreSQL schema", ex);

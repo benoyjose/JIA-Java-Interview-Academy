@@ -52,6 +52,11 @@ jia:
     vendor-verified: ${JIA_SMS_VENDOR_VERIFIED:false}
   otp:
     hmac-secret: ${JIA_OTP_HMAC_SECRET:}
+  push:
+    enabled: ${JIA_PUSH_ENABLED:false}
+    endpoint: ${JIA_PUSH_ENDPOINT:}
+    token: ${JIA_PUSH_TOKEN:}
+    poll-ms: ${JIA_PUSH_POLL_MS:60000}
   media:
     s3:
       enabled: ${JIA_MEDIA_S3_ENABLED:false}
