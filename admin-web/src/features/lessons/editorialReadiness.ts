@@ -52,8 +52,13 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
     ["markdown", "section", "explanation", "overview"].includes(String(block.type))
       && !["objectives", "practice"].includes(String(block.editorialRole))
       && text(block.body).length >= 120);
-  const interviewAnswer = blocks.some(block =>
-    block.type === "interviewAnswer" && hasBody(block));
+  const interviewAnswer = blocks.some(block => {
+    if (block.type !== "interviewAnswer" || !Array.isArray(block.body)) return false;
+    return block.body.some(point => {
+      const answer = text(point);
+      return answer.length >= 30 && answer.length <= 500;
+    });
+  });
   const practice = blocks.some(block =>
     (["exercise", "practice", "codingExercise", "designExercise"].includes(String(block.type))
       || (block.type === "markdown" && block.editorialRole === "practice")) && hasBody(block));
@@ -75,7 +80,7 @@ export function evaluateEditorialReadiness(blocks: EditorialBlock[]): EditorialC
     { id: "explanation", label: "Substantive explanation", ready: explanation,
       detail: explanation ? "A substantive explanation block is present." : "Add a detailed explanation (at least 120 characters)." },
     { id: "interview-answer", label: "Speakable interview answer", ready: interviewAnswer,
-      detail: interviewAnswer ? "An interview-answer block is present." : "Add a concise interview-answer block." },
+      detail: interviewAnswer ? "A speakable answer point (30–500 characters) is present." : "Add at least one speakable answer point between 30 and 500 characters." },
     { id: "practice", label: "Hands-on practice", ready: practice,
       detail: practice ? "A practice task is present." : "Add an exercise, coding task or design exercise." },
     { id: "attribution", label: "Attributed reference", ready: attribution,

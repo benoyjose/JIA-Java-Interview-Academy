@@ -20,6 +20,15 @@ describe("editorial readiness", () => {
     expect(result.every(item => item.ready)).toBe(true);
   });
 
+  it("requires at least one speakable interview answer point between 30 and 500 characters", () => {
+    const tooShort = evaluateEditorialReadiness([{ type: "interviewAnswer", body: ["Too short."] }]);
+    expect(tooShort.find(item => item.id === "interview-answer")?.ready).toBe(false);
+    const tooLong = evaluateEditorialReadiness([{ type: "interviewAnswer", body: ["x".repeat(501)] }]);
+    expect(tooLong.find(item => item.id === "interview-answer")?.ready).toBe(false);
+    const valid = evaluateEditorialReadiness([{ type: "interviewAnswer", body: ["A concise answer with a clear claim, the core mechanism, and one practical trade-off."] }]);
+    expect(valid.find(item => item.id === "interview-answer")?.ready).toBe(true);
+  });
+
   it("requires source title, valid access date and rights notes for provenance", () => {
     const base = { type: "resourceLink", url: "https://example.org/reference", label: "Reference" };
     for (const extra of [
