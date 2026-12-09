@@ -12,6 +12,7 @@ import com.jia.academy.content.api.LessonImportDtos.LessonRecord;
 import com.jia.academy.content.api.LessonImportDtos.Provenance;
 import com.jia.academy.content.service.LessonImportService;
 import com.jia.academy.content.service.ContentAuthoringService;
+import com.jia.academy.content.service.LessonAuditTrailService;
 import com.jia.academy.content.service.LessonContentValidator;
 import com.jia.academy.security.CurrentUser;
 import java.util.List;
@@ -39,6 +40,7 @@ class ContentAuthoringPostgresIntegrationTest {
     private static JdbcTemplate jdbc;
     private static ContentAuthoringService service;
     private static LessonImportService imports;
+    private static LessonAuditTrailService auditTrail;
     private static CurrentUser editor;
     private static CurrentUser reviewer;
     private static CurrentUser admin;
@@ -53,6 +55,7 @@ class ContentAuthoringPostgresIntegrationTest {
         var validator = new LessonContentValidator(mapper);
         service = new ContentAuthoringService(jdbc, mapper, validator);
         imports = new LessonImportService(jdbc, mapper, validator, service);
+        auditTrail = new LessonAuditTrailService(jdbc);
         editor = user("Editor", "editor@example.test", "EDITOR");
         reviewer = user("Reviewer", "reviewer@example.test", "REVIEWER");
         admin = user("Admin", "admin@example.test", "ADMIN");
@@ -100,6 +103,31 @@ class ContentAuthoringPostgresIntegrationTest {
                 .isEqualTo("PUBLISHED");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_events WHERE entity_id=?",
                 Integer.class, draft.id())).isEqualTo(4);
+    }
+
+    @Test
+    void auditTrailReturnsPaginatedRevisionBoundEventsForLesson() {
+        var draft = service.createDraft(editor,
+                request("audit-trail-" + UUID.randomUUID(), "Audit trail lesson"));
+        UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+        service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+        service.publish(admin, draft.id());
+
+        var firstPage = auditTrail.history(editor, draft.id(), 0, 2);
+        var secondPage = auditTrail.history(reviewer, draft.id(), 1, 2);
+
+        assertThat(firstPage.totalItems()).isEqualTo(4);
+        assertThat(firstPage.totalPages()).isEqualTo(2);
+        assertThat(firstPage.items()).hasSize(2);
+        assertThat(secondPage.items()).hasSize(2);
+        assertThat(firstPage.items()).extracting(item -> item.eventId())
+                .doesNotContainAnyElementsOf(secondPage.items().stream().map(item -> item.eventId()).toList());
+        var reviewEvent = java.util.stream.Stream.concat(firstPage.items().stream(), secondPage.items().stream())
+                .filter(item -> item.action().equals("LESSON_REVIEW_APPROVE"))
+                .findFirst().orElseThrow();
+        assertThat(reviewEvent.actorId()).isEqualTo(reviewer.id());
+        assertThat(reviewEvent.metadataJson()).contains(taskId.toString());
+        assertThat(reviewEvent.metadataJson()).contains("\\"revisionId\\":");
     }
 
     @Test
