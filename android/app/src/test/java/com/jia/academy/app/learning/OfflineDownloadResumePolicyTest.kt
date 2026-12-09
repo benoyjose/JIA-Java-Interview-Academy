@@ -12,7 +12,7 @@ class OfflineDownloadResumePolicyTest {
  }
  @Test fun mismatchedManifestIdentityForcesRestart(){
   assertEquals(OfflineDownloadResumePolicy.Decision.RESTART,OfflineDownloadResumePolicy.decide(checkpoint,9,"java-memory","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",100))
-  assertEquals(OfflineDownloadResumePolicy.Decision.RESTART,OfflineDownloadResumePolicy.decide(checkpoint,8,"java-memory","different",100))
+  assertEquals(OfflineDownloadResumePolicy.Decision.RESTART,OfflineDownloadResumePolicy.decide(checkpoint,8,"java-memory","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",100))
   assertEquals(OfflineDownloadResumePolicy.Decision.RESTART,OfflineDownloadResumePolicy.decide(checkpoint,8,"java-memory","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",101))
  }
  @Test fun malformedChecksumIsRejectedBeforeResume(){
