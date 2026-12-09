@@ -342,7 +342,11 @@ public class ContentAuthoringService {
         } else {
             jdbc.update("UPDATE lessons SET status=?,updated_at=now() WHERE id=?", lessonStatus, lessonId);
         }
-        audit(actor, "LESSON_REVIEW_" + decision, lessonId, Map.of("taskId", taskId.toString()));
+        audit(actor, "LESSON_REVIEW_" + decision, lessonId, Map.of(
+                "taskId", taskId.toString(),
+                "revisionId", tasks.getFirst().revisionId().toString(),
+                "submittedBy", tasks.getFirst().submittedBy().toString(),
+                "decision", decision));
         return Map.of("taskId", taskId, "lessonId", lessonId, "status", taskStatus);
     }
 
