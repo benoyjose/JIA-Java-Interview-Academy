@@ -309,13 +309,15 @@ public class ContentAuthoringService {
                     "Decision must be APPROVE, REQUEST_CHANGES or REJECT");
         }
         var tasks = jdbc.query("""
-                SELECT t.lesson_id,t.submitted_by,t.revision_id,l.status
-                FROM content_review_tasks t JOIN lessons l ON l.id=t.lesson_id
+                SELECT t.lesson_id,t.submitted_by,t.revision_id,r.revision_number,l.status
+                FROM content_review_tasks t
+                JOIN lessons l ON l.id=t.lesson_id
+                JOIN lesson_revisions r ON r.id=t.revision_id
                 WHERE t.id=? AND t.status='PENDING' AND t.lesson_id IN (SELECT l2.id FROM lessons l2 JOIN categories c2 ON c2.id=l2.category_id JOIN technologies tech2 ON tech2.id=c2.technology_id WHERE tech2.academy_id=?)
                 FOR UPDATE OF t,l
                 """, (rs, row) -> new ReviewTaskOwner(
                         rs.getObject("lesson_id", UUID.class), rs.getObject("submitted_by", UUID.class),
-                        rs.getObject("revision_id", UUID.class), rs.getString("status")), taskId, primaryAcademyId(actor));
+                        rs.getObject("revision_id", UUID.class), rs.getInt("revision_number"), rs.getString("status")), taskId, primaryAcademyId(actor));
         if (tasks.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pending review task not found");
         }
@@ -342,7 +344,12 @@ public class ContentAuthoringService {
         } else {
             jdbc.update("UPDATE lessons SET status=?,updated_at=now() WHERE id=?", lessonStatus, lessonId);
         }
-        audit(actor, "LESSON_REVIEW_" + decision, lessonId, Map.of("taskId", taskId.toString()));
+        audit(actor, "LESSON_REVIEW_" + decision, lessonId, Map.of(
+                "taskId", taskId.toString(),
+                "revisionId", tasks.getFirst().revisionId().toString(),
+                "revisionNumber", tasks.getFirst().revisionNumber(),
+                "decision", decision,
+                "reviewStatus", taskStatus));
         return Map.of("taskId", taskId, "lessonId", lessonId, "status", taskStatus);
     }
 
@@ -607,7 +614,8 @@ public class ContentAuthoringService {
     private record RollbackLessonState(String status, int contentRevision, UUID publishedRevisionId, UUID draftRevisionId) {}
     private record RollbackRevision(String title, String summary, String difficulty, String contentJson, String sourceType) {}
     private record LessonReviewState(String status, int contentRevision, UUID draftRevisionId) {}
-    private record ReviewTaskOwner(UUID lessonId, UUID submittedBy, UUID revisionId, String lessonStatus) {}
+    private record ReviewTaskOwner(UUID lessonId, UUID submittedBy, UUID revisionId,
+                                   int revisionNumber, String lessonStatus) {}
     private record PublishState(String status, UUID draftRevisionId) {}
     private record ApprovedRevision(int revisionNumber, String sourceType, String contentJson) {}
 
