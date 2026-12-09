@@ -14,7 +14,7 @@ public enum JIAOfflineDownloadResumePolicy {
  }
  public enum Decision:Equatable,Sendable { case reuseComplete,resumePartial,restart,reject }
  public static func decide(checkpoint:Checkpoint?,releaseVersion:Int,slug:String,checksum:String,expectedBytes:Int64)->Decision {
-  guard releaseVersion>0,!slug.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,!checksum.isEmpty,expectedBytes>0 else{return .reject}
+  guard releaseVersion>0,!slug.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,checksum.range(of:"^[0-9a-fA-F]{64}$",options:.regularExpression) != nil,expectedBytes>0 else{return .reject}
   guard let checkpoint else{return .restart}
   guard checkpoint.releaseVersion==releaseVersion,checkpoint.slug==slug,
    checkpoint.expectedChecksum.caseInsensitiveCompare(checksum) == .orderedSame,
