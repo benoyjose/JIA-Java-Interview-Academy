@@ -2,15 +2,9 @@
 
 This document tracks remaining M3 closure evidence. A PR merge is an implementation increment, not proof that its parent issue is complete. Mark a row complete only after the entire linked issue acceptance list is demonstrated in code, automated tests, and release evidence.
 
-## Final implementation batch
+## Consolidated parent implementation PR
 
-| PR | Workstream | Issue(s) | Evidence required before issue closure |
-|---|---|---|---|
-| #627 | Android offline checkpoint identity | #219 | Durable checkpoint persistence across process death; exact release/item identity; byte-range continuation; checksum verification before activation; cancellation and recovery integration tests |
-| #628 | iOS offline checkpoint identity | #219, #8 | Durable checkpoint persistence; exact release/item identity; interrupted transfer recovery; checksum verification; Android/iOS contract parity tests |
-| #629 | Structured interview-answer bounds | #187 | Server-side schema and editorial validation; revision-bound approval invalidation; authorization tests; release membership enforcement |
-| #630 | Speakable answer authoring preflight | #187, #190 | Authoring preview parity; autosave/recovery; field-level validation; reviewer state and revision diff; server remains authoritative |
-| #631 | Issue-level acceptance audit | All M3 parent issues | Evidence links for every acceptance criterion; verified CI and integration results; explicit deferred scope and blockers |
+The single consolidated parent-requirements PR adds authenticated learner device-token registration, account-safe token reassignment, owner-scoped revocation, revoke-all for logout/account removal, database uniqueness and automated validation tests for #222. This is one delivery increment, not closure of every parent issue.
 
 ## Parent issue closure gates
 
@@ -40,8 +34,12 @@ This document tracks remaining M3 closure evidence. A PR merge is an implementat
 - [ ] Coverage report distinguishes reviewed, draft, missing and deferred content.
 
 ### #222 — reminders
-- [ ] Device-token registration, rotation, invalidation, logout and account deletion are tested.
-- [ ] Delivery is idempotent and respects timezone, DST, quiet hours, opt-out and privacy constraints.
+- [x] Authenticated device-token registration and refresh for Android/iOS.
+- [x] Owner-scoped token revocation and revoke-all for logout/account removal.
+- [x] Token uniqueness, account reassignment and provider-token redaction from API responses.
+- [ ] Provider delivery adapter and idempotent delivery ledger/outbox.
+- [ ] Scheduler respects timezone, DST, quiet hours, opt-out and stale-progress suppression.
+- [ ] Android notification channels/permission UX and iOS parity evidence.
 
 ### #11 / #226 — release readiness and backend parity
 - [ ] Canonical OpenAPI contract is tested against required implementations.
