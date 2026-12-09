@@ -1,4 +1,13 @@
-# M3 editorial provenance and audit hardening — 2026-12-08
+# M3 editorial provenance and audit hardening — 2026-12-09
+
+Spring Boot PR [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620) merged after Backend CI, container image build, and staging-compose validation passed. The V38 PostgreSQL trigger rejects row-level UPDATE/DELETE mutations to `audit_events`; its integration test verifies the original decision remains intact. Merge commit: `6635148fbe27bbee3381e139c96824841b75913c`.
+
+Next increment in progress:
+- PR #621 records the exact reviewed revision ID and revision number, decision, task ID, review status, and reviewer actor in the immutable audit event metadata. PostgreSQL integration coverage verifies the stored traceability fields.
+
+These changes harden discrete portions of #187 only. The complete versioned editorial checklist, role/authorization matrix, immutable revision snapshots, release membership/checksum validation, and full publication acceptance evidence remain open. M3 remains in progress.
+
+## Previous editorial provenance increment — 2026-12-08
 
 The structured resource-link provenance increment has merged after all required checks passed:
 - [#618 Spring Boot](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/618), merge commit `f95fe4b1cab71878e0ec4dec731be1beba98b513`: validates required resource-link label, source title, ISO access date and rights notes, metadata bounds, and safe public HTTPS URLs.
