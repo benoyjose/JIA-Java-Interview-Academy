@@ -73,6 +73,27 @@ class ContentAuthoringPostgresIntegrationTest {
         service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Looks good"));
         assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
                 .isEqualTo("APPROVED");
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'taskId' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                """, String.class, draft.id())).isEqualTo(taskId.toString());
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'revisionId' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                """, String.class, draft.id())).isEqualTo(jdbc.queryForObject(
+                "SELECT revision_id::text FROM content_review_tasks WHERE id=?", String.class, taskId));
+        assertThat(jdbc.queryForObject("""
+                SELECT (metadata_json->>'revisionNumber')::integer FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                """, Integer.class, draft.id())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'decision' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                """, String.class, draft.id())).isEqualTo("APPROVE");
+        assertThat(jdbc.queryForObject("""
+                SELECT actor_user_id FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                """, UUID.class, draft.id())).isEqualTo(reviewer.id());
 
         service.publish(admin, draft.id());
         assertThat(jdbc.queryForObject("SELECT status FROM lessons WHERE id=?", String.class, draft.id()))
