@@ -29,7 +29,7 @@ describe("content release summary", () => {
   });
   it("flags a missing checksum instead of treating the manifest as verified", () => {
     expect(summarizeContentRelease({ version: 7, createdAt: "2026-12-03T00:00:00Z", items: [
-      { id: "1", slug: "java", title: "Java", contentRevision: 1 },
+      { id: "1", slug: "java", title: "Java", contentRevision: 1, checksum: "" },
     ] })).toMatchObject({ validChecksumCount: 0, invalidChecksumCount: 1, integrityLabel: "1 manifest integrity issue(s)" });
   });
 });
