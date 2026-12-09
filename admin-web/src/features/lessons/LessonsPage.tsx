@@ -73,7 +73,12 @@ export function LessonsPage() {
     try {
       const release: ContentRelease = await api.createContentRelease();
       const summary = summarizeContentRelease(release);
-      setNotice(`Content release v${summary.version} published with ${summary.lessonCount} lesson(s); package size ${summary.sizeLabel}.`);
+      const message = `Content release v${summary.version} published with ${summary.lessonCount} lesson(s); package size ${summary.sizeLabel}; ${summary.integrityLabel}.`;
+      if (summary.invalidChecksumCount > 0 || summary.invalidByteSizeCount > 0) {
+        setError(message + " Review the manifest before distributing this release.");
+      } else {
+        setNotice(message);
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not publish content release.");
     } finally { setReleaseBusy(false); }
