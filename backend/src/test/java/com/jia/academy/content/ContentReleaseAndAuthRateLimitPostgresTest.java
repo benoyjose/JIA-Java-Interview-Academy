@@ -198,6 +198,53 @@ class ContentReleaseAndAuthRateLimitPostgresTest {
     }
 
     @Test
+    void contentReleaseRejectsLessonBodyWhenManifestChecksumHasChanged() {
+        String slug = "release-checksum-" + UUID.randomUUID();
+        var draft = authoring.createDraft(editor, request(slug, "Checksum protected lesson"));
+        UUID task = (UUID) authoring.submitForReview(editor, draft.id()).get("taskId");
+        authoring.decideReview(reviewer, task, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+        authoring.publish(admin, draft.id());
+        var release = releases.create(admin);
+        jdbc.update("""
+                UPDATE content_releases cr
+                SET manifest_json=jsonb_set(cr.manifest_json, '{items}',
+                    (SELECT jsonb_agg(CASE WHEN item->>'slug'=? THEN
+                        jsonb_set(item, '{checksum}', to_jsonb(?::text), false)
+                        ELSE item END)
+                     FROM jsonb_array_elements(cr.manifest_json->'items') item), false)
+                WHERE cr.academy_id=? AND cr.version=?
+                """, slug, "0".repeat(64), UUID.fromString("50000000-0000-0000-0000-000000000001"),
+                release.version());
+
+        assertThatThrownBy(() -> releases.lesson(release.version(), slug))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("does not match its manifest checksum");
+    }
+
+    @Test
+    void contentReleaseRejectsLessonBodyWhenManifestByteSizeHasChanged() {
+        String slug = "release-byte-size-" + UUID.randomUUID();
+        var draft = authoring.createDraft(editor, request(slug, "Byte size protected lesson"));
+        UUID task = (UUID) authoring.submitForReview(editor, draft.id()).get("taskId");
+        authoring.decideReview(reviewer, task, new ReviewDecisionRequest("APPROVE", "Reviewed"));
+        authoring.publish(admin, draft.id());
+        var release = releases.create(admin);
+        jdbc.update("""
+                UPDATE content_releases cr
+                SET manifest_json=jsonb_set(cr.manifest_json, '{items}',
+                    (SELECT jsonb_agg(CASE WHEN item->>'slug'=? THEN
+                        jsonb_set(item, '{byteSize}', to_jsonb(1::bigint), false)
+                        ELSE item END)
+                     FROM jsonb_array_elements(cr.manifest_json->'items') item), false)
+                WHERE cr.academy_id=? AND cr.version=?
+                """, slug, UUID.fromString("50000000-0000-0000-0000-000000000001"), release.version());
+
+        assertThatThrownBy(() -> releases.lesson(release.version(), slug))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("does not match its manifest checksum");
+    }
+
+    @Test
     void premiumReleaseMetadataAndLessonBodiesRequireCurrentEntitlement() {
         String slug = "premium-release-" + UUID.randomUUID();
         var draft = authoring.createDraft(editor, request(slug, "Premium lesson"));
