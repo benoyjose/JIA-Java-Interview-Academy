@@ -2,6 +2,8 @@ package com.jia.academy.content.api;
 
 import com.jia.academy.content.api.ContentAuthoringDtos.*;
 import com.jia.academy.content.service.ContentAuthoringService;
+import com.jia.academy.content.service.LessonAuditTrailService;
+import com.jia.academy.content.service.LessonAuditTrailService.AuditTrailItem;
 import com.jia.academy.content.service.LessonImportService;
 import com.jia.academy.content.service.LessonRevisionHistoryService;
 import com.jia.academy.content.service.LessonRevisionHistoryService.RevisionHistoryItem;
@@ -22,12 +24,15 @@ public class ContentAuthoringController {
     private final ContentAuthoringService content;
     private final LessonImportService imports;
     private final LessonRevisionHistoryService revisionHistory;
+    private final LessonAuditTrailService auditTrail;
 
     public ContentAuthoringController(ContentAuthoringService content, LessonImportService imports,
-                                       LessonRevisionHistoryService revisionHistory) {
+                                       LessonRevisionHistoryService revisionHistory,
+                                       LessonAuditTrailService auditTrail) {
         this.content = content;
         this.imports = imports;
         this.revisionHistory = revisionHistory;
+        this.auditTrail = auditTrail;
     }
 
     @GetMapping("/lessons")
@@ -110,6 +115,15 @@ public class ContentAuthoringController {
     @PreAuthorize("hasAuthority('content.create') or hasAuthority('content.review')")
     public java.util.List<RevisionHistoryItem> revisionHistory(@AuthenticationPrincipal CurrentUser actor, @PathVariable UUID lessonId) {
         return revisionHistory.history(actor, lessonId);
+    }
+
+    @GetMapping("/lessons/{lessonId}/audit")
+    @PreAuthorize("hasAuthority('content.create') or hasAuthority('content.review')")
+    public PageResult<AuditTrailItem> auditTrail(@AuthenticationPrincipal CurrentUser actor,
+            @PathVariable UUID lessonId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return auditTrail.history(actor, lessonId, page, size);
     }
 
     @PostMapping("/lessons/{lessonId}/rollback")

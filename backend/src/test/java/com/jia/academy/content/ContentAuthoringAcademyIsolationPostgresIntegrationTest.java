@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.content.api.ContentAuthoringDtos.LessonDraftRequest;
 import com.jia.academy.content.service.ContentAuthoringService;
+import com.jia.academy.content.service.LessonAuditTrailService;
 import com.jia.academy.content.service.LessonContentValidator;
 import com.jia.academy.security.CurrentUser;
 import java.util.List;
@@ -32,6 +33,7 @@ class ContentAuthoringAcademyIsolationPostgresIntegrationTest {
 
     private static JdbcTemplate jdbc;
     private static ContentAuthoringService authoring;
+    private static LessonAuditTrailService auditTrail;
     private static UUID secondAcademyId;
     private static CurrentUser jiaEditor;
     private static CurrentUser secondAcademyEditor;
@@ -45,6 +47,7 @@ class ContentAuthoringAcademyIsolationPostgresIntegrationTest {
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
         authoring = new ContentAuthoringService(jdbc, new ObjectMapper(),
                 new LessonContentValidator(new ObjectMapper()));
+        auditTrail = new LessonAuditTrailService(jdbc);
 
         secondAcademyId = UUID.randomUUID();
         jdbc.update("INSERT INTO academies(id,code,name,status) VALUES (?,'SCOPE','Scoped Academy','ACTIVE')",
@@ -103,6 +106,13 @@ class ContentAuthoringAcademyIsolationPostgresIntegrationTest {
                 .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(404));
         assertThatThrownBy(() -> authoring.updateDraft(secondAcademyEditor, jiaDraft.id(),
                 request("secure-java-basics", "jia-scope-test", "Unauthorized edit")))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(404));
+
+        assertThatThrownBy(() -> auditTrail.history(secondAcademyEditor, jiaDraft.id(), 0, 25))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(404));
+        assertThatThrownBy(() -> auditTrail.history(jiaEditor, scopedDraft.id(), 0, 25))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(404));
     }
