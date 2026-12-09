@@ -13,7 +13,7 @@ final class JIAOfflineDownloadResumePolicyTests:XCTestCase {
  }
  func testMismatchedManifestIdentityForcesRestart(){
   XCTAssertEqual(JIAOfflineDownloadResumePolicy.decide(checkpoint:checkpoint,releaseVersion:9,slug:"java-memory",checksum:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",expectedBytes:100),.restart)
-  XCTAssertEqual(JIAOfflineDownloadResumePolicy.decide(checkpoint:checkpoint,releaseVersion:8,slug:"java-memory",checksum:"different",expectedBytes:100),.restart)
+  XCTAssertEqual(JIAOfflineDownloadResumePolicy.decide(checkpoint:checkpoint,releaseVersion:8,slug:"java-memory",checksum:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",expectedBytes:100),.restart)
   XCTAssertEqual(JIAOfflineDownloadResumePolicy.decide(checkpoint:checkpoint,releaseVersion:8,slug:"java-memory",checksum:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",expectedBytes:101),.restart)
  }
  func testMalformedChecksumIsRejectedBeforeResume(){
