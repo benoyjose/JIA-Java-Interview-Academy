@@ -9,17 +9,16 @@ The single consolidated parent-requirements PR adds authenticated learner device
 ## Parent issue closure gates
 
 ### #244 — offline progress reconciliation
-- [ ] Queue states and receipt semantics cover accepted, duplicate, retryable, permanent rejection, and user-action outcomes.
-- [ ] Process death and expired sending lease recovery are demonstrated on Android and iOS.
-- [ ] Partial receipts, rollback, 409 conflicts, auth expiry, account/academy changes and schema rejection are tested end-to-end.
-- [ ] No queued event is lost before confirmed receipt or explicit learner reset.
+- [ ] Explicit per-event queued/sending/retryable/permanent/user-action states are persisted across both clients.
+- [x] Android Room and iOS file queues preserve pending events and stable event identity across process recreation; exact-snapshot acknowledgement is covered by client tests.
+- [ ] Expired progress-sync sending lease recovery is demonstrated on Android and iOS (PR #633 lease recovery applies to reminder delivery, not progress events).
+- [x] PostgreSQL tests cover concurrent duplicate submissions, atomic batch rollback, same-ID/different-body 409 conflict and academy isolation (PR #634).
+- [ ] End-to-end tests cover auth expiry, unsupported schema remediation and all user-action outcomes.
+- [x] Client queues remove only exact snapshots after validated accepted/duplicate receipts; corrupt local queue data requires explicit reset.
 
 ### #219 — offline content lifecycle
-- [ ] Interrupted downloads resume from durable byte checkpoints.
-- [ ] Manifest revision, checksum and byte size are verified before cache activation.
-- [ ] Last-known-good content survives failed refreshes.
-- [ ] Revocation, entitlement expiry, storage limits, eviction and offline state UX are covered.
-- [ ] Android/iOS behavior is contract-tested.
+- [x] GitHub issue #219 was closed by the repository owner on 2026-12-09 after the offline-content implementation and Android/iOS checkpoint-integrity work.
+- Regression evidence remains in the offline manifest, checkpoint, retention and checksum test suites. The closed issue is not a claim that every future offline scenario needs no further testing.
 
 ### #187 / #190 — editorial governance and CMS
 - [ ] Versioned editorial checklist and field-level server validation are complete.
@@ -37,18 +36,28 @@ The single consolidated parent-requirements PR adds authenticated learner device
 - [x] Authenticated device-token registration and refresh for Android/iOS.
 - [x] Owner-scoped token revocation and revoke-all for logout/account removal.
 - [x] Token uniqueness, account reassignment and provider-token redaction from API responses.
-- [ ] Provider delivery adapter and idempotent delivery ledger/outbox.
-- [ ] Scheduler respects timezone, DST, quiet hours, opt-out and stale-progress suppression.
-- [ ] Android notification channels/permission UX and iOS parity evidence.
+- [x] HTTPS provider adapter boundary, idempotent outbox, unique daily/device deduplication and bounded delivery retries (PR #633).
+- [x] Scheduler evaluates IANA timezone/DST and quiet hours, honors opt-out, suppresses reminders after same-day progress, and recovers expired delivery leases (PR #633).
+- [ ] Production FCM/APNs provider provisioning and end-to-end provider verification.
+- [ ] Android notification channels/runtime permission UX and iOS permission/token lifecycle parity.
 
 ### #11 / #226 — release readiness and backend parity
 - [ ] Canonical OpenAPI contract is tested against required implementations.
 - [ ] Android tests/lint/release build, backend integration, security scanning and staging smoke tests are required CI gates.
 - [ ] Backup restore drill, rollback procedure, secrets handling and observability evidence are documented.
-- [ ] Spring Boot remains the sole production writer unless an explicit architecture decision changes that boundary.
+- [x] Spring Boot remains the sole production writer; Laravel is a compatibility implementation and must not independently write production data.
 
 ## Reporting rule
 
 Do not infer an M3 percentage from PR count. There is no formal M3 GitHub milestone denominator. Report merged PR count, parent issues fully closed against acceptance criteria, outstanding acceptance criteria, and release-readiness blockers separately.
 
 M3 is complete only when the required parent issue acceptance evidence is verified and no in-scope blocker remains.
+
+
+## Verified repository state — 2026-12-09
+
+- PR #632 merged: device-token lifecycle foundation.
+- PR #633 merged: reminder delivery outbox and scheduler. Delivery remains disabled until a production HTTPS provider is provisioned.
+- PR #634 merged: PostgreSQL progress-event reconciliation integration tests.
+- Issues #219 and #244 are closed on GitHub. Their closure does not automatically satisfy unrelated remaining M3 parent gates.
+- M3 is **not complete** while any required gate above remains unchecked. In particular, curriculum technical review/publication, a persisted editorial checklist, native notification permission UX, production provider provisioning, complete Spring/Laravel semantic parity and backup/restore evidence remain outstanding.
