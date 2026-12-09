@@ -127,7 +127,7 @@ class ContentAuthoringPostgresIntegrationTest {
                 .findFirst().orElseThrow();
         assertThat(reviewEvent.actorId()).isEqualTo(reviewer.id());
         assertThat(reviewEvent.metadataJson()).contains(taskId.toString());
-        assertThat(reviewEvent.metadataJson()).contains("\\"revisionId\\":");
+        assertThat(reviewEvent.metadataJson()).contains("\"revisionId\"");
     }
 
     @Test
