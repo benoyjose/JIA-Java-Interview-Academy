@@ -110,9 +110,11 @@ public class ContentReleaseService {
     @Transactional(readOnly = true)
     public LessonDetailResponse lesson(long version, String slug, CurrentUser user) {
         UUID academyId = academyId(user);
-        LessonDetailResponse lesson = jdbc.query("""
+        ReleaseLessonSnapshot snapshot = jdbc.query("""
                 SELECT l.id,l.slug,r.title,r.summary,r.difficulty,r.revision_number,
-                       r.source_type,r.content_json::text AS content_json
+                       r.source_type,r.content_json::text AS content_json,
+                       item.value->>'checksum' AS expected_checksum,
+                       (item.value->>'byteSize')::bigint AS expected_byte_size
                 FROM content_releases cr
                 CROSS JOIN LATERAL jsonb_array_elements(cr.manifest_json->'items') AS item(value)
                 JOIN lessons l ON l.id=(item.value->>'id')::uuid
@@ -121,12 +123,21 @@ public class ContentReleaseService {
                 JOIN lesson_revisions r ON r.lesson_id=l.id
                     AND r.revision_number=(item.value->>'contentRevision')::integer
                 WHERE cr.academy_id=? AND t.academy_id=? AND cr.version=? AND l.slug=? AND l.status='PUBLISHED'
-                """, (rs, row) -> new LessonDetailResponse(
+                """, (rs, row) -> new ReleaseLessonSnapshot(new LessonDetailResponse(
                 rs.getObject("id", UUID.class), rs.getString("slug"), rs.getString("title"),
                 rs.getString("summary"), rs.getString("difficulty"), rs.getInt("revision_number"),
-                rs.getString("source_type"), rs.getString("content_json")), academyId, academyId, version, slug)
+                rs.getString("source_type"), rs.getString("content_json")),
+                rs.getString("expected_checksum"), rs.getLong("expected_byte_size")),
+                academyId, academyId, version, slug)
                 .stream().findFirst().orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson is not part of this content release"));
+        LessonDetailResponse lesson = snapshot.lesson();
+        String actualContent = lesson.contentJson();
+        long actualByteSize = actualContent.getBytes(StandardCharsets.UTF_8).length;
+        if (!checksum(actualContent).equalsIgnoreCase(snapshot.expectedChecksum())
+                || actualByteSize != snapshot.expectedByteSize()) {
+            throw new IllegalStateException("Stored content release lesson does not match its manifest checksum and byte size");
+        }
         if (!hasEntitlementForLesson(lesson.id(), user, academyId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "An active lesson entitlement is required");
         }
@@ -218,4 +229,5 @@ public class ContentReleaseService {
     }
 
     private record Manifest(long version, List<Item> items) {}
+    private record ReleaseLessonSnapshot(LessonDetailResponse lesson, String expectedChecksum, long expectedByteSize) {}
 }
