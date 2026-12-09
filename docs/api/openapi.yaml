@@ -2548,6 +2548,72 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /me/device-tokens:
+    post:
+      summary: Register or refresh the authenticated learner's push token
+      tags: [Learner Notifications]
+      operationId: registerLearnerDeviceToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, token]
+              properties:
+                platform: { type: string, enum: [ANDROID, IOS] }
+                token: { type: string, minLength: 20, maxLength: 4096, writeOnly: true }
+      responses:
+        '200':
+          description: Token registered; provider token is never returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, platform, active]
+                properties:
+                  id: { type: string, format: uuid }
+                  platform: { type: string, enum: [ANDROID, IOS] }
+                  active: { type: boolean, const: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      summary: Revoke every push token owned by the authenticated learner
+      tags: [Learner Notifications]
+      operationId: revokeAllLearnerDeviceTokens
+      responses:
+        '200':
+          description: Number of active tokens revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revokedCount]
+                properties:
+                  revokedCount: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/device-tokens/{tokenId}:
+    delete:
+      summary: Revoke one push token owned by the authenticated learner
+      tags: [Learner Notifications]
+      operationId: revokeLearnerDeviceToken
+      parameters:
+        - name: tokenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Whether an owned active token was revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revoked]
+                properties:
+                  revoked: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
 components:
   schemas:
     LearnerReminderPreferences:
