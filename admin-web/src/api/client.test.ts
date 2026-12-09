@@ -59,7 +59,7 @@ describe("admin API client", () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(
       JSON.stringify({ items: [{ eventId: "e-1", actorId: "u-1", actorName: "Reviewer",
         action: "LESSON_REVIEW_APPROVE", entityType: "LESSON", entityId: "lesson/1",
-        metadataJson: "{\\"revisionId\\":\\"r-1\\"}", occurredAt: "2026-12-09T05:00:00Z" }],
+        metadataJson: "{\"revisionId\":\"r-1\"}", occurredAt: "2026-12-09T05:00:00Z" }],
         page: 1, size: 10, totalItems: 11, totalPages: 2 }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     ));
