@@ -78,6 +78,17 @@ class LessonContentValidatorTest {
     }
 
     @Test
+    void rejectsInterviewAnswersWithTooManyOrOversizedPoints() {
+        String tooMany = "[" + String.join(",", java.util.Collections.nCopies(
+            LessonContentValidator.MAX_INTERVIEW_ANSWER_POINTS + 1, "\\\"point\\\"")) + "]";
+        assertThrows(ResponseStatusException.class, () -> validator.validate(
+            "{\\\"schemaVersion\\\":1,\\\"blocks\\\":[{\\\"type\\\":\\\"interviewAnswer\\\",\\\"body\\\":" + tooMany + "}]}"));
+        String oversized = "x".repeat(LessonContentValidator.MAX_INTERVIEW_ANSWER_POINT_CHARS + 1);
+        String json = "{\\\"schemaVersion\\\":1,\\\"blocks\\\":[{\\\"type\\\":\\\"interviewAnswer\\\",\\\"body\\\":[\\\"" + oversized + "\\"]}]}";
+        assertThrows(ResponseStatusException.class, () -> validator.validate(json));
+    }
+
+    @Test
     void rejectsMissingRequiredBlockFields() {
         assertThrows(ResponseStatusException.class, () -> validator.validate(
             "{\"schemaVersion\":1,\"blocks\":[{\"type\":\"code\",\"language\":\"java\"}]}"));
