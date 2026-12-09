@@ -59,3 +59,15 @@ export type UserAdminUpdate = { status: string; roles: string[] };
 export type QuestionAdminItem = { id: string; slug: string; questionType: string; difficulty: string; status: string; revisionNumber: number; categoryName: string | null; categorySlug: string | null; technologyName: string; promptText: string; updatedAt: string };
 
 export type TechnologyRequest = { slug: string; name: string; description: string | null; sortOrder: number };
+
+
+export type LessonAuditEvent = {
+  eventId: string;
+  actorId: string | null;
+  actorName: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadataJson: string;
+  occurredAt: string;
+};
