@@ -111,6 +111,24 @@ class ContentReleaseAndAuthRateLimitPostgresTest {
     }
 
     @Test
+    void editorialAuditEventsCannotBeUpdatedOrDeleted() {
+        UUID eventId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO audit_events(id,actor_user_id,academy_id,action,entity_type,entity_id,metadata_json)
+                VALUES (?,?,?,'LESSON_REVIEW_APPROVE','LESSON',?,'{"revision":1}'::jsonb)
+                """, eventId, reviewer.id(), UUID.fromString("50000000-0000-0000-0000-000000000001"),
+                UUID.randomUUID());
+
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE audit_events SET action='LESSON_REVIEW_REJECT' WHERE id=?", eventId))
+                .hasMessageContaining("audit_events are immutable");
+        assertThatThrownBy(() -> jdbc.update("DELETE FROM audit_events WHERE id=?", eventId))
+                .hasMessageContaining("audit_events are immutable");
+        assertThat(jdbc.queryForObject("SELECT action FROM audit_events WHERE id=?", String.class, eventId))
+                .isEqualTo("LESSON_REVIEW_APPROVE");
+    }
+
+    @Test
     void loginRateLimitSharesIpBudgetAcrossAccountsAndSuccessfulLoginDoesNotResetIt() {
         String ip = "rate-limit-test-" + UUID.randomUUID();
         for (int attempt = 0; attempt < 10; attempt++) {
