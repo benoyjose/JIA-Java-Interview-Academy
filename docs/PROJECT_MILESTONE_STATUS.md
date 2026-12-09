@@ -1,3 +1,11 @@
+# M3 Admin Web release integrity summary — 2026-12-09
+
+After Spring Boot [#625](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/625) merged with backend CI, container image build, and staging deployment checks green, this increment reports release-manifest integrity alongside package size. The Admin Web summary counts valid SHA-256 checksums, malformed or missing checksums, and explicitly invalid byte sizes. It warns administrators rather than showing a clean success state when manifest evidence is malformed. Unit tests cover valid manifests, legacy size omissions, numeric overflow, malformed checksums, and invalid byte sizes.
+
+This is an Admin Web observability safeguard for #187. The server remains authoritative for release checksum verification; this UI summary does not replace server validation or complete the editorial acceptance criteria. M3 remains in progress.
+
+---
+
 # M3 Admin Web lesson audit trail — 2026-12-09
 
 Spring Boot [#623](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/623) merged after Backend CI, container image build, and staging-compose validation passed. Merge commit: `a1104255c33f98a1bccb268f7444287b00a88657`.
