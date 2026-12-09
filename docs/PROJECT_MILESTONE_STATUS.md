@@ -1,3 +1,13 @@
+# M3 revision-bound review audit evidence — 2026-12-09
+
+Spring Boot PR [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620) merged after backend CI, container image build, and staging-compose validation passed. Merge commit: `6635148fbe27bbee3381e139c96824841b75913c`. The V38 PostgreSQL trigger rejects row-level UPDATE and DELETE operations on `audit_events`; the migration integration test now expects 38 migrations.
+
+The next focused increment is [#621](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/621): review-decision audit metadata now records the exact reviewed revision, submitter, task, and decision, while the audit row's actor identifies the reviewer. A PostgreSQL integration test verifies the evidence is revision-bound. This is one additional slice of #187, not closure of the full editorial acceptance criteria.
+
+M3 remains in progress. Remaining work includes the complete versioned editorial checklist, authorization matrix, release membership/checksum validation, CMS workflow usability, offline process-death recovery and true resumable downloads, and reviewed curriculum coverage.
+
+---
+
 # M3 editorial provenance and audit hardening — 2026-12-08
 
 The structured resource-link provenance increment has merged after all required checks passed:
