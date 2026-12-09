@@ -4,6 +4,7 @@ import { api, validateLessonContent } from "../../api/client";
 import type { AdminLesson, ContentRelease, LessonDetail, LessonDraftRequest, LessonStatus, PageResult, RevisionHistoryItem, PrerequisiteLesson } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { LessonContentWorkbench } from "./LessonContentWorkbench";
+import { LessonAuditTrail } from "./LessonAuditTrail";
 import { BulkContentPublishing } from "../content/BulkContentPublishing";
 import { parseLessonDraftRecovery, serializeLessonDraftRecovery } from "./lessonDraftRecovery";
 import { mergePrerequisiteOptions, togglePrerequisiteSelection } from "./lessonPrerequisiteEditor";
@@ -250,6 +251,7 @@ function LessonEditor({ lesson, recoveryScope, canManagePrerequisites, onSaved, 
             <button type="button" className="text-button" disabled={rollbackBusy !== null} onClick={() => void rollback(item.revisionNumber)}>{rollbackBusy === item.revisionNumber ? "Restoring…" : "Restore"}</button>}
         </li>)}</ol>}
     </div>}
+    {lesson && <LessonAuditTrail lessonId={lesson.id} />}
     <form className="editor-form" onSubmit={event => void save(event)}>
       <label>Lesson title<input required maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
       <div className="field-row"><label>Category slug<input required maxLength={100} placeholder="java-language-fundamentals" value={categorySlug} onChange={event => setCategorySlug(event.target.value)} /></label><label>Lesson slug<input required maxLength={120} value={slug} onChange={event => setSlug(event.target.value)} /></label></div>

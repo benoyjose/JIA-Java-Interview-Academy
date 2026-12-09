@@ -1,5 +1,5 @@
 import type { AcademyAnalyticsSummary } from "./analytics";
-import type { AdminLesson, LessonDetail, LessonDraftRequest, LessonDraftResponse, PageResult, ReviewDetail, ReviewQueueItem, TokenResponse, User, ContentRelease, TechnologyItem, CategoryItem, CategoryRequest, RevisionHistoryItem, PrerequisiteLesson, UserAdminItem, UserAdminUpdate, QuestionAdminItem, TechnologyRequest } from "./types";
+import type { AdminLesson, LessonDetail, LessonDraftRequest, LessonDraftResponse, PageResult, ReviewDetail, ReviewQueueItem, TokenResponse, User, ContentRelease, TechnologyItem, CategoryItem, CategoryRequest, RevisionHistoryItem, PrerequisiteLesson, LessonAuditEvent, UserAdminItem, UserAdminUpdate, QuestionAdminItem, TechnologyRequest } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
 const ACADEMY_APP_CODE = import.meta.env.VITE_ACADEMY_APP_CODE;
@@ -136,6 +136,10 @@ export const api = {
   },
   lesson: (id: string, signal?: AbortSignal) => request<LessonDetail>(`/admin/lessons/${encodeURIComponent(id)}`, { signal }),
   lessonHistory: (id: string, signal?: AbortSignal) => request<RevisionHistoryItem[]>(`/admin/lessons/${encodeURIComponent(id)}/history`, { signal }),
+  lessonAuditTrail: (id: string, params: { page: number; size: number }, signal?: AbortSignal) => {
+    const query = new URLSearchParams({ page: String(params.page), size: String(params.size) });
+    return request<PageResult<LessonAuditEvent>>(`/admin/lessons/${encodeURIComponent(id)}/audit?${query.toString()}`, { signal });
+  },
   rollbackLesson: (id: string, revisionNumber: number, changeNote?: string) => request<LessonDraftResponse>(`/admin/lessons/${encodeURIComponent(id)}/rollback`, { method: "POST", body: JSON.stringify({ revisionNumber, changeNote: changeNote ?? null }) }),
   createLesson: (body: LessonDraftRequest) => request<LessonDraftResponse>("/admin/lessons", { method: "POST", body: JSON.stringify(body) }),
   updateLesson: (id: string, body: LessonDraftRequest) => request<LessonDraftResponse>(`/admin/lessons/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(body) }),

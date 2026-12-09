@@ -55,6 +55,22 @@ describe("admin API client", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/admin/lessons?page=1&size=25&status=DRAFT&q=spring");
   });
 
+  it("loads a paginated lesson audit trail with an abort signal", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(
+      JSON.stringify({ items: [{ eventId: "e-1", actorId: "u-1", actorName: "Reviewer",
+        action: "LESSON_REVIEW_APPROVE", entityType: "LESSON", entityId: "lesson/1",
+        metadataJson: "{\"revisionId\":\"r-1\"}", occurredAt: "2026-12-09T05:00:00Z" }],
+        page: 1, size: 10, totalItems: 11, totalPages: 2 }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+    const page = await api.lessonAuditTrail("lesson/1", { page: 1, size: 10 }, controller.signal);
+    expect(page.items[0]?.action).toBe("LESSON_REVIEW_APPROVE");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("/api/v1/admin/lessons/lesson%2F1/audit?page=1&size=10");
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+  });
+
   it("creates an immutable content release through the admin API", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(
       JSON.stringify({ version: 3, createdAt: "2026-11-20T00:00:00Z", items: [] }),

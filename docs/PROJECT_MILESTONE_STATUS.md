@@ -1,3 +1,13 @@
+# M3 Admin Web lesson audit trail — 2026-12-09
+
+Spring Boot [#623](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/623) merged after Backend CI, container image build, and staging-compose validation passed. Merge commit: `a1104255c33f98a1bccb268f7444287b00a88657`.
+
+The next increment adds the paginated lesson audit endpoint to the Admin Web API client and embeds an immutable audit history panel in the lesson editor. It shows event action, actor, timestamp, entity identity, and expandable event metadata, with abort-aware loading and page navigation. API and rendering tests cover the client contract and safe metadata display. This improves reviewer/editor visibility but does not complete all #187 editorial acceptance criteria.
+
+M3 remains in progress.
+
+---
+
 # M3 lesson audit trail API — 2026-12-09
 
 Spring Boot [#620](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/620) merged with all required backend, image, and staging checks green. [#621](https://github.com/benoyjose/JIA-Java-Interview-Academy/pull/621) also merged after all three required workflows passed; review-decision audit metadata now binds the event to its exact revision and records the revision number, decision, review status, and task ID. The immutable audit row retains the reviewer as its actor.
