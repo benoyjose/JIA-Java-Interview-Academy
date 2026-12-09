@@ -82,6 +82,47 @@ class ContentAuthoringPostgresIntegrationTest {
     }
 
     @Test
+    void reviewAuditEventCapturesExactRevisionSubmitterAndReviewerDecision() {
+        var draft = service.createDraft(editor,
+                request("review-audit-" + UUID.randomUUID(), "Audit evidence"));
+        UUID revisionId = jdbc.queryForObject(
+                "SELECT id FROM lesson_revisions WHERE lesson_id=? AND revision_number=1",
+                UUID.class, draft.id());
+        UUID taskId = (UUID) service.submitForReview(editor, draft.id()).get("taskId");
+
+        service.decideReview(reviewer, taskId, new ReviewDecisionRequest("APPROVE", "Evidence checked"));
+
+        assertThat(jdbc.queryForObject("""
+                SELECT actor_user_id FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                ORDER BY occurred_at DESC LIMIT 1
+                """, UUID.class, draft.id())).isEqualTo(reviewer.id());
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'taskId' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                ORDER BY occurred_at DESC LIMIT 1
+                """, String.class, draft.id())).isEqualTo(taskId.toString());
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'revisionId' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                ORDER BY occurred_at DESC LIMIT 1
+                """, String.class, draft.id())).isEqualTo(revisionId.toString());
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'submittedBy' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                ORDER BY occurred_at DESC LIMIT 1
+                """, String.class, draft.id())).isEqualTo(editor.id().toString());
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata_json->>'decision' FROM audit_events
+                WHERE entity_id=? AND action='LESSON_REVIEW_APPROVE'
+                ORDER BY occurred_at DESC LIMIT 1
+                """, String.class, draft.id())).isEqualTo("APPROVE");
+        assertThat(jdbc.queryForObject("""
+                SELECT revision_id FROM content_review_tasks WHERE id=?
+                """, UUID.class, taskId)).isEqualTo(revisionId);
+    }
+
+    @Test
     void externalReferencePublicationRequiresPublicHttpsProvenance() {
         String slug = "external-http-" + UUID.randomUUID();
         var draft = service.createDraft(editor, externalRequest(slug, "HTTP source",
