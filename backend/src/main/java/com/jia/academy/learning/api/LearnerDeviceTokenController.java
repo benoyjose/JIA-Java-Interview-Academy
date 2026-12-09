@@ -20,21 +20,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Authenticated, owner-scoped push-token lifecycle.
- *
- * The raw provider token is never returned to the client or written to logs.
- * A one-way digest is used as the cross-account uniqueness key so an app
- * reinstall/account switch reassigns the token instead of leaving two owners.
- */
+/** Authenticated, owner-scoped Android/iOS push-token lifecycle. */
 @RestController
 @RequestMapping("/api/v1/me/device-tokens")
 public class LearnerDeviceTokenController {
     private final JdbcTemplate jdbc;
 
-    public LearnerDeviceTokenController(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
+    public LearnerDeviceTokenController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @PostMapping
     public Map<String, Object> register(@AuthenticationPrincipal CurrentUser user,
@@ -42,61 +34,47 @@ public class LearnerDeviceTokenController {
         requireUser(user);
         validate(request);
         String hash = sha256(request.token());
+        Timestamp now = Timestamp.from(Instant.now());
         UUID id = jdbc.queryForObject("""
             INSERT INTO learner_device_push_tokens
                 (id, user_id, platform, token_hash, token_value, active, last_seen_at, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, true, ?, ?, ?)
             ON CONFLICT (token_hash) DO UPDATE SET
-                user_id = EXCLUDED.user_id,
-                platform = EXCLUDED.platform,
-                token_value = EXCLUDED.token_value,
-                active = true,
-                last_seen_at = EXCLUDED.last_seen_at,
-                updated_at = EXCLUDED.updated_at
+                user_id = EXCLUDED.user_id, platform = EXCLUDED.platform,
+                token_value = EXCLUDED.token_value, active = true,
+                last_seen_at = EXCLUDED.last_seen_at, updated_at = EXCLUDED.updated_at
             RETURNING id
             """, UUID.class, UUID.randomUUID(), user.id(), request.platform().trim().toUpperCase(),
-            hash, request.token().trim(), Timestamp.from(Instant.now()),
-            Timestamp.from(Instant.now()), Timestamp.from(Instant.now()));
-        return Map.of("id", id.toString(), "platform", request.platform().trim().toUpperCase(),
-            "active", true);
+            hash, request.token().trim(), now, now, now);
+        return Map.of("id", id.toString(), "platform", request.platform().trim().toUpperCase(), "active", true);
     }
 
-    /** Revoke one token only when it belongs to the authenticated learner. */
     @DeleteMapping("/{tokenId}")
-    public Map<String, Object> revoke(@AuthenticationPrincipal CurrentUser user,
-                                      @PathVariable UUID tokenId) {
+    public Map<String, Object> revoke(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID tokenId) {
         requireUser(user);
         int changed = jdbc.update("""
-            UPDATE learner_device_push_tokens
-            SET active = false, updated_at = CURRENT_TIMESTAMP
+            UPDATE learner_device_push_tokens SET active = false, updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND user_id = ? AND active = true
             """, tokenId, user.id());
         return Map.of("revoked", changed == 1);
     }
 
-    /** Logout/account removal path: disable every active token owned by this learner. */
     @DeleteMapping
     public Map<String, Object> revokeAll(@AuthenticationPrincipal CurrentUser user) {
         requireUser(user);
         int changed = jdbc.update("""
-            UPDATE learner_device_push_tokens
-            SET active = false, updated_at = CURRENT_TIMESTAMP
+            UPDATE learner_device_push_tokens SET active = false, updated_at = CURRENT_TIMESTAMP
             WHERE user_id = ? AND active = true
             """, user.id());
         return Map.of("revokedCount", changed);
     }
 
     static void validate(DeviceTokenRequest request) {
-        if (request == null || request.platform() == null || request.token() == null) {
-            badRequest("platform and token are required");
-        }
+        if (request == null || request.platform() == null || request.token() == null) badRequest("platform and token are required");
         String platform = request.platform().trim().toUpperCase();
-        if (!platform.equals("ANDROID") && !platform.equals("IOS")) {
-            badRequest("platform must be ANDROID or IOS");
-        }
+        if (!platform.equals("ANDROID") && !platform.equals("IOS")) badRequest("platform must be ANDROID or IOS");
         String token = request.token().trim();
-        if (token.length() < 20 || token.length() > 4096
-                || token.chars().anyMatch(Character::isWhitespace)) {
+        if (token.length() < 20 || token.length() > 4096 || token.chars().anyMatch(Character::isWhitespace)) {
             badRequest("token must contain 20–4096 non-whitespace characters");
         }
     }
@@ -113,10 +91,6 @@ public class LearnerDeviceTokenController {
     private static void requireUser(CurrentUser user) {
         if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthenticated");
     }
-
-    private static void badRequest(String message) {
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
-    }
-
+    private static void badRequest(String message) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
     public record DeviceTokenRequest(String platform, String token) {}
 }

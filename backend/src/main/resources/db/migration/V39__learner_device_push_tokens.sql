@@ -9,7 +9,6 @@ CREATE TABLE learner_device_push_tokens (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
 CREATE INDEX learner_device_push_tokens_active_user_idx
     ON learner_device_push_tokens (user_id, platform, last_seen_at DESC)
     WHERE active = true;
