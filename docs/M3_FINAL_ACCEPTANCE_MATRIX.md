@@ -2,9 +2,13 @@
 
 This document tracks remaining M3 closure evidence. A PR merge is an implementation increment, not proof that its parent issue is complete. Mark a row complete only after the entire linked issue acceptance list is demonstrated in code, automated tests, and release evidence.
 
-## Consolidated parent implementation PR
+## Merged implementation increments
 
-The single consolidated parent-requirements PR adds authenticated learner device-token registration, account-safe token reassignment, owner-scoped revocation, revoke-all for logout/account removal, database uniqueness and automated validation tests for #222. This is one delivery increment, not closure of every parent issue.
+- PR #632 adds authenticated learner device-token registration/refresh, account-safe token reassignment, owner-scoped revocation, revoke-all, database uniqueness and validation tests.
+- PR #633 adds the conditional HTTPS provider gateway, idempotent outbox, timezone/DST/quiet-hours scheduling, stale-progress suppression, bounded retries, invalid-token retirement and expired delivery-lease recovery.
+- PR #634 adds PostgreSQL integration coverage for concurrent duplicate submissions, atomic rollback, 409 event-ID/body conflicts and academy isolation.
+
+These increments do not close every parent issue; see the gates below.
 
 ## Parent issue closure gates
 
@@ -17,7 +21,7 @@ The single consolidated parent-requirements PR adds authenticated learner device
 - [x] Client queues remove only exact snapshots after validated accepted/duplicate receipts; corrupt local queue data requires explicit reset.
 
 ### #219 — offline content lifecycle
-- [x] GitHub issue #219 was closed by the repository owner on 2026-12-09 after the offline-content implementation and Android/iOS checkpoint-integrity work.
+- [x] GitHub issue #219 was closed by the repository owner on 2026-12-09.
 - Regression evidence remains in the offline manifest, checkpoint, retention and checksum test suites. The closed issue is not a claim that every future offline scenario needs no further testing.
 
 ### #187 / #190 — editorial governance and CMS
