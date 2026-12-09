@@ -15,6 +15,8 @@ public class LessonContentValidator {
     static final int MAX_BLOCKS = 250;
     static final int MAX_CONTENT_BYTES = 1_048_576;
     static final int MAX_TEXT_FIELD_CHARS = 200_000;
+    static final int MAX_INTERVIEW_ANSWER_POINTS = 20;
+    static final int MAX_INTERVIEW_ANSWER_POINT_CHARS = 10_000;
     private final ObjectMapper mapper;
 
     public LessonContentValidator(ObjectMapper mapper) {
@@ -69,12 +71,15 @@ public class LessonContentValidator {
             case "resourceLink" -> validateResourceLink(block, index);
             case "interviewAnswer" -> {
                 JsonNode body = block.path("body");
-                if (!body.isArray() || body.isEmpty()) {
-                    badRequest("Interview answer block " + index + " must contain at least one point");
+                if (!body.isArray() || body.isEmpty() || body.size() > MAX_INTERVIEW_ANSWER_POINTS) {
+                    badRequest("Interview answer block " + index + " must contain between 1 and " + MAX_INTERVIEW_ANSWER_POINTS + " points");
                 }
                 for (JsonNode point : body) {
                     if (!point.isTextual() || point.asText().isBlank()) {
                         badRequest("Interview answer block " + index + " contains an empty point");
+                    }
+                    if (point.asText().length() > MAX_INTERVIEW_ANSWER_POINT_CHARS) {
+                        badRequest("Interview answer block " + index + " contains a point exceeding the maximum length");
                     }
                 }
             }
