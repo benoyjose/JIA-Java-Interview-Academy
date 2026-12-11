@@ -6,6 +6,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import com.jia.academy.app.testing.ComposeHostActivity
@@ -39,8 +41,34 @@ class StudyPlanUiAcceptanceTest {
         composeRule.onNodeWithContentDescription("Available study time").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Daily study goal").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Weekly study target").assertIsDisplayed()
-        composeRule.onNodeWithText("Study goals do not enable reminders; your existing notification setting is preserved.")
-            .assertIsDisplayed()
+    }
+
+
+    @Test
+    fun learnerCanOptInAndConfigureTimezoneAndQuietHours() {
+        var changed: StudyGoalPreferences? = null
+        composeRule.setContent {
+            MaterialTheme {
+                StudyReminderSettingsControls(
+                    preferences = StudyGoalPreferences(
+                        enabled = false,
+                        timezone = "Asia/Kolkata",
+                        reminderTime = "20:30",
+                        quietStart = "22:00",
+                        quietEnd = "07:00"
+                    ),
+                    onChange = { changed = it }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Study reminders").assertIsDisplayed()
+        composeRule.onNodeWithText("Reminder time (HH:mm)").assertIsDisplayed()
+        composeRule.onNodeWithText("IANA timezone").assertIsDisplayed()
+        composeRule.onNodeWithText("Quiet start").assertIsDisplayed()
+        composeRule.onNodeWithText("Quiet end").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Enable daily study reminders").performClick()
+        assertTrue(changed?.enabled == true)
     }
 
     @Test

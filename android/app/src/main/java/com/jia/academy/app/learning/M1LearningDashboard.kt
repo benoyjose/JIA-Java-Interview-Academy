@@ -167,6 +167,12 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
             onDailyGoalMinutesChange = { dailyGoalMinutes = it },
             onWeeklyGoalDaysChange = { weeklyGoalDays = it }
         )
+        goalPreferences?.let { preferences ->
+            StudyReminderSettingsControls(
+                preferences = preferences,
+                onChange = { goalPreferences = it }
+            )
+        }
         goalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(enabled = !savingGoals && goalPreferences != null, onClick = {
             scope.launch {
@@ -184,7 +190,7 @@ fun M1StudyPlanDashboard(baseUrl: String, modifier: Modifier = Modifier) {
                 }
                 savingGoals = false
             }
-        }) { Text(if (savingGoals) "Saving goals…" else "Save study goals") }
+        }) { Text(if (savingGoals) "Saving…" else "Save goals and reminders") }
         commitment?.let { LearnerCommitmentSummary(it) }
         commitmentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Text("Record study time")
