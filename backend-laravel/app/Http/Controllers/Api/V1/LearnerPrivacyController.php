@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\\Http\\Controllers\\Api\\V1;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
 
 final class LearnerPrivacyController
 {
@@ -13,12 +13,35 @@ final class LearnerPrivacyController
         $user = $request->attributes->get('jia_user');
         abort_if($user === null, 401, 'Unauthenticated');
         $id = $user->id;
+        $generatedAt = now()->toISOString();
+
+        // Keep the manifest aligned with the Spring Boot portability contract.
+        $includedSections = [
+            'profile', 'lessonProgress', 'progressEvents', 'bookmarks', 'quizAttempts',
+            'quizResponses', 'revisionSchedule', 'notificationPreferences', 'notifications',
+            'dailyCommitments', 'commitmentSessions',
+        ];
+        $excludedSections = [
+            'credentials', 'accessTokens', 'refreshTokens', 'providerSecrets',
+            'otpSecrets', 'internalRiskSignals', 'adminOnlyNotes', 'answerKeys', 'hiddenTests',
+        ];
 
         // Every collection is scoped to the token's user. Do not include secrets,
         // global authored question/answer-key material, or other users' records.
         return response()->json([
             'formatVersion' => 1,
-            'generatedAt' => now()->toISOString(),
+            'generatedAt' => $generatedAt,
+            'manifest' => [
+                'schemaVersion' => 1,
+                'generatedAtUtc' => $generatedAt,
+                'includedSections' => $includedSections,
+                'excludedSections' => $excludedSections,
+                'omissions' => [
+                    'Credentials, tokens, OTP secrets and provider secrets are never exported.',
+                    'Internal risk signals and administrator-only notes are excluded.',
+                    'Global question banks, answer keys, hidden tests and third-party licensed lesson bodies are not exported.',
+                ],
+            ],
             'profile' => DB::table('users')->where('id', $id)
                 ->get(['id', 'name', 'email', 'status']),
             'lessonProgress' => DB::table('learner_lesson_progress')->where('user_id', $id)
