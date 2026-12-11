@@ -151,6 +151,18 @@ final class LearnerPrivacyControllerTest extends TestCase
         $payload = $response->getData(true);
 
         $this->assertSame(1, $payload['formatVersion']);
+        $this->assertSame($payload['generatedAt'], $payload['manifest']['generatedAtUtc']);
+        $this->assertSame(1, $payload['manifest']['schemaVersion']);
+        $this->assertSame([
+            'profile', 'lessonProgress', 'progressEvents', 'bookmarks', 'quizAttempts',
+            'quizResponses', 'revisionSchedule', 'notificationPreferences', 'notifications',
+            'dailyCommitments', 'commitmentSessions',
+        ], $payload['manifest']['includedSections']);
+        $this->assertSame([
+            'credentials', 'accessTokens', 'refreshTokens', 'providerSecrets',
+            'otpSecrets', 'internalRiskSignals', 'adminOnlyNotes', 'answerKeys', 'hiddenTests',
+        ], $payload['manifest']['excludedSections']);
+        $this->assertCount(3, $payload['manifest']['omissions']);
         $this->assertCount(1, $payload['profile']);
         $this->assertSame('learner@example.test', $payload['profile'][0]['email']);
         $this->assertArrayNotHasKey('password_hash', $payload['profile'][0]);
