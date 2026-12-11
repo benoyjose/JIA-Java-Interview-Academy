@@ -35,13 +35,28 @@ class LearnerPrivacyExportServiceTest {
 
         var archive = service.export(learner);
 
-        assertThat(archive).containsKeys("formatVersion", "generatedAt", "profile",
+        assertThat(archive).containsKeys("formatVersion", "generatedAt", "manifest", "profile",
                 "lessonProgress", "progressEvents", "bookmarks", "quizAttempts", "quizResponses",
                 "revisionSchedule", "notificationPreferences", "notifications", "dailyCommitments", "commitmentSessions");
         assertThat(archive.get("formatVersion")).isEqualTo(1);
         assertThat(archive.get("generatedAt")).isInstanceOf(String.class);
         assertThat(archive).doesNotContainKeys("password", "passwordHash", "accessToken",
                 "refreshToken", "providerSecret", "answerKey", "hiddenTests");
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> manifest = (Map<String, Object>) archive.get("manifest");
+        assertThat(manifest).containsEntry("schemaVersion", 1);
+        assertThat(manifest.get("generatedAtUtc")).isEqualTo(archive.get("generatedAt"));
+        assertThat(manifest.get("includedSections")).asList()
+                .contains("profile", "lessonProgress", "progressEvents", "bookmarks",
+                        "quizAttempts", "quizResponses", "revisionSchedule",
+                        "notificationPreferences", "notifications", "dailyCommitments",
+                        "commitmentSessions");
+        assertThat(manifest.get("excludedSections")).asList()
+                .contains("credentials", "accessTokens", "refreshTokens", "providerSecrets",
+                        "otpSecrets", "internalRiskSignals", "adminOnlyNotes", "answerKeys", "hiddenTests");
+        assertThat(manifest.get("omissions")).asList().hasSize(3);
+
         // Eleven learner-owned collections are fetched; each SQL call receives only the
         // authenticated principal's UUID, never a client-supplied identifier.
         verify(jdbc, times(11)).queryForList(anyString(), eq(learnerId));
