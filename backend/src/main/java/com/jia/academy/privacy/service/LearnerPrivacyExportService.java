@@ -2,6 +2,7 @@ package com.jia.academy.privacy.service;
 
 import com.jia.academy.security.CurrentUser;
 import java.time.Instant;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class LearnerPrivacyExportService {
+    private static final List<String> EXCLUDED_SECTIONS = List.of(
+            "credentials", "accessTokens", "refreshTokens", "providerSecrets",
+            "otpSecrets", "internalRiskSignals", "adminOnlyNotes", "answerKeys", "hiddenTests");
+
     private final JdbcTemplate jdbc;
 
     public LearnerPrivacyExportService(JdbcTemplate jdbc) {
@@ -24,9 +29,10 @@ public class LearnerPrivacyExportService {
     public Map<String, Object> export(CurrentUser principal) {
         var result = new LinkedHashMap<String, Object>();
         var userId = principal.id();
+        var generatedAt = Instant.now().toString();
 
         result.put("formatVersion", 1);
-        result.put("generatedAt", Instant.now().toString());
+        result.put("generatedAt", generatedAt);
         result.put("profile", jdbc.queryForList(
                 "SELECT id, name, email, status FROM users WHERE id = ?", userId));
         result.put("lessonProgress", jdbc.queryForList(
@@ -69,6 +75,20 @@ public class LearnerPrivacyExportService {
                 SELECT session_id, local_date, minutes, created_at
                 FROM learner_commitment_sessions WHERE user_id = ? ORDER BY created_at DESC, session_id
                 """, userId));
+
+        result.put("manifest", Map.of(
+                "schemaVersion", 1,
+                "generatedAtUtc", generatedAt,
+                "includedSections", List.of(
+                        "profile", "lessonProgress", "progressEvents", "bookmarks", "quizAttempts",
+                        "quizResponses", "revisionSchedule", "notificationPreferences", "notifications",
+                        "dailyCommitments", "commitmentSessions"),
+                "excludedSections", EXCLUDED_SECTIONS,
+                "omissions", List.of(
+                        "Credentials, tokens, OTP secrets and provider secrets are never exported.",
+                        "Internal risk signals and administrator-only notes are excluded.",
+                        "Global question banks, answer keys, hidden tests and third-party licensed lesson bodies are not exported.")));
+
         return result;
     }
 }
