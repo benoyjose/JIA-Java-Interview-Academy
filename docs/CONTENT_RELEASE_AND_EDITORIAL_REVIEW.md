@@ -61,3 +61,32 @@ Targets are planning thresholds, not existing content counts. A track is launch-
 - Editorial sign-off for the agreed release targets.
 - Compiled/tested examples with exact toolchain metadata.
 - Published question counts greater than zero across agreed launch topics and difficulty levels.
+
+
+## Versioned editorial checklist contract (schema v2)
+
+New authored lessons may use `schemaVersion: 2` and must include an explicit, versioned editorial checklist. Schema v1 remains readable for compatibility; it does not receive the schema-v2 checklist guarantee.
+
+```json
+{
+  "schemaVersion": 2,
+  "editorialChecklist": {
+    "version": 1,
+    "checks": {
+      "learningObjectives": true,
+      "speakableAnswer": true,
+      "deepExplanation": true,
+      "codeVersionVerified": true,
+      "tradeoffs": true,
+      "pitfalls": true,
+      "practice": true,
+      "referencesReviewed": true
+    }
+  },
+  "blocks": [
+    { "type": "markdown", "key": "overview", "body": "Lesson content" }
+  ]
+}
+```
+
+The Spring Boot validator rejects schema-v2 content when the checklist is absent, has an unsupported checklist version, omits a required check, or marks any required check false. These values are editorial attestations, not automated proof of technical correctness; reviewer approval against the immutable revision and publication authorization remain mandatory. Existing schema-v1 content remains backward-compatible while authoring clients migrate.

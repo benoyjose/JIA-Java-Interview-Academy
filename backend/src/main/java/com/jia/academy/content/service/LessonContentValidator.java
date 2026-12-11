@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class LessonContentValidator {
     static final int SUPPORTED_SCHEMA_VERSION = 1;
+    static final int EDITORIAL_SCHEMA_VERSION = 2;
     static final int MAX_BLOCKS = 250;
     static final int MAX_CONTENT_BYTES = 1_048_576;
     static final int MAX_TEXT_FIELD_CHARS = 200_000;
@@ -33,8 +34,12 @@ public class LessonContentValidator {
                 badRequest("Content must be a JSON object");
             }
             JsonNode schemaVersion = root.path("schemaVersion");
-            if (!schemaVersion.isIntegralNumber() || schemaVersion.asInt(-1) != SUPPORTED_SCHEMA_VERSION) {
+            int version = schemaVersion.isIntegralNumber() ? schemaVersion.asInt(-1) : -1;
+            if (version != SUPPORTED_SCHEMA_VERSION && version != EDITORIAL_SCHEMA_VERSION) {
                 badRequest("Unsupported lesson content schema version");
+            }
+            if (version == EDITORIAL_SCHEMA_VERSION) {
+                validateEditorialChecklist(root);
             }
             JsonNode blocks = root.path("blocks");
             if (!blocks.isArray()) {
@@ -54,6 +59,38 @@ public class LessonContentValidator {
             throw ex;
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Content JSON is invalid");
+        }
+    }
+
+    private void validateEditorialChecklist(JsonNode root) {
+        JsonNode checklist = root.path("editorialChecklist");
+        if (!checklist.isObject()) {
+            badRequest("editorialChecklist must be an object for schemaVersion 2");
+        }
+        JsonNode checklistVersion = checklist.path("version");
+        if (!checklistVersion.isIntegralNumber() || checklistVersion.asInt(-1) != 1) {
+            badRequest("editorialChecklist.version must be 1");
+        }
+        JsonNode checks = checklist.path("checks");
+        if (!checks.isObject()) {
+            badRequest("editorialChecklist.checks must be an object");
+        }
+        String[] requiredChecks = {
+                "learningObjectives",
+                "speakableAnswer",
+                "deepExplanation",
+                "codeVersionVerified",
+                "tradeoffs",
+                "pitfalls",
+                "practice",
+                "referencesReviewed"
+        };
+        for (String check : requiredChecks) {
+            JsonNode value = checks.path(check);
+            if (!value.isBoolean() || !value.asBoolean()) {
+                badRequest("editorialChecklist.checks." + check
+                        + " must be true before this lesson can be saved");
+            }
         }
     }
 
