@@ -4,6 +4,30 @@ import { evaluateEditorialReadiness } from "./editorialReadiness";
 
 export type LessonBlockRecord = Record<string, unknown> & { type: string; title?: string };
 
+export const editorialChecklistLabels = {
+  learningObjectives: "Learning objectives are measurable",
+  speakableAnswer: "Concise, speakable interview answer is present",
+  deepExplanation: "Deep explanation is complete",
+  codeVersionVerified: "Code and technology versions are verified",
+  tradeoffs: "Trade-offs are explained",
+  pitfalls: "Pitfalls and failure modes are covered",
+  practice: "Practice or assessment is included",
+  referencesReviewed: "References and attribution are reviewed",
+} as const;
+
+export type EditorialChecklistKey = keyof typeof editorialChecklistLabels;
+
+const emptyEditorialChecks = (): Record<EditorialChecklistKey, boolean> => ({
+  learningObjectives: false,
+  speakableAnswer: false,
+  deepExplanation: false,
+  codeVersionVerified: false,
+  tradeoffs: false,
+  pitfalls: false,
+  practice: false,
+  referencesReviewed: false,
+});
+
 const templates: Record<string, LessonBlockRecord> = {
   markdown: { type: "markdown", editorialRole: "explanation", title: "Explanation", body: "" },
   objectives: { type: "markdown", editorialRole: "objectives", title: "Learning objectives", body: "" },
@@ -20,7 +44,9 @@ export function parseLessonBlocks(raw: string): LessonBlockRecord[] {
   const document: unknown = JSON.parse(raw);
   if (!document || typeof document !== "object" || Array.isArray(document)) throw new Error("Document must be a JSON object.");
   const value = document as { schemaVersion?: unknown; blocks?: unknown };
-  if (value.schemaVersion !== 1 || !Array.isArray(value.blocks)) throw new Error("Expected schemaVersion 1 and a blocks array.");
+  if (![1, 2].includes(Number(value.schemaVersion)) || !Array.isArray(value.blocks)) {
+    throw new Error("Expected schemaVersion 1 or 2 and a blocks array.");
+  }
   if (!value.blocks.every(block => block && typeof block === "object" && !Array.isArray(block) && typeof (block as {type?: unknown}).type === "string")) {
     throw new Error("Every block must be an object with a type.");
   }
@@ -37,8 +63,36 @@ export function moveLessonBlock(blocks: LessonBlockRecord[], index: number, delt
   return reordered;
 }
 
-export function serializeLessonBlocks(blocks: LessonBlockRecord[]): string {
+export function serializeLessonBlocks(blocks: LessonBlockRecord[], sourceRaw?: string): string {
+  if (sourceRaw) {
+    const source: unknown = JSON.parse(sourceRaw);
+    if (source && typeof source === "object" && !Array.isArray(source)
+        && (source as { schemaVersion?: unknown }).schemaVersion === 2) {
+      return JSON.stringify({ ...(source as Record<string, unknown>), blocks }, null, 2);
+    }
+  }
   return JSON.stringify({ schemaVersion: 1, blocks }, null, 2);
+}
+
+export function enableEditorialChecklist(raw: string): string {
+  const document = JSON.parse(raw) as Record<string, unknown>;
+  document.schemaVersion = 2;
+  document.editorialChecklist = { version: 1, checks: emptyEditorialChecks() };
+  return JSON.stringify(document, null, 2);
+}
+
+export function updateEditorialChecklist(raw: string, key: EditorialChecklistKey, checked: boolean): string {
+  const document = JSON.parse(raw) as Record<string, unknown>;
+  const current = document.editorialChecklist && typeof document.editorialChecklist === "object"
+    ? document.editorialChecklist as Record<string, unknown> : {};
+  const currentChecks = current.checks && typeof current.checks === "object"
+    ? current.checks as Record<string, unknown> : {};
+  document.schemaVersion = 2;
+  document.editorialChecklist = {
+    version: 1,
+    checks: { ...emptyEditorialChecks(), ...currentChecks, [key]: checked },
+  };
+  return JSON.stringify(document, null, 2);
 }
 
 export function createLessonBlock(type: string): LessonBlockRecord {
@@ -56,23 +110,29 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
     catch (error) { return { blocks: [] as LessonBlockRecord[], error: error instanceof Error ? error.message : "Invalid document" }; }
   }, [value]);
   const editorialReadiness = useMemo(() => evaluateEditorialReadiness(parsed.blocks), [parsed.blocks]);
+  const editorialChecks = useMemo(() => {
+    try {
+      const document = JSON.parse(value) as { schemaVersion?: number; editorialChecklist?: { checks?: Record<string, unknown> } };
+      return document.schemaVersion === 2 ? { ...emptyEditorialChecks(), ...document.editorialChecklist?.checks } : null;
+    } catch { return null; }
+  }, [value]);
 
   function changeBlock(index: number, patch: Partial<LessonBlockRecord>) {
     const blocks = parseLessonBlocks(value).map((block, i) => i === index ? { ...block, ...patch } : block);
-    onChange(serializeLessonBlocks(blocks));
+    onChange(serializeLessonBlocks(blocks, value));
   }
   function addBlock() {
     const blocks = parseLessonBlocks(value);
     if (blocks.length >= 250) return;
     blocks.push(createLessonBlock(selectedType));
-    onChange(serializeLessonBlocks(blocks));
+    onChange(serializeLessonBlocks(blocks, value));
   }
   function removeBlock(index: number) {
-    onChange(serializeLessonBlocks(parseLessonBlocks(value).filter((_, i) => i !== index)));
+    onChange(serializeLessonBlocks(parseLessonBlocks(value).filter((_, i) => i !== index), value));
   }
   function moveBlock(index: number, delta: number) {
     const blocks = moveLessonBlock(parseLessonBlocks(value), index, delta);
-    onChange(serializeLessonBlocks(blocks));
+    onChange(serializeLessonBlocks(blocks, value));
   }
 
   if (rawMode) return <div className="content-workbench">
@@ -84,6 +144,23 @@ export function LessonContentWorkbench({ value, onChange }: { value: string; onC
   return <div className="content-workbench">
     <div className="workbench-toolbar"><span><strong>Lesson blocks</strong> <small>{parsed.blocks.length}/250</small></span>
       <button type="button" className="text-button" onClick={() => setRawMode(true)}>Edit raw JSON</button></div>
+    <section className="editorial-readiness" aria-label="Versioned editorial checklist">
+      <h3>Publication checklist · schema v2</h3>
+      {editorialChecks === null ? <>
+        <p className="muted small-copy">Schema v1 remains available for existing content. Enable schema v2 to record the required editorial attestations on this revision.</p>
+        <button type="button" className="button button-secondary" onClick={() => onChange(enableEditorialChecklist(value))}>Enable versioned checklist</button>
+      </> : <>
+        <p className="muted small-copy">All attestations must be checked before the server accepts this schema-v2 lesson. Reviewer approval is still required separately.</p>
+        <ul>
+          {(Object.keys(editorialChecklistLabels) as EditorialChecklistKey[]).map(key => <li key={key}>
+            <label><input type="checkbox" checked={Boolean(editorialChecks[key])}
+              onChange={event => onChange(updateEditorialChecklist(value, key, event.target.checked))} />
+              {editorialChecklistLabels[key]}</label>
+          </li>)}
+        </ul>
+        <p className="muted small-copy">{Object.values(editorialChecks).filter(Boolean).length}/8 attestations complete</p>
+      </>}
+    </section>
     <section className="editorial-readiness" aria-label="Editorial readiness">
       <h3>Editorial readiness</h3>
       <ul>
