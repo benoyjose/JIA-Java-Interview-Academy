@@ -13,7 +13,23 @@ import { summarizeContentRelease } from "./contentReleaseSummary";
 const PAGE_SIZE = 25;
 const statuses: Array<LessonStatus | "ALL"> = ["ALL", "DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"];
 const emptyPage: PageResult<AdminLesson> = { items: [], page: 0, size: PAGE_SIZE, totalItems: 0, totalPages: 0 };
-const emptyContent = JSON.stringify({ schemaVersion: 1, blocks: [] }, null, 2);
+const emptyContent = JSON.stringify({
+  schemaVersion: 2,
+  editorialChecklist: {
+    version: 1,
+    checks: {
+      learningObjectives: false,
+      speakableAnswer: false,
+      deepExplanation: false,
+      codeVersionVerified: false,
+      tradeoffs: false,
+      pitfalls: false,
+      practice: false,
+      referencesReviewed: false,
+    },
+  },
+  blocks: [],
+}, null, 2);
 
 export function LessonsPage() {
   const { user } = useAuth();
