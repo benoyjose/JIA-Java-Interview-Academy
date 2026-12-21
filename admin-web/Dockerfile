@@ -1,10 +1,14 @@
 FROM node:26-alpine AS build
 WORKDIR /workspace
-COPY package.json .
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json .
+RUN npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_API_BASE_URL=/api/v1
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_ACADEMY_APP_CODE=
+ARG VITE_ACADEMY_APPLICATION_ID=
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    VITE_ACADEMY_APP_CODE=$VITE_ACADEMY_APP_CODE \
+    VITE_ACADEMY_APPLICATION_ID=$VITE_ACADEMY_APPLICATION_ID
 RUN npm run build
 
 FROM nginx:1.28-alpine
