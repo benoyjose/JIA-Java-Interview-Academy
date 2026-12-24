@@ -70,7 +70,7 @@ final class LessonImportService
                     'source_type' => $source,
                     'status' => 'DRAFT',
                     'published_revision_id' => null,
-                    'draft_revision_id' => $revisionId,
+                    'draft_revision_id' => null,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
@@ -89,6 +89,8 @@ final class LessonImportService
                     'change_note' => $item['changeNote'] ?? null,
                     'created_at' => $now,
                 ]);
+                // Point at the draft revision only after it exists (FK is not deferrable).
+                DB::table('lessons')->where('id', $lessonId)->update(['draft_revision_id' => $revisionId]);
                 $academyId = DB::table('categories')->join('technologies', 'technologies.id', '=', 'categories.technology_id')
                     ->where('categories.id', $categoryId)->value('technologies.academy_id');
                 DB::table('audit_events')->insert([

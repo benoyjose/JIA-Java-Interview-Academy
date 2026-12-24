@@ -65,6 +65,7 @@ async function send(path: string, init: RequestInit, token: string | null): Prom
   headers.set("Accept", "application/json");
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", "Bearer " + token);
+  applyAcademyIdentity(headers);
   return fetch(API_BASE + path, { ...init, headers, credentials: "same-origin" });
 }
 
@@ -189,8 +190,8 @@ export function validateLessonContent(raw: string): string | null {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "Lesson content must be a JSON object.";
     const document = parsed as { schemaVersion?: unknown; blocks?: unknown };
-    if (document.schemaVersion !== 1 || !Array.isArray(document.blocks))
-      return "Content must include schemaVersion 1 and a blocks array.";
+    if ((document.schemaVersion !== 1 && document.schemaVersion !== 2) || !Array.isArray(document.blocks))
+      return "Content must include schemaVersion 1 or 2 and a blocks array.";
     if (document.blocks.length > 250) return "Lesson content cannot contain more than 250 blocks.";
     for (const [index, candidate] of document.blocks.entries()) {
       if (!candidate || typeof candidate !== "object" || Array.isArray(candidate))

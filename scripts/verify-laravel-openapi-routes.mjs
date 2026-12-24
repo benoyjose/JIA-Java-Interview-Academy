@@ -1,4 +1,7 @@
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const routeFile = "backend-laravel/routes/api.php";
 const specFile = "docs/api/openapi.yaml";

@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\ValidateCurriculumImport;
 use App\Http\Middleware\RequestCorrelationId;
 use App\Http\Middleware\RequireJiaPermission;
 use App\Support\ApiErrorResponse;

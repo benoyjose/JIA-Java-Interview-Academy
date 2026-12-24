@@ -215,9 +215,11 @@ final class JIAClientModelTests: XCTestCase {
         XCTAssertFalse(content.blocks[2].isSupported)
     }
 
-    func testStructuredLessonRejectsUnsupportedSchemaVersion() {
-        let json = #"{"schemaVersion":2,"blocks":[]}"#.data(using: .utf8)!
-        XCTAssertThrowsError(try JSONDecoder().decode(JIALessonContent.self, from: json))
+    func testStructuredLessonAcceptsSchemaVersion2AndRejectsUnsupported() throws {
+        let v2 = #"{"schemaVersion":2,"editorialChecklist":{"checks":{}},"blocks":[]}"#.data(using: .utf8)!
+        XCTAssertEqual(try JSONDecoder().decode(JIALessonContent.self, from: v2).schemaVersion, 2)
+        let v3 = #"{"schemaVersion":3,"blocks":[]}"#.data(using: .utf8)!
+        XCTAssertThrowsError(try JSONDecoder().decode(JIALessonContent.self, from: v3))
     }
 
     func testStructuredLessonRejectsMissingRequiredFieldsAndMalformedBlocks() {

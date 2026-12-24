@@ -11,9 +11,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException exception) {
         int status = exception.getStatusCode().value();
@@ -42,8 +47,18 @@ public class ApiExceptionHandler {
                 .body(ApiErrorResponse.body("FORBIDDEN", "You do not have permission to perform this action."));
     }
 
+    @ExceptionHandler(ErrorResponse.class)
+    ResponseEntity<Map<String, Object>> handleErrorResponse(ErrorResponse exception) {
+        int status = exception.getStatusCode().value();
+        if (status >= 500) log.error("Request failed with status {}", status, (Throwable) exception);
+        String message = status >= 500 ? "An unexpected server error occurred."
+                : "The request could not be completed.";
+        return ResponseEntity.status(status).body(ApiErrorResponse.body(ApiErrorResponse.codeFor(status), message));
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> handleUnexpected(Exception exception) {
+        log.error("Unhandled request failure", exception);
         return ResponseEntity.internalServerError()
                 .body(ApiErrorResponse.body("INTERNAL_ERROR", "An unexpected server error occurred."));
     }

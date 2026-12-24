@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const sourceRoot = "backend/src/main/java";
 const specPath = "docs/api/openapi.yaml";

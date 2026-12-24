@@ -389,7 +389,7 @@ function LessonPreview({ contentJson }: { contentJson: string }) {
   let blocks: PreviewBlock[];
   try {
     const document = JSON.parse(contentJson) as { schemaVersion?: number; blocks?: PreviewBlock[] };
-    if (document.schemaVersion !== 1 || !Array.isArray(document.blocks)) {
+    if ((document.schemaVersion !== 1 && document.schemaVersion !== 2) || !Array.isArray(document.blocks)) {
       return <div className="notice error" role="alert">Preview unavailable: unsupported lesson document schema.</div>;
     }
     blocks = document.blocks;

@@ -5,7 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jia.academy.assessment.api.QuizController;
-import com.jia.academy.catalogue.api.LearnerLibraryController;
+import com.jia.academy.learning.service.LearningService;
+import com.jia.academy.learning.service.LearningService.ProgressItem;
+import com.jia.academy.learning.service.LearningService.ProgressRequest;
+import java.math.BigDecimal;
 import com.jia.academy.security.CurrentUser;
 import com.jia.academy.security.TokenAuthenticationFilter;
 import java.util.List;
@@ -57,7 +60,7 @@ class QuizControllerPostgresIntegrationTest {
 
     private static JdbcTemplate jdbc;
     private static QuizController controller;
-    private static LearnerLibraryController learnerLibrary;
+    private static LearningService learningService;
     private static CurrentUser learnerOne;
     private static CurrentUser learnerTwo;
     private static CurrentUser learnerOtherAcademy;
@@ -73,7 +76,7 @@ class QuizControllerPostgresIntegrationTest {
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         jdbc = new JdbcTemplate(dataSource);
         controller = new QuizController(jdbc, new ObjectMapper());
-        learnerLibrary = new LearnerLibraryController(jdbc, new ObjectMapper());
+        learningService = new LearningService(jdbc, new ObjectMapper());
         learnerOne = new CurrentUser(USER_ONE, "Learner One", "one@example.test", List.of("LEARNER"), List.of(), List.of(UUID.fromString("50000000-0000-0000-0000-000000000001")));
         learnerTwo = new CurrentUser(USER_TWO, "Learner Two", "two@example.test", List.of("LEARNER"), List.of(), List.of(ACADEMY));
         learnerOtherAcademy = new CurrentUser(USER_ONE, "Learner One", "one@example.test",
@@ -352,7 +355,7 @@ class QuizControllerPostgresIntegrationTest {
 
 
     @Test
-    void learnerProgressAndBookmarksAreIdempotentAndKeepCompletionMonotonic() {
+    void learnerProgressAndBookmarksAreIdempotentAndKeepCompletionMonotonic() throws Exception {
         UUID lessonId = UUID.fromString("73000000-0000-0000-0000-000000000001");
         UUID lessonRevisionId = UUID.fromString("74000000-0000-0000-0000-000000000001");
         jdbc.update("""
@@ -365,25 +368,26 @@ class QuizControllerPostgresIntegrationTest {
             """, lessonRevisionId, lessonId);
         jdbc.update("UPDATE lessons SET published_revision_id=? WHERE id=?", lessonRevisionId, lessonId);
 
-        Map<String,Object> partial = learnerLibrary.updateProgress(learnerOne, "progress-test-lesson",
-                Map.of("contentRevision", 1, "progressPercent", 45.0, "lastPosition", Map.of("blockId", "b2")));
-        assertThat(partial.get("progressPercent")).isEqualTo(45.0);
+        ProgressItem partial = learningService.updateProgress(learnerOne, "progress-test-lesson",
+                new ProgressRequest(1, BigDecimal.valueOf(45),
+                        new ObjectMapper().readTree("{\"blockId\":\"b2\"}")));
+        assertThat(partial.progressPercent()).isEqualByComparingTo("45");
 
-        learnerLibrary.updateProgress(learnerOne, "progress-test-lesson",
-                Map.of("contentRevision", 1, "progressPercent", 100.0));
-        learnerLibrary.updateProgress(learnerOne, "progress-test-lesson",
-                Map.of("contentRevision", 1, "progressPercent", 20.0));
+        learningService.updateProgress(learnerOne, "progress-test-lesson",
+                new ProgressRequest(1, BigDecimal.valueOf(100), null));
+        learningService.updateProgress(learnerOne, "progress-test-lesson",
+                new ProgressRequest(1, BigDecimal.valueOf(20), null));
 
-        Map<String,Object> progress = learnerLibrary.progress(learnerOne).getFirst();
-        assertThat(progress.get("status")).isEqualTo("COMPLETED");
-        assertThat(progress.get("progressPercent")).isEqualTo(new java.math.BigDecimal("100.00"));
-        assertThat(progress.get("lastPosition")).isEqualTo(Map.of("blockId", "b2"));
+        ProgressItem progress = learningService.progress(learnerOne).getFirst();
+        assertThat(progress.status()).isEqualTo("COMPLETED");
+        assertThat(progress.progressPercent()).isEqualByComparingTo("100");
+        assertThat(progress.lastPosition().get("blockId").asText()).isEqualTo("b2");
 
-        learnerLibrary.bookmark(learnerOne, "progress-test-lesson");
-        learnerLibrary.bookmark(learnerOne, "progress-test-lesson");
-        assertThat(learnerLibrary.bookmarks(learnerOne)).hasSize(1);
-        learnerLibrary.removeBookmark(learnerOne, "progress-test-lesson");
-        assertThat(learnerLibrary.bookmarks(learnerOne)).isEmpty();
+        learningService.bookmark(learnerOne, "progress-test-lesson");
+        learningService.bookmark(learnerOne, "progress-test-lesson");
+        assertThat(learningService.bookmarks(learnerOne)).hasSize(1);
+        learningService.removeBookmark(learnerOne, "progress-test-lesson");
+        assertThat(learningService.bookmarks(learnerOne)).isEmpty();
     }
 
     private static void insertQuestion(UUID questionId, UUID revisionId, String prompt) {

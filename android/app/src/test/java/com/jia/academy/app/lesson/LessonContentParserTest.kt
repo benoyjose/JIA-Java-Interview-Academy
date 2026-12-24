@@ -22,6 +22,16 @@ class LessonContentParserTest {
         assertTrue(document.blocks[3] is LessonBlock.InterviewAnswer)
     }
 
+    @Test fun parsesSchemaVersion2IgnoringEditorialChecklist() {
+        val document = LessonContentParser.parse(
+            """{"schemaVersion":2,"editorialChecklist":{"checks":{}},"blocks":[
+              {"type":"markdown","key":"overview","title":"Overview","body":"Intro"}
+            ]}"""
+        )
+        assertEquals(2, document.schemaVersion)
+        assertEquals(1, document.blocks.size)
+    }
+
     @Test fun skipsUnknownAndMalformedBlocksWithoutRejectingDocument() {
         val document = LessonContentParser.parse(
             """{"schemaVersion":1,"blocks":[

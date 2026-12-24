@@ -1,4 +1,7 @@
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const lessons = [
   "docs/curriculum/advanced-java/01-java-memory-model-and-safe-publication.md",
