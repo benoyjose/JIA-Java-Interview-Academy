@@ -107,7 +107,7 @@ class LessonContentParserTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsUnsupportedSchemaVersion() {
-        LessonContentParser.parse("""{"schemaVersion":2,"blocks":[]}""")
+        LessonContentParser.parse("""{"schemaVersion":3,"blocks":[]}""")
     }
 
     @Test fun rendersBoldItalicAndInlineCodeWithoutMarkdownMarkers() {

@@ -11,7 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.ErrorResponse;
+import org.springframework.web.ErrorResponseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,10 +47,10 @@ public class ApiExceptionHandler {
                 .body(ApiErrorResponse.body("FORBIDDEN", "You do not have permission to perform this action."));
     }
 
-    @ExceptionHandler(ErrorResponse.class)
-    ResponseEntity<Map<String, Object>> handleErrorResponse(ErrorResponse exception) {
+    @ExceptionHandler(ErrorResponseException.class)
+    ResponseEntity<Map<String, Object>> handleErrorResponse(ErrorResponseException exception) {
         int status = exception.getStatusCode().value();
-        if (status >= 500) log.error("Request failed with status {}", status, (Throwable) exception);
+        if (status >= 500) log.error("Request failed with status {}", status, exception);
         String message = status >= 500 ? "An unexpected server error occurred."
                 : "The request could not be completed.";
         return ResponseEntity.status(status).body(ApiErrorResponse.body(ApiErrorResponse.codeFor(status), message));
