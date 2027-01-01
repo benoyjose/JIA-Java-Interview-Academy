@@ -78,7 +78,8 @@ public class LearningService {
                     progress_percent=GREATEST(learner_lesson_progress.progress_percent,EXCLUDED.progress_percent),
                     status=CASE WHEN GREATEST(learner_lesson_progress.progress_percent,EXCLUDED.progress_percent)>=100
                         THEN 'COMPLETED' ELSE learner_lesson_progress.status END,
-                    last_position_json=CASE WHEN EXCLUDED.progress_percent>=learner_lesson_progress.progress_percent
+                    last_position_json=CASE WHEN EXCLUDED.last_position_json IS NOT NULL
+                        AND EXCLUDED.progress_percent>=learner_lesson_progress.progress_percent
                         THEN EXCLUDED.last_position_json ELSE learner_lesson_progress.last_position_json END,
                     completed_at=COALESCE(learner_lesson_progress.completed_at,EXCLUDED.completed_at),
                     updated_at=GREATEST(now(),learner_lesson_progress.updated_at + interval '1 microsecond')
