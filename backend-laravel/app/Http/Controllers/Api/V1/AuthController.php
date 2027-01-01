@@ -23,13 +23,25 @@ final class AuthController
             return response()->json(['message' => 'An account with this email already exists'], 409);
         }
         $userId = (string) Str::uuid();
-        DB::table('users')->insert([
-            'id' => $userId, 'name' => trim($data['name']), 'email' => $email,
-            'password_hash' => Hash::driver('bcrypt')->make($data['password']),
-            'status' => 'ACTIVE', 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        $learnerRoleId = DB::table('roles')->where('code', 'LEARNER')->value('id');
-        DB::table('user_roles')->insert(['user_id' => $userId, 'role_id' => $learnerRoleId]);
+        try {
+            DB::transaction(function () use ($data, $email, $userId): void {
+                DB::table('users')->insert([
+                    'id' => $userId, 'name' => trim($data['name']), 'email' => $email,
+                    'password_hash' => Hash::driver('bcrypt')->make($data['password']),
+                    'status' => 'ACTIVE', 'created_at' => now(), 'updated_at' => now(),
+                ]);
+                $learnerRoleId = DB::table('roles')->where('code', 'LEARNER')->value('id');
+                if ($learnerRoleId === null) {
+                    throw new \RuntimeException('LEARNER role is not seeded');
+                }
+                DB::table('user_roles')->insert(['user_id' => $userId, 'role_id' => $learnerRoleId]);
+            });
+        } catch (\Illuminate\Database\QueryException $exception) {
+            if ((string) $exception->getCode() === '23505') {
+                return response()->json(['message' => 'An account with this email already exists'], 409);
+            }
+            throw $exception;
+        }
         return response()->json($this->issueToken($userId, trim($data['name']), $email, ['LEARNER'], 'registration'), 201);
     }
 
@@ -41,8 +53,13 @@ final class AuthController
             'deviceName' => ['nullable', 'string', 'max:100'],
         ]);
         $user = DB::table('users')->whereRaw('lower(email) = ?', [mb_strtolower(trim($data['email']))])->first();
-        if ($user === null || $user->status !== 'ACTIVE'
-            || ! Hash::driver('bcrypt')->check($data['password'], $user->password_hash)) {
+        // Federated/phone accounts have no password hash; verify against a dummy
+        // hash so they get a plain 401 (and unknown emails cost the same time).
+        $passwordHash = $user?->password_hash
+            ?? '$2y$12$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+        $passwordMatches = Hash::driver('bcrypt')->check($data['password'], $passwordHash);
+        if ($user === null || $user->status !== 'ACTIVE' || $user->password_hash === null
+            || ! $passwordMatches) {
             return response()->json(['message' => 'Invalid email or password'], 401);
         }
         $roles = DB::table('roles')->join('user_roles', 'user_roles.role_id', '=', 'roles.id')

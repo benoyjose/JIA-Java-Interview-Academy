@@ -62,12 +62,13 @@ object MermaidDiagramParser {
 }
 
 object LessonContentParser {
-    const val SUPPORTED_SCHEMA_VERSION = 1
+    // Schema v2 only adds the editorial checklist, which learners ignore.
+    val SUPPORTED_SCHEMA_VERSIONS = setOf(1, 2)
 
     fun parse(raw: String): LessonDocument {
         val root = JSONObject(raw)
         val version = root.optInt("schemaVersion", -1)
-        require(version == SUPPORTED_SCHEMA_VERSION) { "Unsupported lesson content schema version: $version" }
+        require(version in SUPPORTED_SCHEMA_VERSIONS) { "Unsupported lesson content schema version: $version" }
         val source = root.optJSONArray("blocks") ?: JSONArray()
         val blocks = mutableListOf<LessonBlock>()
         var skipped = 0

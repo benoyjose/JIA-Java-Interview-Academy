@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const root = "content/drafts";
 const allowedQuestionFields = new Set([

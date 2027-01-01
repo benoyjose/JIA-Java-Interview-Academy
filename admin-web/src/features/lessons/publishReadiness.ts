@@ -7,7 +7,7 @@ export function evaluatePublishReadiness(raw: string): PublishIssue[] {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return [{ path: "$", message: "Content root must be an object." }];
   const value = doc as { schemaVersion?: unknown; blocks?: unknown };
   const issues: PublishIssue[] = [];
-  if (value.schemaVersion !== 1) issues.push({ path: "schemaVersion", message: "Only schema version 1 can be published." });
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) issues.push({ path: "schemaVersion", message: "Only schema versions 1 and 2 can be published." });
   if (!Array.isArray(value.blocks) || value.blocks.length === 0) return [...issues, { path: "blocks", message: "Add at least one content block before publishing." }];
   if (value.blocks.length > 250) issues.push({ path: "blocks", message: "A lesson may contain at most 250 blocks." });
   value.blocks.forEach((entry, index) => {

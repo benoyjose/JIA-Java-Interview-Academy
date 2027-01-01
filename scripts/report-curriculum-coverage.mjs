@@ -1,5 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const matrixPath = "docs/curriculum/COVERAGE_MATRIX_V1.json";
 const matrix = JSON.parse(fs.readFileSync(matrixPath, "utf8"));

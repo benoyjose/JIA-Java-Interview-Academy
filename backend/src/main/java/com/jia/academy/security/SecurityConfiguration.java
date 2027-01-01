@@ -52,8 +52,10 @@ public class SecurityConfiguration {
                     "/api/v1/academies/*/plans",
                     "/api/v1/quizzes/availability",
                     "/actuator/health",
+                    "/actuator/health/**",
                     "/up"
                 ).permitAll()
+                .requestMatchers("/actuator/info", "/actuator/prometheus").hasAuthority("users.manage")
                 .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout").authenticated()
                 .anyRequest().authenticated()
             )

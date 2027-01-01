@@ -10,7 +10,8 @@ public struct JIALessonContent: Decodable, Sendable, Equatable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let version = try container.decode(Int.self, forKey: .schemaVersion)
-        guard version == 1 else {
+        // Schema v2 only adds the editorial checklist, which learners ignore.
+        guard version == 1 || version == 2 else {
             throw DecodingError.dataCorruptedError(forKey: .schemaVersion, in: container,
                 debugDescription: "Unsupported lesson schema version: \(version)")
         }

@@ -1,4 +1,7 @@
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+// Resolve repo-relative paths from the repository root, not the caller CWD.
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const file = "docs/api/BACKEND_PARITY_MATRIX.md";
 const text = fs.readFileSync(file, "utf8");
